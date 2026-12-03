@@ -16,9 +16,9 @@ import { PASSPORT_NAME } from './passport'
  */
 export const preLoved = {
   eyebrow: 'Pre-loved',
-  title: 'Sell the Vaapsi you no longer wear',
+  title: 'Buy and sell among peeps.',
   standfirst:
-    'Send back a piece you have stopped reaching for. We check it, price it, and list it with its history attached — and someone else wears it instead of it sitting in a wardrobe.',
+    'Buy something that was once someone’s favourite, or put up a Vaapsi piece you have stopped reaching for. It keeps its passport, and someone else wears it instead of it sitting in a wardrobe.',
 
   /**
    * Why the brand runs resale itself rather than leaving it to a third-party
@@ -43,23 +43,23 @@ export const preLoved = {
    */
   how: {
     eyebrow: 'How selling works',
-    title: 'Four steps, and you do one of them',
+    title: 'Four steps, and it stays with you until it sells',
     steps: [
       {
-        verb: 'You tell us',
-        body: `What it is, where it came from, and anything that has happened to it. This becomes the first entry in the garment's ${PASSPORT_NAME.singular} and is kept exactly as you wrote it.`,
+        verb: 'Show us',
+        body: `Pick the piece from your purchases and photograph its label and the piece itself. The label confirms it is ours, and your note on its condition becomes the next entry in its ${PASSPORT_NAME.singular}.`,
       },
       {
-        verb: 'We inspect',
-        body: 'It comes to our studio. Two people check it against what you told us, measure it, photograph every flaw and grade the condition.',
+        verb: 'Set your price',
+        body: 'We suggest a range from its age and condition. You choose the price; we only flag one that looks like a typo.',
       },
       {
-        verb: 'We price and list',
-        body: 'Condition sets the price, not sentiment. You see it before it goes live, and nothing is listed without your agreement.',
+        verb: 'It goes live',
+        body: 'Listed on Pre-loved straight away, with your photos and its history. You keep it at home.',
       },
       {
-        verb: 'You are paid',
-        body: 'When it sells, your share is transferred. If it does not sell, you choose whether to lower the price or have it sent back.',
+        verb: 'Post it, get paid',
+        body: 'When someone buys it, we email a prepaid label. You are paid once it reaches them. Not sold in 30 days? You choose: relist, donate or recycle.',
       },
     ],
   },
@@ -111,14 +111,12 @@ export const preLoved = {
    * seriously. So the button says what it is and the page says when it opens.
    */
   cta: {
-    action: 'Sell your Vaapsi',
-    /** Shown in place of the live flow until seller accounts exist. */
-    notBuiltTitle: 'Seller accounts are not open yet',
-    notBuiltBody:
-      'Selling needs an account, and accounts are the next thing we are building. Until then, browse what other people have already sent back.',
-    notBuiltAction: 'Shop pre-loved',
-    notBuiltHref: '/shop',
-    /** Named so the phase that replaces this is unambiguous. */
-    phase: 'Phase 7 — auth and seller accounts',
+    buy: 'Buy pre-loved',
+    /** On this page: green scrolls. */
+    buyHref: '#buy',
+    sell: 'Sell your Vaapsi',
+    /** Selling starts from a purchase: that is what proves the piece is ours. */
+    sellHref: '/account/purchases',
+    sellNote: 'Selling starts from your purchases, so we already know the piece.',
   },
 } as const

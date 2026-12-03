@@ -124,6 +124,22 @@ export type DetectedFlaw = {
   declaredBySeller: boolean
 }
 
+/** What a seller can say was added to a piece. See `content/account.ts`. */
+export const ADDITION_KINDS = ['embroidery', 'patches', 'charms', 'fabric', 'other'] as const
+export type AdditionKind = (typeof ADDITION_KINDS)[number]
+
+/**
+ * One addition the seller declared. The photograph stays on the device in the
+ * demo; only whether there is one travels. A real assessment would receive the
+ * image and read it (what it is, how well it is made) to price it.
+ */
+export type DeclaredAddition = {
+  kind: AdditionKind
+  /** The seller's own words: what it is and where. */
+  note: string
+  photographed: boolean
+}
+
 /** One reason the quote is what it is. Shown as a list, not a black box. */
 export type PriceFactor = {
   label: string

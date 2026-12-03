@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { RouteGate } from '@/components/patterns/route-gate'
+import { SPLASH_SCRIPT, Splash } from '@/components/patterns/brand/splash'
 import { SiteFooter } from '@/components/patterns/site-footer'
 import { SiteHeader } from '@/components/patterns/site-header'
 import { SkipLink } from '@/components/patterns/skip-link'
@@ -9,7 +9,7 @@ import { StudioMount } from '@/components/theme/studio/studio-mount'
 import { fontVariables } from '@/components/theme/fonts'
 import { DEFAULT_THEME } from '@/components/theme/presets'
 import { common } from '@/content'
-import { IS_INDEXABLE } from '@/lib/seo'
+import { IS_INDEXABLE, SITE_URL } from '@/lib/seo'
 import { Providers } from './providers'
 import './globals.css'
 
@@ -19,6 +19,14 @@ export const metadata: Metadata = {
     template: `%s — ${common.meta.title}`,
   },
   description: common.meta.description,
+  metadataBase: new URL(SITE_URL),
+  openGraph: {
+    type: 'website',
+    siteName: 'Vaapsi',
+    locale: 'en_IN',
+    description: common.meta.description,
+  },
+  twitter: { card: 'summary_large_image' },
   /*
    * Belt and braces with robots.txt. A crawler that ignores robots.txt still
    * honours a meta tag, and the two disagreeing is a worse outcome than either
@@ -55,8 +63,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={fontVariables}
       data-theme={DEFAULT_THEME.colorPreset}
       data-font={DEFAULT_THEME.fontPreset}
+      // The splash script sets data-splash before hydration.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SPLASH_SCRIPT }} />
+      </head>
       <body className="flex min-h-screen flex-col">
+        <Splash />
         <Providers>
           <ThemeProvider>
             <SkipLink />
@@ -64,10 +78,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <main id="main" tabIndex={-1} className="flex-1 scroll-mt-20 focus:outline-none">
               {children}
             </main>
-            {/* Alt 1 and Alt 2 draw their own footers. */}
-            <RouteGate hideOn={['/alt-1', '/alt-2']}>
-              <SiteFooter />
-            </RouteGate>
+            <SiteFooter />
             {/*
             The studio panel. Gated on `?studio=1`, dynamically imported, and
             wrapped in Suspense because `useSearchParams` opts its subtree into

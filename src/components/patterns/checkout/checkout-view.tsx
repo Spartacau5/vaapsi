@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ConfirmOrder } from './confirm-order'
 import { DeliveryOptions } from './delivery-options'
+import { MakingJourney } from './making-journey'
 import { MockPayment } from './mock-payment'
 import type { PaymentMethodId } from './mock-payment'
 import { useCart } from '../cart/use-cart'
@@ -13,10 +14,16 @@ import { Eyebrow, Type } from '@/components/primitives/type'
 import { checkout } from '@/content/checkout'
 import type { DeliveryOption } from '@/content/checkout'
 import { PHOTO_QUALITY } from '@/lib/image'
-import { formatArrival } from '@/lib/format/arrival'
+import { formatArrival, withMakingDays } from '@/lib/format/arrival'
 import { formatInr } from '@/lib/format/currency'
 import { orderGst } from '@/lib/format/gst'
 import { useCartStore } from '@/lib/store/cart'
+import {
+  customisationTotals,
+  makingDaysFor,
+  useCustomisationsStore,
+} from '@/lib/store/customisations'
+import { customise, placements, trinkets } from '@/content/customise'
 
 /**
  * The checkout page.
@@ -80,18 +87,44 @@ export function CheckoutView() {
   const activeLines = lines.filter((line) => line.status === 'active')
   const subtotalInr = activeLines.reduce((sum, line) => sum + line.priceAtAddInr, 0)
 
+  /*
+    Additions ("Make it your own"), saved per product beside the cart. Read
+    after mount: the store is persisted, and the server render has none.
+  */
+  const storedCustomisations = useCustomisationsStore((state) => state.byProduct)
+  const clearCustomisations = useCustomisationsStore((state) => state.clear)
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  const byProduct = mounted ? storedCustomisations : {}
+  const additions = activeLines.map((line) => byProduct[line.product.id] ?? [])
+  const additionsInr = additions.reduce(
+    (sum, items) => sum + customisationTotals(items).priceInr,
+    0,
+  )
+  const makingDays = Math.max(0, ...additions.map((items) => makingDaysFor(items)))
+
+  // The tier discount applies to the garments, not to hand work.
   const discount = Math.floor((subtotalInr * delivery.discountPercent) / 100)
-  const total = subtotalInr - discount + delivery.feeInr
+  const total = subtotalInr + additionsInr - discount + delivery.feeInr
 
   // Contained in the prices above, not added to them. See the note on the
   // arithmetic — this figure is why the total does not change.
   const gst = orderGst({
-    lineInr: activeLines.map((line) => line.priceAtAddInr),
+    lineInr: [
+      ...activeLines.map((line) => line.priceAtAddInr),
+      ...(additionsInr > 0 ? [additionsInr] : []),
+    ],
     discountInr: discount,
     deliveryInr: delivery.feeInr,
   })
 
-  const arrival = checkout.delivery.arrives(formatArrival(delivery.lead, now))
+  /*
+    Made-to-order work happens before dispatch, so on the standard tier it
+    pushes the date out. On the delayed tiers it fits inside the wait.
+  */
+  const lead = withMakingDays(delivery.lead, makingDays)
+  const arrivalText = formatArrival(lead, now)
+  const arrival = checkout.delivery.arrives(arrivalText)
 
   // The dialog names the method back to the shopper rather than showing an id.
   const paymentLabel =
@@ -153,6 +186,8 @@ export function CheckoutView() {
                 </Row>
               </Fieldset>
 
+              <MakingJourney lines={activeLines} byProduct={byProduct} />
+
               {/*
                 Delivery after the address: the windows below only mean anything
                 once a shopper has said where the parcel is going.
@@ -164,6 +199,7 @@ export function CheckoutView() {
                   selected={delivery.id}
                   onChange={setDelivery}
                   now={now}
+                  makingDays={makingDays}
                 />
               </Stack>
 
@@ -175,7 +211,7 @@ export function CheckoutView() {
               <div className="border-t border-line pt-6">
                 <ConfirmOrder
                   lines={activeLines}
-                  subtotalInr={subtotalInr}
+                  subtotalInr={subtotalInr + additionsInr}
                   savingInr={discount}
                   totalInr={total}
                   deliveryWindow={arrival}
@@ -184,6 +220,7 @@ export function CheckoutView() {
                   onPlaced={() => {
                     setPlaced(reference())
                     clear()
+                    clearCustomisations()
                   }}
                 />
               </div>
@@ -235,6 +272,25 @@ export function CheckoutView() {
                         {formatInr(line.priceAtAddInr)}
                       </Type>
                     </Row>
+                    {(byProduct[line.product.id] ?? []).map((item) => {
+                      const trinket = trinkets.find((t) => t.id === item.trinketId)
+                      const place = placements.find((pl) => pl.id === item.placementId)
+                      if (trinket === undefined) return null
+                      return (
+                        <span
+                          key={item.placementId}
+                          className="mt-1 flex items-baseline justify-between gap-2 pl-[4.75rem] text-xs text-rust"
+                        >
+                          <span className="truncate">
+                            + {trinket.label}
+                            {place !== undefined && `, ${place.label.toLowerCase()}`}
+                          </span>
+                          <span className="shrink-0 tabular-nums">
+                            {formatInr(trinket.priceInr)}
+                          </span>
+                        </span>
+                      )
+                    })}
                   </li>
                 ))}
               </Stack>
@@ -243,6 +299,9 @@ export function CheckoutView() {
 
               <Stack gap={2}>
                 <SummaryRow label={checkout.summary.subtotal} value={formatInr(subtotalInr)} />
+                {additionsInr > 0 && (
+                  <SummaryRow label={customise.totalLabel} value={formatInr(additionsInr)} />
+                )}
 
                 {/*
                   A negative number in the accent read as an error — red for
@@ -298,10 +357,15 @@ export function CheckoutView() {
                   {checkout.delivery.arrivingLabel}
                 </Type>
                 <Type as="span" size="sm" weight="emphasis" numeric suppressHydrationWarning>
-                  {formatArrival(delivery.lead, now)}
+                  {arrivalText}
                 </Type>
               </Row>
 
+              {makingDays > 0 && delivery.lead.workingDays && (
+                <Type size="xs" tone="muted">
+                  {customise.journey.addsDays(makingDays)}
+                </Type>
+              )}
               <Type size="xs" tone="subtle">
                 {checkout.delivery.provisionalNote}
               </Type>
@@ -337,10 +401,7 @@ function Placed({ reference }: { reference: string }) {
             {reference}
           </Type>
         </Row>
-        <Link
-          href="/shop"
-          className="ease mt-4 self-start bg-ink px-6 py-3 text-sm text-background transition-colors duration-fast hover:bg-ink-muted"
-        >
+        <Link href="/shop" className="btn-primary mt-4 self-start">
           {checkout.placed.continueAction}
         </Link>
       </Stack>
@@ -355,10 +416,7 @@ function EmptyBag() {
         <Type as="h1" family="display" size="2xl" weight="heading">
           {checkout.summary.empty}
         </Type>
-        <Link
-          href="/shop"
-          className="ease self-start bg-ink px-6 py-3 text-sm text-background transition-colors duration-fast hover:bg-ink-muted"
-        >
+        <Link href="/shop" className="btn-primary self-start">
           {checkout.summary.emptyAction}
         </Link>
       </Stack>

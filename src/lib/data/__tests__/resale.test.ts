@@ -1,4 +1,4 @@
-import { assess, priceWarning } from '../resale'
+import { additionFactors, assess, priceWarning } from '../resale'
 import { orders } from '../fixtures/account'
 import { assessResale, createResaleRequest, getOrderLine, listOrders } from '..'
 
@@ -238,5 +238,46 @@ describe('the adapter surface', () => {
     })
     expect(request.status).toBe('submitted')
     expect(request.askingInr).toBe(assessment.suggestedInr.mid)
+  })
+})
+
+describe('itemised additions', () => {
+  const paid = 300_000
+
+  it('prices a photographed addition in full and an unphotographed one at half', () => {
+    const [shown] = additionFactors([{ kind: 'embroidery', note: '', photographed: true }], paid)
+    const [unseen] = additionFactors([{ kind: 'embroidery', note: '', photographed: false }], paid)
+    expect(shown!.effectInr).toBeGreaterThan(0)
+    expect(unseen!.effectInr).toBe(Math.round(shown!.effectInr / 2))
+  })
+
+  it('lists each addition with the seller’s own words', () => {
+    const factors = additionFactors(
+      [
+        { kind: 'patches', note: 'Two on the knees', photographed: true },
+        { kind: 'charms', note: '', photographed: false },
+      ],
+      paid,
+    )
+    expect(factors.map((f) => f.label)).toEqual(['Patches: Two on the knees', 'Charms'])
+  })
+
+  it('never lets additions add more than a quarter of the price paid', () => {
+    const all = (['embroidery', 'patches', 'charms', 'fabric', 'other'] as const).map((kind) => ({
+      kind,
+      note: '',
+      photographed: true,
+    }))
+    const total = additionFactors([...all, ...all], paid).reduce((s, f) => s + f.effectInr, 0)
+    expect(total).toBeLessThanOrEqual(paid * 0.25)
+  })
+
+  it('replaces the generic yes/no factor when itemised', () => {
+    const itemised = assessOld({
+      hasCustomisations: false,
+      additions: [{ kind: 'fabric', note: 'Pocket panel', photographed: true }],
+    })
+    expect(itemised.customisations).toHaveLength(1)
+    expect(itemised.customisations[0]!.label).toBe('Added fabric: Pocket panel')
   })
 })

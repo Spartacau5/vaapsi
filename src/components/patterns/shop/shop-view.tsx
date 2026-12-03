@@ -66,9 +66,9 @@ export async function ShopView({
       <div className="py-6 desktop:py-8">
         <Stack gap={2}>
           {eyebrow !== undefined && <Eyebrow>{eyebrow}</Eyebrow>}
-          <Type as="h1" family="display" size="3xl" weight="heading">
+          <h1 className="font-display text-[clamp(2rem,4.5vw,3.5rem)] font-extrabold uppercase leading-none text-rust">
             {title}
-          </Type>
+          </h1>
         </Stack>
       </div>
 

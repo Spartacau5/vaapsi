@@ -5,7 +5,7 @@ import { Row, Stack } from '@/components/primitives/layout'
 import { Type } from '@/components/primitives/type'
 import { checkout } from '@/content/checkout'
 import type { DeliveryOption, DeliveryOptionId } from '@/content/checkout'
-import { formatArrival } from '@/lib/format/arrival'
+import { formatArrival, withMakingDays } from '@/lib/format/arrival'
 import { formatInr } from '@/lib/format/currency'
 import { cn } from '@/lib/utils'
 
@@ -65,12 +65,15 @@ export function DeliveryOptions({
   selected,
   onChange,
   now,
+  makingDays = 0,
 }: {
   subtotalInr: number
   selected: DeliveryOptionId
   onChange: (option: DeliveryOption) => void
   /** One clock for the whole page. See the note above. */
   now: Date
+  /** Working days of made-to-order additions before dispatch. */
+  makingDays?: number
 }) {
   const soon = checkout.delivery.options.filter((option) => option.group === 'soon')
   const wait = checkout.delivery.options.filter((option) => option.group === 'wait')
@@ -92,6 +95,7 @@ export function DeliveryOptions({
               selected={selected === option.id}
               onSelect={() => onChange(option)}
               now={now}
+              makingDays={makingDays}
             />
           ))}
         </Stack>
@@ -121,6 +125,7 @@ export function DeliveryOptions({
               selected={selected === option.id}
               onSelect={() => onChange(option)}
               now={now}
+              makingDays={makingDays}
               tinted
             />
           ))}
@@ -142,6 +147,7 @@ function OptionRow({
   selected,
   onSelect,
   now,
+  makingDays,
   tinted = false,
 }: {
   option: DeliveryOption
@@ -149,12 +155,15 @@ function OptionRow({
   selected: boolean
   onSelect: () => void
   now: Date
+  makingDays: number
   /** Inside the discount band, which already has a fill of its own. */
   tinted?: boolean
 }) {
   // Integer paise. Floored, so a saving is never quoted larger than it is.
   const saving = Math.floor((subtotalInr * option.discountPercent) / 100)
-  const arrives = checkout.delivery.arrives(formatArrival(option.lead, now))
+  const arrives = checkout.delivery.arrives(
+    formatArrival(withMakingDays(option.lead, makingDays), now),
+  )
 
   return (
     <label

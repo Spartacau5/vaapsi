@@ -6,7 +6,19 @@ import {
   Instrument_Serif,
   Inter,
   Jost,
+  Poppins,
 } from 'next/font/google'
+
+/**
+ * The brand guide's face, and the default. Wider weight range than the others:
+ * the campaign sets headlines in 700-800 caps and body in 400.
+ */
+export const poppins = Poppins({
+  subsets: ['latin'],
+  display: 'swap',
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-poppins',
+})
 
 /**
  * All seven families, loaded at BUILD TIME by next/font/google, each into its
@@ -46,6 +58,9 @@ export const bodoniModa = Bodoni_Moda({
   display: 'swap',
   weight: ['400', '500'],
   variable: '--font-bodoni',
+  // Next 14.2 ships no fallback metrics for Bodoni Moda, which fails the
+  // production build. Studio-only face, so a plain fallback is fine.
+  adjustFontFallback: false,
 })
 
 export const archivo = Archivo({
@@ -86,6 +101,7 @@ export const ebGaramond = EB_Garamond({
 
 /** Every font variable, for the <html> className. */
 export const fontVariables = [
+  poppins.variable,
   jost.variable,
   bodoniModa.variable,
   archivo.variable,

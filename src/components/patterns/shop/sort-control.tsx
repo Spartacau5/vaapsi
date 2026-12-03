@@ -29,7 +29,7 @@ export function SortControl() {
       <select
         value={state.sort}
         onChange={(event) => setSort(event.target.value as PlpSort)}
-        className="cursor-pointer border border-line bg-transparent py-1.5 pl-2 pr-1 text-sm outline-none focus:border-ink"
+        className="h-10 cursor-pointer rounded-full border border-line-strong bg-transparent pl-4 pr-2 text-sm outline-none transition-colors hover:border-ink focus:border-ink"
       >
         {SORTS.map((sort) => (
           <option key={sort} value={sort}>

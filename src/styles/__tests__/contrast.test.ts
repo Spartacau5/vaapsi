@@ -94,14 +94,29 @@ function ratio(a: string, b: string): number {
  * changes, so the base `:root` values fill in the rest — exactly as the cascade
  * does at runtime.
  */
-function resolve(preset: 'mono' | 'inverse' | 'print'): Record<string, string> {
+function resolve(preset: 'mono' | 'inverse' | 'vaapsi' | 'print'): Record<string, string> {
   const base = parseBlock(":root,\n[data-theme='mono']")
   if (preset === 'mono') return base
   if (preset === 'print') return { ...base, ...parseBlock('@media print', 2) }
+  if (preset === 'vaapsi') return { ...base, ...parseBlock("[data-theme='vaapsi'] {") }
   return { ...base, ...parseBlock("[data-theme='inverse']") }
 }
 
-const PRESETS = ['mono', 'inverse', 'print'] as const
+const PRESETS = ['mono', 'inverse', 'vaapsi', 'print'] as const
+
+/**
+ * The green brand panels. Theme-independent, so checked once: body copy and
+ * its muted variant set in Natural on the section ground.
+ */
+describe('contrast — brand space', () => {
+  const brand = parseBlock('1b. BRAND SPACE')
+  it.each([
+    ['brand-ink', 'brand'],
+    ['brand-ink-muted', 'brand'],
+  ])('%s on %s clears 4.5:1', (fg, bg) => {
+    expect(ratio(brand[fg] as string, brand[bg] as string)).toBeGreaterThanOrEqual(4.5)
+  })
+})
 
 /** Body-text pairings that must clear 4.5:1. */
 const BODY_PAIRS: readonly [string, string][] = [

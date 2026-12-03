@@ -1,13 +1,21 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { X } from 'lucide-react'
+import { Check, Clock, Gem, X } from 'lucide-react'
+import { FadeImage } from '@/components/primitives/fade-image'
 import { Row, Stack } from '@/components/primitives/layout'
 import { Eyebrow, Type } from '@/components/primitives/type'
-import { customise, placementsFor, trinkets } from '@/content/customise'
+import { customise, makers, placementsFor, trinkets, type Trinket } from '@/content/customise'
 import { formatInr } from '@/lib/format/currency'
-import type { ProductCategory } from '@/lib/types'
+import {
+  makingDaysFor,
+  useCustomisationsStore,
+  type Customisation,
+} from '@/lib/store/customisations'
+import type { ProductCategory, ProductId } from '@/lib/types'
 import { cn } from '@/lib/utils'
+
+export type { Customisation } from '@/lib/store/customisations'
 
 /**
  * "Make it your own" — the customisation configurator.
@@ -32,31 +40,27 @@ import { cn } from '@/lib/utils'
  * sale, and a shopper who learns that after delivery has a legitimate complaint
  * that no amount of copy fixes afterwards. It is stated flatly.
  *
- * The lead time takes the **maximum**, not the sum: the studio does the work in
- * one pass, so two additions do not take twice as long. Summing would be a
- * pessimistic lie in the other direction, and either way the number should match
- * what operations actually does.
+ * The lead time (`makingDaysFor`): at one maker the work is done in one pass, so
+ * the slowest addition sets the time rather than the sum. A partner workshop
+ * adds the trip there and back, and two different makers work one after the
+ * other. The number should match what operations actually does.
  *
- * ## Why the selection is local state
+ * ## Where the selection goes
  *
- * It reports upward through `onChange`. Persisting a customisation into the bag
- * means putting it on `CartItemRef`, which is a contract change with a real
- * fulfilment consequence — the studio has to receive it — and that belongs to
- * the phase that builds ordering. The component is shaped so that wiring is one
- * prop, and the note in `content/customise.ts` records what still needs signing
- * off before any of it is chargeable.
+ * Given a `productId`, it is saved per product in `useCustomisationsStore`,
+ * beside the cart rather than in it, and the checkout prices it and shows the
+ * route each addition takes to be made. Without one (tests, the kitchen sink)
+ * it is local state. Either way it also reports upward through `onChange`.
  */
 
-export type Customisation = {
-  placementId: string
-  trinketId: string
-}
-
 export function Customiser({
+  productId,
   category,
   hasPassport,
   onChange,
 }: {
+  /** Save the choice for this product, so it reaches the bag and checkout. */
+  productId?: ProductId
   category: ProductCategory
   hasPassport: boolean
   onChange?: (state: {
@@ -67,7 +71,10 @@ export function Customiser({
 }) {
   const available = useMemo(() => placementsFor(category), [category])
 
-  const [items, setItems] = useState<readonly Customisation[]>([])
+  const saveItems = useCustomisationsStore((state) => state.set)
+  const [items, setItems] = useState<readonly Customisation[]>(() =>
+    productId === undefined ? [] : (useCustomisationsStore.getState().byProduct[productId] ?? []),
+  )
   const [trinketId, setTrinketId] = useState<string | null>(null)
   const [placementId, setPlacementId] = useState<string | null>(null)
 
@@ -81,20 +88,15 @@ export function Customiser({
     0,
   )
   // Max, not sum. The studio does the work in one pass — see the note above.
-  const leadDays = items.reduce(
-    (longest, item) => Math.max(longest, byTrinket.get(item.trinketId)?.leadDays ?? 0),
-    0,
-  )
+  const leadDays = makingDaysFor(items)
 
   function report(next: readonly Customisation[]) {
     const nextPrice = next.reduce(
       (sum, item) => sum + (byTrinket.get(item.trinketId)?.priceInr ?? 0),
       0,
     )
-    const nextLead = next.reduce(
-      (longest, item) => Math.max(longest, byTrinket.get(item.trinketId)?.leadDays ?? 0),
-      0,
-    )
+    const nextLead = makingDaysFor(next)
+    if (productId !== undefined) saveItems(productId, next)
     onChange?.({ items: next, priceInr: nextPrice, leadDays: nextLead })
   }
 
@@ -146,32 +148,40 @@ export function Customiser({
                   onClick={() => setTrinketId(trinket.id)}
                   aria-pressed={isSelected}
                   className={cn(
-                    'ease block w-full border p-3 text-left transition-colors duration-fast',
-                    isSelected ? 'border-ink' : 'border-line hover:border-line-strong',
+                    'ease group/option flex w-full gap-4 rounded-xl border-2 p-3 text-left transition-[border-color,background-color,transform] duration-fast active:scale-[0.99]',
+                    isSelected
+                      ? 'border-accent bg-surface'
+                      : 'border-line hover:border-line-strong',
                   )}
                 >
-                  <Row gap={3} justify="between" align="baseline" wrap={false}>
-                    <Type as="span" size="sm" weight="emphasis">
-                      {trinket.label}
-                    </Type>
-                    <Type as="span" size="sm" tone="muted" numeric className="shrink-0">
-                      {formatInr(trinket.priceInr)}
-                    </Type>
-                  </Row>
-                  <Type size="xs" tone="muted" className="mt-1">
-                    {trinket.description}
-                  </Type>
-                  <Row gap={2} align="baseline" className="mt-1.5">
-                    <Type as="span" size="xs" tone="subtle">
-                      {trinket.by}
-                    </Type>
-                    <span aria-hidden className="text-ink-subtle">
-                      ·
+                  <TrinketVisual trinket={trinket} selected={isSelected} />
+                  <span className="min-w-0 flex-1 py-0.5">
+                    <span className="flex items-baseline justify-between gap-3">
+                      <span className="text-sm font-semibold text-ink">{trinket.label}</span>
+                      <span className="shrink-0 text-sm font-semibold tabular-nums text-ink">
+                        {formatInr(trinket.priceInr)}
+                      </span>
                     </span>
-                    <Type as="span" size="xs" tone="subtle" numeric>
-                      +{trinket.leadDays}d
-                    </Type>
-                  </Row>
+                    <span className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-muted">
+                      {trinket.description}
+                    </span>
+                    <span className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                      <span
+                        className={cn(
+                          'rounded-full px-2.5 py-0.5 font-medium',
+                          trinket.maker === 'studio'
+                            ? 'bg-brand text-brand-ink'
+                            : 'bg-terracotta text-terracotta-ink',
+                        )}
+                      >
+                        {makers[trinket.maker].label}
+                      </span>
+                      <span className="inline-flex items-center gap-1 tabular-nums text-ink-subtle">
+                        <Clock className="size-3" aria-hidden />+{trinket.leadDays}{' '}
+                        {trinket.leadDays === 1 ? 'day' : 'days'}
+                      </span>
+                    </span>
+                  </span>
                 </button>
               </li>
             )
@@ -207,12 +217,12 @@ export function Customiser({
                       : placement.label
                   }
                   className={cn(
-                    'ease border px-3 py-2 text-xs transition-colors duration-fast',
+                    'ease rounded-full border px-3.5 py-2 text-xs transition-colors duration-fast',
                     taken
                       ? 'cursor-not-allowed border-line text-ink-subtle line-through'
                       : isSelected
-                        ? 'border-ink bg-ink text-background'
-                        : 'border-line-strong text-ink hover:bg-surface',
+                        ? 'border-accent bg-accent text-accent-ink'
+                        : 'border-line-strong text-ink hover:border-ink',
                   )}
                 >
                   {placement.label}
@@ -226,9 +236,9 @@ export function Customiser({
             onClick={addSelection}
             aria-disabled={!canAdd}
             className={cn(
-              'ease mt-1 self-start border px-5 py-2.5 text-sm transition-colors duration-fast',
+              'btn btn-sm mt-1 self-start border',
               canAdd
-                ? 'border-ink bg-ink text-background hover:bg-ink-muted'
+                ? 'border-accent bg-accent text-accent-ink hover:bg-ink'
                 : 'cursor-default border-line text-ink-subtle',
             )}
           >
@@ -322,6 +332,43 @@ export function Customiser({
         </Stack>
       )}
     </Stack>
+  )
+}
+
+/**
+ * The square on the left of each option: a photograph of the technique, or a
+ * drawn tile where no photograph exists yet (initials, the charm).
+ */
+function TrinketVisual({ trinket, selected }: { trinket: Trinket; selected: boolean }) {
+  return (
+    <span className="relative size-20 shrink-0 overflow-hidden rounded-lg bg-surface tablet:size-24">
+      {trinket.image !== undefined ? (
+        <FadeImage
+          src={trinket.image}
+          alt=""
+          fill
+          sizes="96px"
+          className="object-cover transition-transform duration-slow group-hover/option:scale-105"
+        />
+      ) : trinket.id === 'initials' ? (
+        <span className="flex size-full items-center justify-center bg-brand-forest">
+          <span className="border-b-2 border-dashed border-terracotta pb-0.5 font-display text-2xl font-extrabold italic tracking-wider text-brand-ink">
+            AV
+          </span>
+        </span>
+      ) : (
+        <span className="flex size-full items-center justify-center bg-brand-olive text-brand-ink">
+          <span className="flex size-12 items-center justify-center rounded-full border-2 border-brand-ink/70">
+            <Gem className="size-5" strokeWidth={1.5} aria-hidden />
+          </span>
+        </span>
+      )}
+      {selected && (
+        <span className="absolute right-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-accent text-accent-ink">
+          <Check className="size-3" strokeWidth={3} aria-hidden />
+        </span>
+      )}
+    </span>
   )
 }
 

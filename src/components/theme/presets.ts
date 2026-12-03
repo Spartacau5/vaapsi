@@ -7,15 +7,23 @@
  * adding a block there and an entry here — no component changes, ever.
  */
 
-export const COLOR_PRESETS = ['mono', 'inverse'] as const
+export const COLOR_PRESETS = ['vaapsi', 'mono', 'inverse'] as const
 export type ColorPreset = (typeof COLOR_PRESETS)[number]
 
-export const FONT_PRESETS = ['modernist', 'didone', 'grotesk', 'editorial', 'heritage'] as const
+export const FONT_PRESETS = [
+  'brand',
+  'modernist',
+  'didone',
+  'grotesk',
+  'editorial',
+  'heritage',
+] as const
 export type FontPreset = (typeof FONT_PRESETS)[number]
 
+/** The brand guide's identity (Dec 2026). Mono and the font pairings stay for reference. */
 export const DEFAULT_THEME = {
-  colorPreset: 'mono',
-  fontPreset: 'modernist',
+  colorPreset: 'vaapsi',
+  fontPreset: 'brand',
 } as const satisfies ThemeConfig
 
 /**
@@ -47,6 +55,7 @@ export type ThemeConfig = {
 
 /** Human labels for the Phase 8 panel. Kept beside the registry, not in it. */
 export const COLOR_PRESET_LABELS: Record<ColorPreset, string> = {
+  vaapsi: 'Vaapsi',
   mono: 'Mono',
   inverse: 'Inverse',
 }
@@ -55,6 +64,7 @@ export const FONT_PRESET_LABELS: Record<
   FontPreset,
   { name: string; display: string; body: string }
 > = {
+  brand: { name: 'Brand guide', display: 'Poppins', body: 'Poppins' },
   modernist: { name: 'Modernist', display: 'Jost', body: 'Jost' },
   didone: { name: 'Didone', display: 'Bodoni Moda', body: 'Jost' },
   grotesk: { name: 'Grotesk', display: 'Archivo', body: 'Inter' },

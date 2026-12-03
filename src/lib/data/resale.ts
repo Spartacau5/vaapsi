@@ -1,5 +1,7 @@
 import { primaryMaterial } from '@/lib/format/composition'
 import type {
+  AdditionKind,
+  DeclaredAddition,
   DetectedFlaw,
   Order,
   OrderLine,
@@ -176,6 +178,8 @@ export function assess(input: {
   shotIds: readonly string[]
   declaredFlaws?: readonly string[]
   hasCustomisations?: boolean
+  /** Itemised additions. Supersedes `hasCustomisations` when given. */
+  additions?: readonly DeclaredAddition[]
   /** Injected so a test can pin the date rather than depend on today. */
   now?: Date
 }): ResaleAssessment {
@@ -228,16 +232,18 @@ export function assess(input: {
 
   // ---- customisations, as upside
   const customisations: PriceFactor[] =
-    input.hasCustomisations === true
-      ? [
-          {
-            label: 'Work you had done',
-            effectInr: Math.round(paid * 0.12),
-            reason:
-              'Hand additions make a piece one of a kind, and one-of-a-kind sells for more here rather than less. Photograph them clearly and we will price them in.',
-          },
-        ]
-      : []
+    input.additions !== undefined && input.additions.length > 0
+      ? additionFactors(input.additions, paid)
+      : input.hasCustomisations === true
+        ? [
+            {
+              label: 'Work you had done',
+              effectInr: Math.round(paid * 0.12),
+              reason:
+                'Hand additions make a piece one of a kind, and one-of-a-kind sells for more here rather than less. Photograph them clearly and we will price them in.',
+            },
+          ]
+        : []
 
   const total = factors.concat(customisations).reduce((sum, factor) => sum + factor.effectInr, 0)
   const floor = Math.round(paid * FLOOR_SHARE)
@@ -305,4 +311,52 @@ export function priceWarning(
     }
   }
   return null
+}
+
+/**
+ * What each kind of addition is worth, as a share of the price paid.
+ *
+ * ⚠️ PLACEHOLDER numbers, to be replaced by what pieces actually sell for. The
+ * shape is the point: itemised, each one shown, a photographed addition priced
+ * in full and an unphotographed one at half until we can see it, and the total
+ * capped so additions never outprice the garment.
+ */
+const ADDITION_SHARE: Record<AdditionKind, number> = {
+  embroidery: 0.1,
+  patches: 0.05,
+  charms: 0.03,
+  fabric: 0.06,
+  other: 0.03,
+}
+const ADDITIONS_CAP = 0.25
+
+const ADDITION_LABEL: Record<AdditionKind, string> = {
+  embroidery: 'Embroidery',
+  patches: 'Patches',
+  charms: 'Charms',
+  fabric: 'Added fabric',
+  other: 'Other addition',
+}
+
+export function additionFactors(
+  additions: readonly DeclaredAddition[],
+  paid: number,
+): PriceFactor[] {
+  let budget = Math.round(paid * ADDITIONS_CAP)
+  const factors: PriceFactor[] = []
+  for (const addition of additions) {
+    const full = Math.round(paid * ADDITION_SHARE[addition.kind])
+    const effect = Math.min(addition.photographed ? full : Math.round(full / 2), budget)
+    budget -= effect
+    const note = addition.note.trim()
+    factors.push({
+      label:
+        note === '' ? ADDITION_LABEL[addition.kind] : `${ADDITION_LABEL[addition.kind]}: ${note}`,
+      effectInr: effect,
+      reason: addition.photographed
+        ? 'Photographed, so priced in full. One-of-a-kind sells for more here, not less.'
+        : 'Priced at half until we can see it. Add a photo and it counts in full.',
+    })
+  }
+  return factors
 }

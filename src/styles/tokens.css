@@ -126,6 +126,78 @@
   --ring: var(--ink);
 }
 
+/* The Vaapsi identity, from the brand guide (Dec 2026). The default preset.
+ *
+ * The guide's one hard rule is a split between two kinds of space:
+ *   GREEN   brand and story: the campaign sections, the ring, the pillars
+ *   NATURAL commerce: product rails, the shop, the bag, checkout, forms
+ * The slots below are the NATURAL side, because that is where every existing
+ * component lives. The green side has its own --brand-* slots (section 1b),
+ * used only by the brand sections.
+ *
+ * Primary palette: Forest #1F3B2E, Olive #6B7F44, Natural #F5E9D7.
+ * Web-only secondary palette: Rust #A0522D, Terracotta #C76F43,
+ * Warm white #FFFCF7. */
+[data-theme='vaapsi'] {
+  /* Warm white: "a clean background to create space and readability". */
+  --background: 38 100% 98%;
+  /* A step towards Natural: filter panels, image wells, quiet bands. */
+  --surface: 36 62% 95%;
+  --surface-raised: 38 100% 99%;
+
+  /* Forest green, the logo's colour, as the ink. */
+  --ink: 152 31% 18%;
+  --ink-muted: 152 14% 32%;
+  --ink-subtle: 150 9% 40%;
+
+  --line: 34 38% 86%;
+  --line-strong: 28 20% 50%;
+
+  /* Rust: buttons, links, the active state. Terracotta would be closer to the
+   * campaign art, but white on terracotta is 3.6:1, which only passes for large
+   * text. Rust clears 4.5:1 both ways, so it can carry a 14px label. */
+  --accent: 19 56% 40%;
+  --accent-ink: 38 100% 98%;
+
+  /* Savings stay green, in the brand's own olive, deepened for 4.5:1. */
+  --positive: 84 48% 25%;
+
+  --primary: var(--ink);
+  --primary-foreground: 38 100% 98%;
+  --ring: var(--accent);
+
+  --elevation-overlay: 0 1px 2px hsl(152 31% 18% / 0.05), 0 8px 24px hsl(152 31% 18% / 0.08);
+  --elevation-sheet: 0 -1px 0 hsl(var(--line)), 0 -12px 32px hsl(152 31% 18% / 0.1);
+}
+
+/* ==========================================================================
+ * 1b. BRAND SPACE
+ * ==========================================================================
+ * The green side of the split. Defined on :root rather than per preset because
+ * the brand sections are the brand: they do not change with a theme toggle.
+ */
+:root {
+  /* The section ground. Deeper than the guide's Olive (#6B7F44) on purpose:
+   * Natural text on Olive is 3.7:1, which fails body copy. This is the same
+   * hue, taken down until body copy passes, and it is close to the shadowed
+   * side of the campaign backdrop, so photographs bleed into it. */
+  --brand: 82 42% 22%;
+  /* Text and rules on --brand. Natural. */
+  --brand-ink: 36 60% 90%;
+  --brand-ink-muted: 36 30% 78%;
+  /* The guide's Olive, for large type, the ring and decoration only. */
+  --brand-olive: 80 30% 38%;
+  --brand-forest: 152 31% 18%;
+  /* The guide's Natural, as a band colour (Sensibility, Story). */
+  --natural: 36 60% 90%;
+  /* Terracotta: the campaign's buttons and ring icons. Large type and
+   * decoration only, never under a 14px label (3.6:1 on white). */
+  --terracotta: 20 54% 52%;
+  --terracotta-ink: 38 100% 98%;
+  /* Rust as a heading colour on the natural bands ("NEW", "WOMEN"). */
+  --rust: 19 56% 40%;
+}
+
 /* ==========================================================================
  * 2. TYPE
  * ==========================================================================
@@ -217,6 +289,18 @@
   --font-body: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
   /* Instrument Serif ships a single weight. */
   --weight-display: 400;
+}
+
+/* The brand guide's face. Poppins throughout: heavy caps for campaign
+ * headlines, regular for reading. */
+[data-font='brand'] {
+  --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --weight-body: 400;
+  --weight-emphasis: 500;
+  --weight-display: 600;
+  /* Poppins is wide; body steps down from 15 to 14 so a line holds a thought. */
+  --text-base: 0.875rem;
 }
 
 [data-font='heritage'] {
@@ -375,7 +459,8 @@
 @media print {
   :root,
   [data-theme='mono'],
-  [data-theme='inverse'] {
+  [data-theme='inverse'],
+  [data-theme='vaapsi'] {
     --background: 0 0% 100%;
     --surface: 0 0% 100%;
     --surface-raised: 0 0% 100%;

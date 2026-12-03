@@ -80,33 +80,23 @@ describe('Logo', () => {
     expect(screen.queryByRole('img')).toBeNull()
   })
 
-  it('renders the brand asset, not a typographic stand-in', () => {
-    // The dot floats well above where a tittle sits. No font substitution
-    // reproduces that, which is why the mark is an image and not live text.
+  it('renders the brand artwork, not a typographic stand-in', () => {
+    // The infinity joining the two a's is not in any font.
     const { container } = render(<Logo />)
     expect(container.textContent).toBe('')
-    const sources = [...container.querySelectorAll('img')].map((img) => img.getAttribute('src'))
-    expect(sources.some((src) => src?.includes('wordmark'))).toBe(true)
+    expect(container.querySelector('svg path')).not.toBeNull()
   })
 
-  it('ships a light-on-dark copy so the mark survives the inverse preset', () => {
-    // Black letterforms on a black page is an invisible logo, and an invert()
-    // filter would take the red dot with it and turn it cyan.
+  it('draws in currentColor, so one drawing serves every ground', () => {
+    // Forest on warm white, Natural on the green sections, white on a photo:
+    // the guide's colour variations are a text colour, not three files.
     const { container } = render(<Logo />)
-    const images = [...container.querySelectorAll('img')]
-    expect(images).toHaveLength(2)
-    // Exactly one is painted at a time, chosen off the theme attribute.
-    expect(images[0]?.className).toContain("[data-theme='inverse']_&]:hidden")
-    expect(images[1]?.className).toContain('hidden')
-    expect(images[1]?.getAttribute('src')).toContain('inverse')
+    expect(container.querySelector('path')?.getAttribute('fill')).toBe('currentColor')
   })
 
-  it('carries the alt text on the wrapper, not on either copy', () => {
-    // Two <img> for one logo would otherwise announce the brand twice.
+  it('carries its name on the wrapper only', () => {
     const { container } = render(<Logo />)
-    for (const img of container.querySelectorAll('img')) {
-      expect(img.getAttribute('alt')).toBe('')
-    }
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
   })
 
   it('is sized by height, so both variants set from the same visual weight', () => {
@@ -117,11 +107,13 @@ describe('Logo', () => {
     expect(wordmark).not.toMatch(/w-\d/)
   })
 
-  it('has a mark-only variant pointing at the cropped asset', () => {
+  it('has a mark-only variant: the infinity "aa" cropped from the same drawing', () => {
+    const word = render(<Logo />)
+      .container.querySelector('svg')
+      ?.getAttribute('viewBox')
     const { container } = render(<Logo variant="mark" />)
-    const sources = [...container.querySelectorAll('img')].map((img) => img.getAttribute('src'))
-    expect(sources.every((src) => src?.includes('mark'))).toBe(true)
-    expect(sources.some((src) => src?.includes('wordmark'))).toBe(false)
+    expect(container.firstElementChild).toHaveAttribute('data-logo', 'mark')
+    expect(container.querySelector('svg')?.getAttribute('viewBox')).not.toBe(word)
   })
 })
 

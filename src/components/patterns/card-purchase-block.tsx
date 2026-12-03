@@ -166,7 +166,7 @@ export function CardPurchaseBlock({
                   onClick={() => setSizeNormalized(size.normalized)}
                   aria-pressed={isSelected}
                   className={cn(
-                    'ease min-w-[2.25rem] border px-1.5 py-1 text-xs transition-colors duration-fast',
+                    'ease min-w-[2.25rem] rounded-full border px-2.5 py-1 text-xs transition-colors duration-fast',
                     isSelected
                       ? 'border-ink bg-ink text-background'
                       : 'border-line-strong text-ink hover:bg-surface',
@@ -201,11 +201,11 @@ export function CardPurchaseBlock({
                 // control is skipped entirely by some assistive tech.
                 aria-disabled={!ready || inBag}
                 className={cn(
-                  'ease border px-3 py-1.5 text-xs transition-colors duration-fast',
+                  'ease rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors duration-fast',
                   inBag
                     ? 'cursor-default border-line-strong text-ink-muted'
                     : ready
-                      ? 'border-ink bg-ink text-background hover:bg-ink-muted'
+                      ? 'border-accent bg-accent text-accent-ink hover:border-ink hover:bg-ink'
                       : 'cursor-default border-line text-ink-subtle',
                 )}
               >
@@ -231,7 +231,7 @@ export function CardPurchaseBlock({
                 type="button"
                 onClick={() => add(productId)}
                 aria-label={delivery.bag.add}
-                className="ease inline-flex h-8 w-8 items-center justify-center border border-ink bg-ink text-background transition-colors duration-fast hover:bg-ink-muted"
+                className="ease inline-flex h-8 w-8 items-center justify-center rounded-full bg-accent text-accent-ink transition-colors duration-fast hover:bg-ink"
               >
                 <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden />
               </button>

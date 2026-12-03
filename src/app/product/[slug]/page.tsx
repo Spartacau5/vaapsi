@@ -196,9 +196,9 @@ export default async function ProductPage({ params }: { params: Params }) {
             <Stack gap={5}>
               <Stack gap={2}>
                 <Eyebrow>{product.brand}</Eyebrow>
-                <Type as="h1" family="display" size="2xl" weight="heading">
+                <h1 className="font-display text-[clamp(1.75rem,2.6vw,2.5rem)] font-extrabold uppercase leading-[1] text-ink">
                   {product.title}
-                </Type>
+                </h1>
                 <Price
                   priceInr={product.priceInr}
                   originalRetailInr={product.originalRetailInr}
@@ -206,11 +206,13 @@ export default async function ProductPage({ params }: { params: Params }) {
                   size="large"
                   showSaving
                 />
-                {product.originalRetailInr === null && !sold && (
-                  <Type size="xs" tone="subtle">
-                    {productPage.originalRetailUnknown}
-                  </Type>
-                )}
+                {product.listingType === 'pre_loved' &&
+                  product.originalRetailInr === null &&
+                  !sold && (
+                    <Type size="xs" tone="subtle">
+                      {productPage.originalRetailUnknown}
+                    </Type>
+                  )}
               </Stack>
 
               {/*
@@ -282,7 +284,11 @@ export default async function ProductPage({ params }: { params: Params }) {
                 />
               </Stack>
 
-              <AddToBag productId={product.id} availability={product.availability} />
+              <AddToBag
+                productId={product.id}
+                availability={product.availability}
+                oneOfOne={product.listingType === 'pre_loved'}
+              />
 
               {/*
                 Make it your own.
@@ -297,13 +303,22 @@ export default async function ProductPage({ params }: { params: Params }) {
               */}
               <div className="border-t border-line pt-5">
                 <CustomiseSection>
-                  <Customiser category={product.category} hasPassport={passport !== null} />
+                  <Customiser
+                    productId={product.id}
+                    category={product.category}
+                    hasPassport={passport !== null}
+                  />
                 </CustomiseSection>
               </div>
 
               {/* The drawers. Everything that used to stack below the fold. */}
               <div className="border-t border-line pt-5">
                 <ProductDrawers tabs={tabs} />
+              </div>
+
+              {/* Delivery to your pincode, right under "Delivery and returns". */}
+              <div className="border-t border-line pt-5">
+                <PincodeCheck />
               </div>
 
               <div className="border-t border-line pt-5">
@@ -323,10 +338,6 @@ export default async function ProductPage({ params }: { params: Params }) {
                   />
                 </div>
               )}
-
-              <div className="border-t border-line pt-5">
-                <PincodeCheck />
-              </div>
 
               {seller !== null && (
                 <Row gap={2} align="baseline" className="border-t border-line pt-4">

@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { ArrowLeft } from 'lucide-react'
 import { SellClient } from './sell-client'
-import { Container, Stack } from '@/components/primitives/layout'
-import { Eyebrow, Type } from '@/components/primitives/type'
 import { accountCopy } from '@/content/account'
 import { getOrderLine, listResaleShots } from '@/lib/data'
 
@@ -12,47 +12,38 @@ export const metadata: Metadata = {
 }
 
 /**
- * Sell one purchased garment back.
- *
- * Keyed on an **order line**, not on a product, and that is the whole
- * entitlement model: the URL cannot be constructed for something the shopper
- * never bought, because the id belongs to their order. A 404 here is the
- * provenance rule enforcing itself — there is no listing form to reach.
- *
- * A line already sent back also 404s rather than offering the flow twice.
+ * Sell a purchase back onto Pre-loved. The flow and its live listing preview
+ * are in `SellFlow`; this page is the frame.
  */
 export default async function SellPage({ params }: { params: { lineId: string } }) {
   const [found, shots] = await Promise.all([getOrderLine(params.lineId), listResaleShots()])
   if (found === null) notFound()
 
-  // Already with us. Offering the flow again would let someone submit the same
-  // garment twice and only discover it at the studio.
+  // Already being sold. Offering the flow again would let someone list the
+  // same garment twice.
   if (found.line.resaleRequestId !== null) notFound()
 
   return (
-    <Container>
-      <Stack gap={6} className="max-w-[46rem] py-section-tight">
-        <Stack gap={2}>
-          <Eyebrow>{accountCopy.sell.eyebrow}</Eyebrow>
-          <Type as="h1" family="display" size="3xl" weight="heading">
-            {accountCopy.sell.title(found.line.product.title)}
-          </Type>
-          <Type size="lg" tone="muted" measure="default">
-            {accountCopy.sell.lede}
-          </Type>
-          {/*
-            What the read actually is. Stated before the flow rather than in
-            small print after the number, because a quote that looks like a
-            valuation and is a formula is the one thing this must not be
-            mistaken for.
-          */}
-          <Type size="xs" tone="subtle" measure="default">
-            {accountCopy.sell.disclosure}
-          </Type>
-        </Stack>
+    <div className="mx-auto max-w-container px-gutter pb-section pt-8">
+      <Link
+        href="/account/purchases"
+        className="inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink"
+      >
+        <ArrowLeft className="size-4" aria-hidden />
+        Your purchases
+      </Link>
 
-        <SellClient line={found.line} shots={shots} />
-      </Stack>
-    </Container>
+      <div className="mb-10 mt-6 max-w-2xl">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-rust">
+          {accountCopy.sell.eyebrow}
+        </p>
+        <h1 className="mt-2 font-display text-[clamp(2rem,4vw,3rem)] font-extrabold uppercase leading-none text-ink">
+          {accountCopy.sell.title(found.line.product.title)}
+        </h1>
+        <p className="mt-4 text-base leading-relaxed text-ink-muted">{accountCopy.sell.lede}</p>
+      </div>
+
+      <SellClient line={found.line} shots={shots} />
+    </div>
   )
 }

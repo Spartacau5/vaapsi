@@ -166,7 +166,7 @@ export function ColorPicker({
                     onClick={() => setSelectedSize(size)}
                     aria-pressed={isSelected}
                     className={cn(
-                      'ease min-w-[3rem] border px-3 py-2 text-sm transition-colors duration-fast',
+                      'ease h-10 min-w-[3rem] rounded-full border px-4 text-sm transition-colors duration-fast',
                       isSelected
                         ? 'border-ink bg-ink text-background'
                         : 'border-line-strong text-ink hover:bg-surface',

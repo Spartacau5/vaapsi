@@ -2,8 +2,6 @@
 
 import { useEffect } from 'react'
 import Link from 'next/link'
-import { Container, Row, Stack } from '@/components/primitives/layout'
-import { Eyebrow, Type } from '@/components/primitives/type'
 import { states } from '@/content/states'
 
 /**
@@ -32,38 +30,38 @@ export default function Error({
   }, [error])
 
   return (
-    <Container>
-      <Stack gap={4} className="max-w-measure py-section">
-        <Eyebrow>{states.error.eyebrow}</Eyebrow>
-        <Type as="h1" family="display" size="3xl" weight="heading">
+    <section className="bg-brand text-brand-ink">
+      <div className="mx-auto flex min-h-[60svh] max-w-container flex-col justify-center gap-4 px-gutter py-20">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-ink-muted">
+          {states.error.eyebrow}
+        </p>
+        <h1 className="max-w-2xl font-display text-[clamp(2.25rem,5vw,4rem)] font-extrabold uppercase leading-[0.95]">
           {states.error.title}
-        </Type>
-        <Type size="lg" tone="muted">
-          {states.error.body}
-        </Type>
+        </h1>
+        <p className="max-w-xl text-lg leading-relaxed text-brand-ink-muted">{states.error.body}</p>
 
-        <Row gap={4} className="mt-6">
+        <div className="mt-6 flex flex-wrap gap-3">
           <button
             type="button"
             onClick={reset}
-            className="bg-ink px-6 py-3 text-sm text-background transition-colors hover:bg-ink-muted"
+            className="btn bg-terracotta text-terracotta-ink hover:bg-brand-ink hover:text-brand"
           >
             {states.error.retry}
           </button>
           <Link
             href="/"
-            className="border border-line-strong px-6 py-3 text-sm transition-colors hover:border-ink"
+            className="btn border-2 border-brand-ink text-brand-ink hover:bg-brand-ink hover:text-brand"
           >
             {states.error.home}
           </Link>
-        </Row>
+        </div>
 
         {process.env.NODE_ENV === 'development' && (
-          <details className="mt-12 border-t border-line pt-6">
-            <summary className="cursor-pointer text-xs uppercase tracking-caps text-ink-subtle">
+          <details className="mt-12 border-t border-brand-ink/30 pt-6">
+            <summary className="cursor-pointer text-xs uppercase tracking-caps text-brand-ink-muted">
               {states.error.detail}
             </summary>
-            <pre className="mt-4 overflow-x-auto whitespace-pre-wrap text-xs text-ink-muted">
+            <pre className="mt-4 overflow-x-auto whitespace-pre-wrap text-xs text-brand-ink-muted">
               {error.message}
               {error.stack !== undefined && `\n\n${error.stack}`}
             </pre>
@@ -71,11 +69,9 @@ export default function Error({
         )}
 
         {error.digest !== undefined && (
-          <Type size="xs" tone="subtle" numeric className="mt-4">
-            Reference {error.digest}
-          </Type>
+          <p className="mt-4 text-xs tabular-nums text-brand-ink-muted">Reference {error.digest}</p>
         )}
-      </Stack>
-    </Container>
+      </div>
+    </section>
   )
 }

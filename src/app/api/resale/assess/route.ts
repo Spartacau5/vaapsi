@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { assessResale } from '@/lib/data'
+import { ADDITION_KINDS, type DeclaredAddition } from '@/lib/types'
 
 /**
  * Read a set of uploaded frames and return provenance, condition and a price.
@@ -25,11 +26,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Expected an object' }, { status: 400 })
   }
 
-  const { orderLineId, shotIds, declaredFlaws, hasCustomisations } = body as {
+  const { orderLineId, shotIds, declaredFlaws, hasCustomisations, additions } = body as {
     orderLineId?: unknown
     shotIds?: unknown
     declaredFlaws?: unknown
     hasCustomisations?: unknown
+    additions?: unknown
   }
 
   if (typeof orderLineId !== 'string' || orderLineId === '') {
@@ -45,6 +47,7 @@ export async function POST(request: Request) {
       shotIds: strings(shotIds),
       declaredFlaws: strings(declaredFlaws).slice(0, 20),
       hasCustomisations: hasCustomisations === true,
+      additions: parseAdditions(additions),
     })
     return NextResponse.json(assessment, { headers: { 'Cache-Control': 'no-store' } })
   } catch {
@@ -52,4 +55,24 @@ export async function POST(request: Request) {
     // cause is a stale link rather than a broken server.
     return NextResponse.json({ error: 'No such purchase' }, { status: 404 })
   }
+}
+
+/** Keep only well-formed additions, at most one per kind, notes trimmed short. */
+function parseAdditions(value: unknown): DeclaredAddition[] {
+  if (!Array.isArray(value)) return []
+  const seen = new Set<string>()
+  const out: DeclaredAddition[] = []
+  for (const entry of value) {
+    if (entry === null || typeof entry !== 'object') continue
+    const { kind, note, photographed } = entry as Record<string, unknown>
+    if (typeof kind !== 'string' || !(ADDITION_KINDS as readonly string[]).includes(kind)) continue
+    if (seen.has(kind)) continue
+    seen.add(kind)
+    out.push({
+      kind: kind as DeclaredAddition['kind'],
+      note: typeof note === 'string' ? note.slice(0, 120) : '',
+      photographed: photographed === true,
+    })
+  }
+  return out
 }

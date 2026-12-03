@@ -33,11 +33,7 @@ export function LoadMore({ shown, total }: { shown: number; total: number }) {
 
   return (
     <Stack gap={3} align="center" className="py-section-tight">
-      <button
-        type="button"
-        onClick={loadMore}
-        className="ease border border-line-strong px-8 py-3 text-sm transition-colors duration-fast hover:border-ink"
-      >
+      <button type="button" onClick={loadMore} className="btn-secondary">
         {shop.loadMore.label}
       </button>
       <Type size="xs" tone="subtle" numeric>

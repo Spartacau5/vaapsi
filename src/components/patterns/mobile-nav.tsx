@@ -9,7 +9,7 @@ import { NavLink } from './nav-link'
 import { Overlay } from '@/components/primitives/overlay'
 import { Stack } from '@/components/primitives/layout'
 import { Eyebrow, Type } from '@/components/primitives/type'
-import { footerNav, navLabels, primaryNav } from '@/content/navigation'
+import { footerNav, navGroups, navLabels } from '@/content/navigation'
 import { useUiStore } from '@/lib/store/ui'
 
 /**
@@ -49,10 +49,19 @@ export function MobileNav() {
       </div>
 
       <nav aria-label={navLabels.mainNav} className="flex-1 overflow-y-auto px-gutter py-8">
-        <Stack gap={5} as="ul">
-          {primaryNav.map((item) => (
-            <li key={item.href}>
-              <NavLink item={item} size="large" onNavigate={close} />
+        <Stack gap={6} as="ul">
+          {navGroups.map((group) => (
+            <li key={group.href}>
+              <NavLink item={group} size="large" onNavigate={close} />
+              {group.items.length > 0 && (
+                <Stack gap={2} as="ul" className="mt-3 border-l border-line pl-4">
+                  {group.items.map((item) => (
+                    <li key={item.href}>
+                      <NavLink item={item} onNavigate={close} />
+                    </li>
+                  ))}
+                </Stack>
+              )}
             </li>
           ))}
         </Stack>

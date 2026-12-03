@@ -10,11 +10,56 @@ export type NavItem = {
   exact?: boolean
 }
 
+/**
+ * The header's three groups (Dec 2026, agreed with the client): Shop, The
+ * Vaapsi way, Story.
+ *
+ * Every entry opens a page. The header behaves the same from every page, so it
+ * never scrolls: on the home page the ring and the section tiles do the
+ * scrolling. Pre-loved sits under Shop but is its own page and flow, never
+ * mixed into the /shop listing.
+ */
+export type NavGroup = NavItem & { items: readonly NavItem[] }
+
+export const navGroups: readonly NavGroup[] = [
+  {
+    label: 'Shop',
+    href: '/shop',
+    items: [
+      { label: 'New arrivals', href: '/shop?sort=newest' },
+      { label: 'Women', href: '/shop/women' },
+      { label: 'Men', href: '/shop/men' },
+      { label: 'Accessories', href: '/shop/accessories' },
+    ],
+  },
+  {
+    label: 'The Vaapsi way',
+    href: '/sensibility',
+    items: [
+      { label: 'Read the label', href: '/read-the-label' },
+      { label: 'Think first, buy later', href: '/think-first' },
+      { label: 'Refurbish', href: '/refurbish' },
+      // Pre-loved is its own flow, not a shop filter (product call, Dec 2026).
+      { label: 'Pre-loved', href: '/pre-loved' },
+      { label: 'Recycle', href: '/recycle' },
+      { label: 'Sensibility in action', href: '/sensibility' },
+    ],
+  },
+  { label: 'Story', href: '/story', items: [] },
+]
+
+/**
+ * The header's links: flat, one word each, no menus (design, Dec 2026). The
+ * groups above still organise the mobile menu.
+ */
 export const primaryNav: readonly NavItem[] = [
-  { label: 'New', href: '/shop?sort=newest' },
-  { label: 'Women', href: '/shop/women' },
-  { label: 'Men', href: '/shop/men' },
+  { label: 'Read', href: '/read-the-label' },
+  { label: 'Shop', href: '/shop' },
+  { label: 'Refurbish', href: '/refurbish' },
   { label: 'Pre-loved', href: '/pre-loved' },
+  { label: 'Recycle', href: '/recycle' },
+  { label: 'Sensibility', href: '/sensibility' },
+  { label: 'Story', href: '/story' },
 ]
 
 export const navLabels = {
@@ -44,18 +89,20 @@ export const footerNav: readonly { heading: string; items: readonly NavItem[] }[
     ],
   },
   {
-    heading: 'Circularity',
+    heading: 'The Vaapsi way',
     items: [
-      { label: 'How condition is graded', href: '/condition' },
-      { label: 'Sell with us', href: '/pre-loved' },
-      { label: 'Repairs', href: '/repairs' },
-      { label: 'End of life', href: '/end-of-life' },
+      { label: 'Read the label', href: '/read-the-label' },
+      { label: 'Think first, buy later', href: '/think-first' },
+      { label: 'Refurbish', href: '/refurbish' },
+      { label: 'Pre-loved', href: '/pre-loved' },
+      { label: 'Recycle', href: '/recycle' },
     ],
   },
   {
     heading: 'About',
     items: [
-      { label: 'What Vaapsi is', href: '/about' },
+      { label: 'The Vaapsi story', href: '/story' },
+      { label: 'Sensibility in action', href: '/sensibility' },
       { label: 'How we authenticate', href: '/authentication' },
       { label: 'Careers', href: '/careers' },
       { label: 'Press', href: '/press' },

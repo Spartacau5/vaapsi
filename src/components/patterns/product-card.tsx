@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { FadeImage } from '@/components/primitives/fade-image'
 import Link from 'next/link'
 import { CardPurchaseBlock } from './card-purchase-block'
 import { Price } from './price'
@@ -123,7 +124,7 @@ export function ProductCard({
     <Component className={cn('group/card relative', className)}>
       {/* 3:4, always. The grid reserves the space before the image loads. */}
       <div className={cn('relative aspect-[3/4] overflow-hidden bg-surface', sold && 'opacity-60')}>
-        <Image
+        <FadeImage
           src={product.primaryImage.url}
           alt={product.primaryImage.alt}
           fill
@@ -131,7 +132,7 @@ export function ProductCard({
           quality={PHOTO_QUALITY}
           priority={priority}
           className={cn(
-            'ease object-cover transition-opacity duration-slow',
+            'object-cover group-hover/card:scale-[1.03]',
             sold && 'saturate-0',
             detailImage !== undefined && 'group-hover/card:opacity-0',
           )}

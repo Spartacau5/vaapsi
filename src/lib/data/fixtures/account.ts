@@ -130,18 +130,18 @@ export const orders: readonly Order[] = [
     placedAt: '2025-07-04T10:24:00.000Z',
     status: 'delivered',
     lines: [
-      line('orl_1', 'indus-straight-jean', {
-        colorName: 'Raw indigo',
+      line('orl_1', 'easyfit-jeans', {
+        colorName: 'Mid indigo',
         sizeLabel: 'W30',
-        pricePaidInr: rupees(3_900),
+        pricePaidInr: rupees(2_800),
       }),
-      line('orl_2', 'kaveri-trucker-jacket', {
-        colorName: 'Ecru',
+      line('orl_2', 'denim-jacket', {
+        colorName: 'Mid indigo',
         sizeLabel: 'M',
-        pricePaidInr: rupees(5_200),
+        pricePaidInr: rupees(2_500),
       }),
     ],
-    totalPaidInr: rupees(9_100),
+    totalPaidInr: rupees(5_300),
     deliveredTo: 'Home · New Delhi',
   },
   {
@@ -153,13 +153,13 @@ export const orders: readonly Order[] = [
       // Bought second-hand, and resellable again. The case a "new purchases
       // only" shortcut would silently break.
       line('orl_3', 'gomti-waistcoat', { pricePaidInr: rupees(1_450) }),
-      line('orl_4', 'yamuna-chambray-shirt', {
-        colorName: 'Indigo',
+      line('orl_4', 'denim-shirt', {
+        colorName: 'Mid indigo',
         sizeLabel: 'M',
-        pricePaidInr: rupees(2_600),
+        pricePaidInr: rupees(1_500),
       }),
     ],
-    totalPaidInr: rupees(4_050),
+    totalPaidInr: rupees(2_950),
     deliveredTo: 'Home · New Delhi',
   },
   {
@@ -170,14 +170,14 @@ export const orders: readonly Order[] = [
     lines: [
       // Already on its way back, so the UI shows progress instead of offering
       // to sell the same garment twice.
-      line('orl_5', 'chandra-denim-blazer', {
+      line('orl_5', 'cropped-denim-jacket', {
         colorName: 'Mid indigo',
         sizeLabel: 'M',
-        pricePaidInr: rupees(6_200),
+        pricePaidInr: rupees(2_500),
         resaleRequestId: 'rsl_existing_1',
       }),
     ],
-    totalPaidInr: rupees(6_200),
+    totalPaidInr: rupees(2_500),
     deliveredTo: 'Work · Gurugram',
   },
   {
@@ -187,13 +187,13 @@ export const orders: readonly Order[] = [
     placedAt: '2026-08-26T09:05:00.000Z',
     status: 'dispatched',
     lines: [
-      line('orl_6', 'sindhu-denim-overshirt', {
-        colorName: 'Mid wash',
+      line('orl_6', 'denim-blouse', {
+        colorName: 'Mid indigo',
         sizeLabel: 'L',
-        pricePaidInr: rupees(3_100),
+        pricePaidInr: rupees(1_500),
       }),
     ],
-    totalPaidInr: rupees(3_100),
+    totalPaidInr: rupees(1_500),
     deliveredTo: 'Home · New Delhi',
   },
 ]

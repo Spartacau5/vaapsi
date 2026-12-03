@@ -2,7 +2,7 @@ import { axe, toHaveNoViolations } from 'jest-axe'
 import { render, screen, within } from '@testing-library/react'
 import PreLovedPage from '../pre-loved/page'
 import { preLoved } from '@/content/pre-loved'
-import { primaryNav } from '@/content/navigation'
+import { navGroups } from '@/content/navigation'
 import { conditionCopy } from '@/content/product'
 
 expect.extend(toHaveNoViolations)
@@ -40,8 +40,10 @@ describe('PreLovedPage', () => {
     return render(PreLovedPage({ searchParams: {} }))
   }
 
-  it('is reachable from the primary nav', () => {
-    const item = primaryNav.find((entry) => entry.href === '/pre-loved')
+  it('is reachable from the header nav', () => {
+    const item = navGroups
+      .flatMap((group) => group.items)
+      .find((entry) => entry.href === '/pre-loved')
     expect(item).toBeDefined()
     expect(item?.label).toBe(preLoved.eyebrow)
   })
@@ -51,22 +53,25 @@ describe('PreLovedPage', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(preLoved.title)
   })
 
-  it('says plainly that selling is not open yet, and never fakes a sign-in', async () => {
+  it('never fakes a sign-in', async () => {
     await renderPage()
-    expect(screen.getByText(preLoved.cta.notBuiltTitle)).toBeInTheDocument()
-    expect(screen.getByText(preLoved.cta.phase)).toBeInTheDocument()
     // No credential fields anywhere. The grid below has bag buttons, so this
     // checks for the shape of a sign-in form rather than for buttons in general.
     expect(screen.queryByRole('textbox')).toBeNull()
     expect(screen.queryByLabelText(/email|password|phone/i)).toBeNull()
     expect(document.querySelector('form')).toBeNull()
-    expect(document.querySelector('input')).toBeNull()
   })
 
-  it('sends a would-be seller somewhere real instead of a dead end', async () => {
+  it('buys on this page and sells from your purchases', async () => {
     await renderPage()
-    const link = screen.getByRole('link', { name: preLoved.cta.notBuiltAction })
-    expect(link).toHaveAttribute('href', preLoved.cta.notBuiltHref)
+    // Buy scrolls to the stock below (green scrolls); Sell opens a page.
+    expect(screen.getByRole('link', { name: preLoved.cta.buy })).toHaveAttribute('href', '#buy')
+    expect(document.getElementById('buy')).not.toBeNull()
+    // Selling starts from a purchase: that is what proves the piece is ours.
+    expect(screen.getByRole('link', { name: preLoved.cta.sell })).toHaveAttribute(
+      'href',
+      '/account/purchases',
+    )
   })
 
   it('numbers the selling steps in order, as an ordered list', async () => {

@@ -11,6 +11,7 @@ export const common = {
   },
   meta: {
     title: 'vaapsi',
-    description: 'Pre-loved clothing with a verified history.',
+    description:
+      'Sense in style. Clothes you can read, wear, refurbish, resell and recycle, from a brand that takes its pieces back.',
   },
 } as const

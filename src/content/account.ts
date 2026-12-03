@@ -66,7 +66,13 @@ export const accountCopy = {
     sellAction: 'Sell this back',
     /** When it has already been sent back. */
     resaleInProgress: 'Being sold',
-    resaleInProgressNote: 'With us for inspection. We will confirm the listing price.',
+    resaleInProgressNote:
+      'Live on Pre-loved. Keep it at home; we will email a prepaid label when it sells.',
+    /** A listing made in this browser (see lib/store/listings). */
+    listedTitle: (price: string) => `Live on Pre-loved for ${price}`,
+    listedNote: 'Keep it at home until it sells. We will email a prepaid label.',
+    listedView: 'See listing',
+    listedWithdraw: 'Take it down',
     statuses: {
       placed: 'Placed',
       dispatched: 'On its way',
@@ -93,7 +99,7 @@ export const accountCopy = {
 
     /** The honest framing of what the read actually is. */
     disclosure:
-      'The read below is a demonstration built on your order — its age, its fabric and what you tell us. There is no valuation model behind it yet, and nothing is charged or committed until the garment reaches our studio.',
+      'The read below is a demonstration built on your order — its age, its fabric and what you tell us. There is no valuation model behind it yet, and nothing is final until someone buys the piece.',
 
     steps: {
       photos: 'Show us the piece',
@@ -110,10 +116,12 @@ export const accountCopy = {
       add: 'Add photo',
       added: 'Added',
       remove: 'Remove',
+      upload: 'Upload',
+      replace: 'Replace',
       /** The demo shortcut. Named as one. */
       simulate: 'Use a sample photo',
       simulateNote:
-        'File upload is not wired up in the demo. Adding a frame here stands in for photographing it.',
+        'Photos stay on this device in the demo; nothing is uploaded to a server yet. No camera handy? "Use a sample photo" stands in for one.',
     },
 
     declare: {
@@ -125,6 +133,25 @@ export const accountCopy = {
       customisationsLabel: 'I had something added to it',
       customisationsNote:
         'Embroidery, patches, a charm. Additions raise the price here rather than lowering it — a piece nobody else has is worth more, not less.',
+      additions: {
+        pick: 'What was added? Tick all that apply.',
+        kinds: {
+          embroidery: { label: 'Embroidery', placeholder: 'Floral motif on the back yoke' },
+          patches: { label: 'Patches', placeholder: 'Two woven patches on the knees' },
+          charms: { label: 'Charms', placeholder: 'Brass charm on the belt loop' },
+          fabric: { label: 'Added fabric', placeholder: 'Block-print panel on the pocket' },
+          other: { label: 'Something else', placeholder: 'Hand-painted cuffs' },
+        },
+        noteLabel: 'What is it, and where?',
+        photo: 'Add a photo',
+        photoReplace: 'Change photo',
+        photoRemove: 'Remove photo',
+        photoHelp:
+          'A clear close-up lets us price it in full. Without one it counts at half until we can see it.',
+        /** The backend note, kept honest about what happens today. */
+        reviewNote:
+          'In the demo, photos stay on this device. Later, an automated check will read them to judge the work and inform the price.',
+      },
     },
 
     quote: {
@@ -153,17 +180,18 @@ export const accountCopy = {
       flagTitle: 'Worth a second look',
       payoutLabel: 'You would receive',
       payoutNote: (percent: number) => `After our ${percent}% share of the sale.`,
-      submit: 'Send it in',
+      submit: 'List it on Pre-loved',
       submitNote:
-        'We will email a prepaid label. Nothing is listed until the piece reaches the studio and a person has checked it.',
+        'It goes live straight away and stays with you. When someone buys it, we email a prepaid label and you post it to them.',
     },
 
     done: {
-      eyebrow: 'On its way',
-      title: 'We will look out for it',
-      body: 'Post it with the label we email you. Once it arrives, two people check it against these photographs and confirm the price with you before it goes live.',
+      eyebrow: 'Listed',
+      title: 'Your piece is live on Pre-loved',
+      body: 'Keep it at home until it sells. When someone buys it, we email you a prepaid label; you are paid once it reaches them. If it has not sold in 30 days, we will ask whether you want to relist it, donate it or send it to recycling.',
       reference: 'Reference',
       backAction: 'Back to your purchases',
+      viewAction: 'See it on Pre-loved',
     },
 
     blocked: {

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
+import { FadeImage } from '@/components/primitives/fade-image'
 import { ChevronLeft, ChevronRight, Heart } from 'lucide-react'
 import { Type } from '@/components/primitives/type'
 import { productPage } from '@/content/product'
@@ -236,7 +237,7 @@ function Frame({
 }) {
   return (
     <div className="relative aspect-[4/5] bg-surface">
-      <Image
+      <FadeImage
         src={image.url}
         alt={image.alt}
         fill
@@ -300,7 +301,7 @@ function WishlistButton({ productId }: { productId: string }) {
       onClick={() => toggle(productId)}
       aria-pressed={saved}
       aria-label={saved ? productPage.gallery.saved : productPage.gallery.save}
-      className="ease absolute right-4 top-4 z-10 bg-background/80 p-2.5 text-ink transition-colors duration-fast hover:bg-background"
+      className="ease absolute right-4 top-4 z-10 rounded-full bg-background/80 p-2.5 text-ink shadow-overlay transition-[background-color,transform] duration-fast hover:bg-background active:scale-90"
     >
       <Heart className={cn('h-5 w-5', saved && 'fill-current')} strokeWidth={1.5} aria-hidden />
     </button>

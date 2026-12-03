@@ -36,9 +36,12 @@ import { cn } from '@/lib/utils'
 export function AddToBag({
   productId,
   availability,
+  oneOfOne = true,
 }: {
   productId: string
   availability: Availability
+  /** Pre-loved is one of one; new stock has sizes and restocks. */
+  oneOfOne?: boolean
 }) {
   const add = useCartStore((state) => state.add)
   const inBag = useCartStore((state) => state.items.some((item) => item.productId === productId))
@@ -81,10 +84,10 @@ export function AddToBag({
         onClick={() => add(productId)}
         disabled={inBag}
         className={cn(
-          'ease w-full py-3.5 text-sm transition-colors duration-fast',
+          'btn btn-block',
           inBag
             ? 'cursor-default border border-line-strong text-ink-muted'
-            : 'bg-ink text-background hover:bg-ink-muted',
+            : 'bg-accent text-accent-ink hover:bg-ink',
         )}
       >
         {inBag ? delivery.bag.added : delivery.bag.add}
@@ -100,7 +103,7 @@ export function AddToBag({
         </button>
       ) : (
         <Type size="xs" tone="subtle">
-          {delivery.bag.oneOfOne}
+          {oneOfOne ? delivery.bag.oneOfOne : delivery.bag.newStock}
         </Type>
       )}
     </Stack>

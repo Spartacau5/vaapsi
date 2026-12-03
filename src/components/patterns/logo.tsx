@@ -1,49 +1,28 @@
-import Image from 'next/image'
 import { cn } from '@/lib/utils'
+import { LOGO_PATHS } from './logo-paths'
 
 /**
- * The wordmark.
+ * The Vaapsi logo, from the brand guide's master artwork.
  *
- * This is the real brand asset, not a typographic approximation — a didone
- * wordmark with the accent dot floating clear above the final letter, well above
- * where a tittle would normally sit. That separation is what makes it read as a
- * mark rather than as punctuation, and it is not something a font substitution
- * would reproduce, which is why this is an image and not live text.
+ * Inline SVG in `currentColor`, so one drawing serves every ground: Forest on
+ * warm white in the header, Natural on the green campaign sections, white on a
+ * photograph. The guide's colour variations (white, olive, forest) are a
+ * `text-*` class on the parent, not separate files.
  *
- * ## Why two files per variant
- *
- * The letterforms are black pixels. On the inverse colour preset a black
- * wordmark on a black page is an invisible logo, and the usual fix — a CSS
- * `invert()` filter — would take the red dot with it and turn it cyan. The dot
- * is the one colour in this entire system that must never move.
- *
- * So there is a second file per variant with white letterforms and the same red
- * dot, and CSS picks between them off `data-theme`. Both are in the markup; only
- * one is ever painted. They are a few kilobytes each.
- *
- * ## Sizing and the optical nudge
+ * ## Sizing
  *
  * Sized by height, never width. The header, the footer and the mobile drawer all
- * reason in terms of how tall the mark is, and the wordmark and the standalone
- * mark have very different aspect ratios — 2.7:1 against roughly 1:3.5. Width
- * follows from the intrinsic ratio.
+ * reason in terms of how tall the mark is, and the wordmark (3.5:1) and the mark
+ * (1.75:1) have different ratios. Width follows from the viewBox.
  *
- * The image is then pushed down 9%. Centring the bounding box centres the
- * *descender of the p* along with everything else: cap height starts at y=2 of
- * 118 but the baseline is at y=93, so a quarter of the box is empty space at the
- * bottom and the letterforms float visibly high. Centring on cap-to-baseline
- * instead comes to 9.75%; 9% is a hair short of that, leaving the descender a
- * sliver of the weight it does carry.
+ * The guide sets a minimum of 90px wide for the wordmark and 16px for the mark;
+ * the header's h-5 wordmark is 70px wide on a phone, so it steps up to h-6
+ * (84px) from tablet and h-7 on desktop. The phone size is a deliberate,
+ * flagged exception: the header has no room for 90px beside four icons.
  */
 
-/** Intrinsic pixel dimensions, so Next can reserve the box and avoid a shift. */
-const ASSETS = {
-  word: { light: '/brand/wordmark.png', dark: '/brand/wordmark-inverse.png', w: 317, h: 118 },
-  mark: { light: '/brand/mark.png', dark: '/brand/mark-inverse.png', w: 26, h: 92 },
-} as const
-
 export type LogoProps = {
-  /** `word` — the full wordmark. `mark` — the dotted final letter alone. */
+  /** `word`: the full wordmark. `mark`: the infinity "aa" alone (the favicon). */
   variant?: 'word' | 'mark'
   className?: string
   /** Render as decoration when the surrounding link already has a label. */
@@ -55,51 +34,22 @@ export function Logo({ variant = 'word', className, decorative = false }: LogoPr
     ? ({ 'aria-hidden': true } as const)
     : ({ role: 'img', 'aria-label': 'Vaapsi' } as const)
 
-  const asset = ASSETS[variant]
+  const art = LOGO_PATHS[variant]
 
   return (
     <span
       {...a11y}
+      data-logo={variant}
       className={cn(
         'inline-flex select-none items-center',
-        // The wordmark is small and wide; the mark is small and tall. Both are
-        // set from the same visual weight in the header rather than the same
-        // number.
-        variant === 'word' ? 'h-5 desktop:h-6' : 'h-5',
+        variant === 'word' ? 'h-5 tablet:h-6 desktop:h-7' : 'h-5',
         className,
       )}
     >
-      <LogoImage src={asset.light} asset={asset} className="[[data-theme='inverse']_&]:hidden" />
-      <LogoImage
-        src={asset.dark}
-        asset={asset}
-        className="hidden [[data-theme='inverse']_&]:block"
-      />
+      <svg viewBox={art.viewBox} className="block h-full w-auto" aria-hidden focusable="false">
+        <path fill="currentColor" fillRule="evenodd" d={art.d} />
+      </svg>
     </span>
-  )
-}
-
-function LogoImage({
-  src,
-  asset,
-  className,
-}: {
-  src: string
-  asset: (typeof ASSETS)[keyof typeof ASSETS]
-  className?: string
-}) {
-  return (
-    <Image
-      src={src}
-      alt=""
-      width={asset.w}
-      height={asset.h}
-      // Every appearance is above the fold in a persistent header, so there is
-      // nothing for lazy loading to defer.
-      priority
-      unoptimized
-      className={cn('h-full w-auto translate-y-[9%]', className)}
-    />
   )
 }
 
@@ -107,10 +57,7 @@ function LogoImage({
  * The accent dot on its own, at text scale.
  *
  * Reused as the active-nav marker, the passport indicator on a product card, the
- * cart badge and the loading indicator. Same shape, same colour, five jobs —
- * which is the brand logic showing up in the interface rather than being
- * described in a deck. Drawn rather than cropped from the asset, because at
- * 4–6px a scaled raster is mush.
+ * cart badge and the loading indicator. Under the Vaapsi preset it is Rust.
  */
 export function Dot({
   size = 'default',

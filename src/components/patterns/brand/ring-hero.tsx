@@ -1,0 +1,285 @@
+'use client'
+
+import { useCallback, useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { HeaderBar } from '../header-bar'
+import { PillarIcon } from './pillar-icon'
+import { hero, pillars, RING_ORDER, type PillarId } from '@/content/brand'
+import { useReducedMotion } from '@/lib/hooks/use-reduced-motion'
+import { cn } from '@/lib/utils'
+import styles from './ring-hero.module.css'
+
+/**
+ * The landing ring.
+ *
+ * She stands inside a ring of the five Vaapsi ways and points at one of them.
+ * Left alone she moves round the ring on her own, one pose every few seconds.
+ * Hovering or focusing an icon makes her point at it; clicking it scrolls to
+ * that pillar's section further down the page (green scrolls, see
+ * content/brand.ts). The Shop button is an action, so it opens /shop.
+ *
+ * ## Layers, back to front
+ *
+ * 1. The backdrop: the campaign wall with her removed (built from the brand
+ *    team's frames), so the five cutouts can crossfade without ghosting.
+ * 2. The ring: drawn *behind* her, so where it crosses her legs it passes
+ *    behind them. That occlusion is the 3D: she is inside the hoop.
+ * 3. The five cutouts, aligned on her legs, crossfading.
+ * 4. The icon stations, always in front, so the body never hides a control.
+ *
+ * ## Geometry
+ *
+ * Each icon sits just past her fingertip in its pose (`station` in the
+ * content). The ring is the one ellipse through those five points, fitted
+ * once: centre (741, 455), radii 463 × 411, tilted -2.5°, in the art's own
+ * 1670 × 941 units. If a pose is reshot, refit and update RING below.
+ *
+ * ## Motion
+ *
+ * Auto-advance pauses while the pointer or focus is on the ring, while the
+ * hero is off screen and under reduced motion. The dash pattern travelling
+ * round the ring is CSS, stopped by the global reduced-motion rule.
+ */
+
+const RING = { cx: 741, cy: 455, rx: 463, ry: 411, tilt: -2.5 } as const
+
+export function RingHero() {
+  const reduce = useReducedMotion()
+  const [active, setActive] = useState<PillarId>(RING_ORDER[0] ?? 'read-the-label')
+  const [held, setHeld] = useState(false)
+  const [visible, setVisible] = useState(true)
+  const root = useRef<HTMLElement>(null)
+
+  // Auto-advance.
+  useEffect(() => {
+    if (reduce || held || !visible) return
+    const timer = window.setInterval(() => {
+      setActive((current) => {
+        const i = RING_ORDER.indexOf(current)
+        return RING_ORDER[(i + 1) % RING_ORDER.length] ?? current
+      })
+    }, hero.cycleSeconds * 1000)
+    return () => window.clearInterval(timer)
+  }, [reduce, held, visible])
+
+  // Only cycle while on screen.
+  useEffect(() => {
+    const el = root.current
+    if (el === null || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([entry]) => setVisible(entry?.isIntersecting ?? true), {
+      threshold: 0.25,
+    })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
+  const point = useCallback((id: PillarId) => {
+    setActive(id)
+    setHeld(true)
+  }, [])
+
+  const current = pillars[active]
+
+  return (
+    <section
+      ref={root}
+      aria-label={hero.ringLabel}
+      className={cn(styles.hero, 'relative h-[100svh] min-h-[38rem] overflow-hidden bg-brand')}
+    >
+      {/* 1. Backdrop: full bleed, so wide screens never show an edge. */}
+      <Image
+        src="/brand/hero/backdrop.jpg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover"
+      />
+
+      <HeroBar />
+
+      <div className={styles.stage}>
+        {/* 2. The ring, behind her. */}
+        <svg
+          viewBox="0 0 1670 941"
+          className="absolute inset-0 size-full text-brand-ink"
+          aria-hidden
+          overflow="visible"
+        >
+          <g transform={`rotate(${RING.tilt} ${RING.cx} ${RING.cy})`}>
+            <ellipse
+              cx={RING.cx}
+              cy={RING.cy}
+              rx={RING.rx}
+              ry={RING.ry}
+              fill="none"
+              stroke="currentColor"
+              strokeOpacity={0.55}
+              strokeWidth={1.4}
+              vectorEffect="non-scaling-stroke"
+            />
+            <ellipse
+              cx={RING.cx}
+              cy={RING.cy}
+              rx={RING.rx}
+              ry={RING.ry}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={3}
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+              className={styles.orbit}
+            />
+          </g>
+        </svg>
+
+        {/* 3. Her, one pose per pillar, crossfading. All five load up front so
+            a hover never waits on the network. */}
+        {RING_ORDER.map((id, i) => (
+          <Image
+            key={id}
+            src={pillars[id].pose}
+            alt={id === active ? hero.imageAlt : ''}
+            aria-hidden={id === active ? undefined : true}
+            fill
+            priority={i === 0}
+            sizes="(min-width: 1024px) 110vw, 170vw"
+            className={cn(
+              'pointer-events-none select-none object-contain transition-opacity duration-slow',
+              id === active ? 'opacity-100' : 'opacity-0',
+            )}
+          />
+        ))}
+
+        {/* 4. The icon stations, in front. */}
+        <ul
+          className="absolute inset-0"
+          onPointerLeave={() => setHeld(false)}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHeld(false)
+          }}
+        >
+          {RING_ORDER.map((id, i) => (
+            <Station key={id} id={id} index={i} active={id === active} onPoint={point} />
+          ))}
+        </ul>
+      </div>
+
+      {/* The copy. */}
+      <div className={cn(styles.copy, 'px-gutter text-brand-ink desktop:px-0')}>
+        <div className="mx-auto flex max-w-md flex-col items-center text-center desktop:mx-0 desktop:items-start desktop:text-left">
+          {/* The logo lives in the bar above, so the headline leads here. */}
+          <p className="enter text-xs font-semibold uppercase tracking-[0.2em]">{hero.tagline}</p>
+          <h1 className="mt-3 font-display text-[clamp(1.75rem,3vw,3.25rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.01em]">
+            {hero.headline.map((line, i) => (
+              <span key={line} className="enter block" style={enterAt(i + 1)}>
+                {line}
+              </span>
+            ))}
+          </h1>
+
+          {/* What she is pointing at. Not a live region: on auto-advance it
+              would announce every four seconds. */}
+          <p
+            className="enter mt-4 min-h-[3lh] max-w-xs text-sm text-brand-ink-muted desktop:mt-6"
+            style={enterAt(hero.headline.length + 1)}
+          >
+            <span className="block text-xs font-semibold uppercase tracking-caps text-brand-ink">
+              {current.ring.join(' ')}
+            </span>
+            {current.teaser}
+          </p>
+
+          <Link
+            href={hero.shop.href}
+            style={enterAt(hero.headline.length + 2)}
+            className="enter mt-5 inline-flex h-12 min-w-44 items-center justify-center rounded-full bg-terracotta px-10 text-base font-semibold uppercase tracking-[0.12em] text-terracotta-ink shadow-overlay transition-[background-color,transform] hover:bg-rust active:scale-[0.97] desktop:mt-6"
+          >
+            {hero.shop.label}
+          </Link>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** Position in the load sequence; see `.enter` in globals.css. */
+function enterAt(i: number): React.CSSProperties {
+  return { '--enter-i': i } as React.CSSProperties
+}
+
+function Station({
+  id,
+  index,
+  active,
+  onPoint,
+}: {
+  id: PillarId
+  index: number
+  active: boolean
+  onPoint: (id: PillarId) => void
+}) {
+  const pillar = pillars[id]
+  // Labels sit outside the ring: left of the icon on the left-hand stations.
+  const leftSide = pillar.station.x < 44
+  return (
+    <li
+      className={styles.station}
+      style={{ left: `${pillar.station.x}%`, top: `${pillar.station.y}%` }}
+    >
+      <a
+        href={`#${id}`}
+        onPointerEnter={() => onPoint(id)}
+        onFocus={() => onPoint(id)}
+        aria-current={active ? 'true' : undefined}
+        style={enterAt(index)}
+        // Only the disc takes up space, so the station centres the disc itself
+        // on the ring; the label hangs off its side, out of the layout.
+        className="enter-pop group relative flex items-center rounded-full focus-visible:outline-brand-ink"
+      >
+        <span
+          className={cn(
+            styles.disc,
+            'flex items-center justify-center rounded-full border-2 bg-terracotta text-terracotta-ink shadow-overlay transition-transform duration-base ease-out',
+            active ? 'scale-110 border-brand-ink' : 'border-transparent group-hover:scale-105',
+          )}
+        >
+          <PillarIcon icon={pillar.icon} className="size-[55%]" />
+        </span>
+        <span
+          className={cn(
+            // Visible from tablet; on a phone the caption under the headline
+            // names the active pillar and the label is for screen readers.
+            'sr-only whitespace-nowrap text-[0.7rem] font-bold uppercase leading-tight tracking-[0.04em] text-brand-ink tablet:not-sr-only desktop:text-[0.78rem]',
+            // A soft backing, so where the ring runs under a label it never
+            // cuts through the letters.
+            'tablet:rounded-md tablet:bg-brand/75 tablet:px-2 tablet:py-1 tablet:backdrop-blur-sm',
+            // `not-sr-only` resets white-space, so nowrap is restated after it.
+            'tablet:absolute tablet:top-1/2 tablet:-translate-y-1/2 tablet:whitespace-nowrap',
+            leftSide
+              ? 'text-right tablet:right-full tablet:mr-2'
+              : 'text-left tablet:left-full tablet:ml-2',
+          )}
+        >
+          {pillar.ring[0]}
+          <br />
+          {pillar.ring[1]}
+        </span>
+      </a>
+    </li>
+  )
+}
+
+/**
+ * The hero's own bar: the same `HeaderBar` as the site header, in Natural on
+ * green, logo included. The logo appears only here, never again in the hero
+ * copy, and every link and icon sits where it will be when the header slides in.
+ */
+function HeroBar() {
+  return (
+    <div className="absolute inset-x-0 top-0 z-raised">
+      <HeaderBar tone="brand" navLabel="Site" />
+    </div>
+  )
+}

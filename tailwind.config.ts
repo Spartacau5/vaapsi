@@ -70,6 +70,18 @@ const config: Config = {
         // numeral colour, and there is deliberately no filled variant.
         positive: hsl('positive'),
 
+        // ---- Brand space: the green campaign sections. Theme-independent.
+        brand: {
+          DEFAULT: hsl('brand'),
+          ink: hsl('brand-ink'),
+          'ink-muted': hsl('brand-ink-muted'),
+          olive: hsl('brand-olive'),
+          forest: hsl('brand-forest'),
+        },
+        natural: hsl('natural'),
+        terracotta: { DEFAULT: hsl('terracotta'), ink: hsl('terracotta-ink') },
+        rust: hsl('rust'),
+
         // ---- shadcn required set, so generated primitives theme themselves
         foreground: hsl('foreground'),
         card: { DEFAULT: hsl('card'), foreground: hsl('card-foreground') },

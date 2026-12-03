@@ -68,5 +68,5 @@ export const cart = {
   },
 
   /** One-of-one, said once, in the summary. Not repeated on every line. */
-  oneOfOne: 'Every piece is one of one. Nothing here is held for you until checkout.',
+  oneOfOne: 'Nothing in your bag is held for you until checkout. Pre-loved pieces are one of one.',
 } as const

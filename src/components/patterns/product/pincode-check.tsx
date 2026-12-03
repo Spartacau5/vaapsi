@@ -93,11 +93,7 @@ export function PincodeCheck() {
                 errors.pincode !== undefined ? 'border-accent' : 'border-line',
               )}
             />
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="ease shrink-0 border border-line-strong px-4 py-2 text-sm transition-colors duration-fast hover:border-ink disabled:opacity-50"
-            >
+            <button type="submit" disabled={isSubmitting} className="btn-secondary btn-sm shrink-0">
               {delivery.pin.action}
             </button>
           </Row>

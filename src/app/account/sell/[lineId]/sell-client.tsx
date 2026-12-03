@@ -1,7 +1,8 @@
 'use client'
 
-import { SellFlow, SellSubject } from '@/components/patterns/account/sell-flow'
+import { SellFlow } from '@/components/patterns/account/sell-flow'
 import { Stack } from '@/components/primitives/layout'
+import { useListingsStore } from '@/lib/store/listings'
 import type { OrderLine, ResaleAssessment, ResaleShot } from '@/lib/types'
 
 /**
@@ -15,10 +16,9 @@ import type { OrderLine, ResaleAssessment, ResaleShot } from '@/lib/types'
  * file.
  */
 export function SellClient({ line, shots }: { line: OrderLine; shots: readonly ResaleShot[] }) {
+  const addListing = useListingsStore((state) => state.add)
   return (
     <Stack gap={6}>
-      <SellSubject line={line} />
-
       <SellFlow
         line={line}
         shots={shots}
@@ -35,10 +35,30 @@ export function SellClient({ line, shots }: { line: OrderLine; shots: readonly R
           const response = await fetch('/api/resale/submit', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ orderLineId: line.id, ...input }),
+            body: JSON.stringify({
+              orderLineId: line.id,
+              askingInr: input.askingInr,
+              assessment: input.assessment,
+            }),
           })
           if (!response.ok) throw new Error('Could not send it in')
           const request = (await response.json()) as { id: string }
+          // The listing itself, kept on this device until there is a listings
+          // backend (lib/store/listings). Photos never go to /api in the demo.
+          addListing({
+            id: request.id,
+            orderLineId: line.id,
+            productSlug: line.product.slug,
+            title: line.product.title,
+            detail: [
+              line.selection?.colorName ?? line.product.color.name,
+              line.selection?.sizeLabel ?? line.size.label,
+            ].join(' · '),
+            askingInr: input.askingInr,
+            condition: input.assessment.suggestedCondition,
+            photos: input.photos,
+            fallbackImage: line.product.primaryImage.url,
+          })
           return request.id
         }}
       />

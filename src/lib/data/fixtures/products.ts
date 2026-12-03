@@ -1,5 +1,6 @@
 import { rupees } from '@/lib/format/currency'
 import type { Product, ProductColor, ProductImage, Size } from '@/lib/types'
+import { applyTrialCatalogue } from './trial-catalogue'
 
 /**
  * Eight fixture garments. **All denim**, clothing and accessories.
@@ -165,7 +166,7 @@ const SIZES_W: readonly Size[] = [
   { label: 'W36', system: 'IN', normalized: 'w36' },
 ]
 
-export const products: readonly Product[] = [
+const BASE_PRODUCTS: readonly Product[] = [
   // 1 — passport, pristine, outerwear. The editorial lead.
   {
     id: 'prd_bhaane_trucker_indigo',
@@ -1528,3 +1529,12 @@ export const products: readonly Product[] = [
     listedAt: '2026-08-20T09:00:00.000Z',
   },
 ]
+
+/**
+ * The catalogue as served: the base fixtures above with the December trial
+ * pieces laid over the new stock. See `trial-catalogue.ts`.
+ */
+export const products: readonly Product[] = applyTrialCatalogue(
+  BASE_PRODUCTS,
+  DENIM_COLORS.midIndigo,
+)

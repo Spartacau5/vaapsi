@@ -1,54 +1,67 @@
-import { AudienceTiles } from '@/components/patterns/home/audience-tiles'
-import { CategoryGrid } from '@/components/patterns/home/category-grid'
-import { EditorialBand } from '@/components/patterns/home/editorial-band'
-import { HeroTiles } from '@/components/patterns/home/hero-tiles'
-import { NewInRail } from '@/components/patterns/home/new-in-rail'
+import { BrandSection } from '@/components/patterns/brand/brand-section'
+import { BrandTiles } from '@/components/patterns/brand/brand-tiles'
+import { Newsletter } from '@/components/patterns/brand/newsletter'
+import { ProductRail } from '@/components/patterns/brand/product-rail'
+import { RingHero } from '@/components/patterns/brand/ring-hero'
+import { StoryBand } from '@/components/patterns/brand/story-band'
+import { homeRails, pillars, preLovedTiles, storyBands, thinkFirstTiles } from '@/content/brand'
 import { listProducts } from '@/lib/data'
 
 /**
- * Home.
+ * Home: the brand landing.
  *
- * A server component reading through the data adapter, so every fetch here is a
- * single-file change away from a real endpoint.
+ * It greets first and sells second. The ring hero sets out the five Vaapsi
+ * ways; each has a green section further down, and the natural-coloured
+ * product rows sit between them so the shop is never more than a scroll away.
  *
- * Section order is the argument the page makes: here are the three ways in
- * (tiles) → here is what just arrived (rail) → here is who it is cut for
- * (womenswear / menswear) → here is how to find a kind of thing (categories) →
- * and here is why any of this matters (editorial).
+ * Green (story) scrolls; natural (doing something) opens a page. The ring and
+ * the "Never in a hurry" tiles move down this page; every button opens one.
+ * See content/brand.ts and docs/brand-redesign.md.
  *
- * The audience split sits between the rail and the categories because that is
- * the order the decision is actually made in. Before it existed the page went
- * from a rail of individual garments straight to a grid of garment *types*,
- * which asked a shopper to narrow by category before they had narrowed by half
- * the catalogue — and left the primary nav's Women and Men links as the only
- * route to a split the home page never mentioned.
- *
- * The explanatory sections that used to sit here — how a passport is made, what
- * the five condition grades mean — are gone from the home page deliberately.
- * They are good copy in the wrong place: nobody arriving cold wants a process
- * diagram, and both arguments land far harder on a garment page, next to the
- * actual grade and the actual record. The components still exist for the pages
- * that explain them.
+ * Order follows the brand team's Canva draft.
  */
 export default async function HomePage() {
-  // The tiles are navigation and need no data at all — they read from the
-  // content module. The rail asks "what turned up recently", which is a fact
-  // about the stock, and is what its own "See everything" link promises since
-  // that points at `?sort=newest`.
-  //
-  // Filtered rather than queried: the adapter contract has no availability
-  // filter and adding one is the dev team's API to change, not ours. Sold
-  // garments still belong on the shop page, where a marked-sold piece shows what
-  // moves; under "Just arrived" it is simply the wrong claim.
-  const recent = await listProducts({ sort: 'newest', limit: 8 })
+  const page = await listProducts({ filters: { listingType: 'new' }, sort: 'newest', limit: 24 })
+  const stock = page.items.filter((p) => p.availability !== 'sold')
+  // Unisex pieces belong in both rows.
+  const women = stock.filter((p) => p.gender !== 'men')
+  const men = stock.filter((p) => p.gender !== 'women')
 
   return (
     <>
-      <HeroTiles />
-      <NewInRail products={recent.items.filter((p) => p.availability !== 'sold')} />
-      <AudienceTiles />
-      <CategoryGrid />
-      <EditorialBand />
+      <RingHero />
+
+      <ProductRail {...homeRails.new} products={stock} />
+
+      <BrandSection pillar={pillars['read-the-label']} />
+
+      <ProductRail {...homeRails.women} products={women} />
+
+      <BrandSection pillar={pillars['think-first']}>
+        <BrandTiles
+          tiles={thinkFirstTiles.map((t) => ({
+            label: t.label,
+            href: `#${t.target}`,
+            image: t.image,
+          }))}
+        />
+      </BrandSection>
+
+      <ProductRail {...homeRails.men} products={men} />
+
+      <BrandSection pillar={pillars.refurbish} />
+
+      <StoryBand {...storyBands.sensibility} />
+
+      <BrandSection pillar={pillars['pre-loved']} showActions={false}>
+        <BrandTiles tiles={preLovedTiles} className="max-w-xs" />
+      </BrandSection>
+
+      <StoryBand {...storyBands.story} />
+
+      <BrandSection pillar={pillars.recycle} />
+
+      <Newsletter />
     </>
   )
 }

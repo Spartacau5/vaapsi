@@ -410,6 +410,7 @@ function Section({ label, children }: { label: string; children: React.ReactNode
  * cannot tell us what `[data-font="didone"]` would resolve to without applying it.
  */
 const FONT_VARIABLE: Record<(typeof FONT_PRESETS)[number], { display: string; body: string }> = {
+  brand: { display: '--font-poppins', body: '--font-poppins' },
   modernist: { display: '--font-jost', body: '--font-jost' },
   didone: { display: '--font-bodoni', body: '--font-jost' },
   grotesk: { display: '--font-archivo', body: '--font-inter' },

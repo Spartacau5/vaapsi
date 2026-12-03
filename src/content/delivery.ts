@@ -53,6 +53,7 @@ export const delivery = {
     sold: 'Sold',
     soldHelp: 'There was only one, and it has gone. The record stays here.',
     oneOfOne: 'One of one. No second size, no restock.',
+    newStock: 'Pick your colour and size above. Not sure? The size guide has the measurements.',
     viewBag: 'View bag',
   },
 } as const

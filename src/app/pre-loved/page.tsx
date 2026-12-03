@@ -1,11 +1,18 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Image from 'next/image'
+import { BrandButton } from '@/components/patterns/brand/brand-button'
+import { PillarIcon } from '@/components/patterns/brand/pillar-icon'
+import { YourListings } from '@/components/patterns/pre-loved/your-listings'
 import { Reveal } from '@/components/patterns/reveal'
-import { Col, Container, Grid, Rule, Stack } from '@/components/primitives/layout'
+import { Col, Grid, Rule, Stack } from '@/components/primitives/layout'
 import { Section } from '@/components/primitives/section'
 import { Eyebrow, Type } from '@/components/primitives/type'
 import { ShopView } from '@/components/patterns/shop/shop-view'
+import { pillars } from '@/content/brand'
 import { preLoved } from '@/content/pre-loved'
+import { PHOTO_QUALITY } from '@/lib/image'
+
+const pillar = pillars['pre-loved']
 import type { RawSearchParams } from '@/lib/plp/search-params'
 
 export const metadata: Metadata = {
@@ -14,38 +21,62 @@ export const metadata: Metadata = {
 }
 
 /**
- * The seller-side entry point, and the only page on the site addressed to
- * someone who wants to hand a garment back rather than take one away.
+ * Pre-loved: its own flow, not a shop filter. "Buy and sell among peeps."
  *
- * It exists as its own route rather than a footer link because resale is the
- * business, not a service page — the same reason it sits in the primary nav.
+ * - **Buy** scrolls to the pre-loved stock on this page.
+ * - **Sell** opens your purchases; each Vaapsi piece there has "Sell this
+ *   back", which runs the photo → quote → price flow at /account/sell/[lineId]
+ *   and puts the piece live here under "Your listings".
  *
- * ## Why there is no sign-in form here
- *
- * Auth does not exist in this repo and seller accounts are a later batch
- * (README, "Scope of v1"). The CTA therefore states that plainly instead of
- * rendering a disabled form, for the same reason `/checkout` is not a fake
- * payment screen: a stub that looks finished gets believed, and then the phase
- * that actually builds it never gets estimated honestly.
- *
- * When auth lands, `preLoved.cta` is the only thing that changes — swap the
- * not-built block for the real entry point and delete the phase note.
+ * There is still no sign-in: the label photo is what proves the piece is ours.
+ * Listings are kept on the device for now (lib/store/listings); the seller
+ * holds the garment until it sells. See docs/brand-redesign.md.
  */
 export default function PreLovedPage({ searchParams }: { searchParams: RawSearchParams }) {
   return (
     <>
-      <Container>
-        <Stack gap={4} className="py-section">
-          <Eyebrow>{preLoved.eyebrow}</Eyebrow>
-          <Type as="h1" family="display" size="4xl" weight="heading" measure="default">
-            {preLoved.title}
-          </Type>
-          <Type size="lg" tone="muted" measure="default">
-            {preLoved.standfirst}
-          </Type>
-          <SellCta />
-        </Stack>
-      </Container>
+      <section className="relative isolate overflow-hidden bg-brand text-brand-ink">
+        <div className="relative aspect-[16/9] w-full desktop:absolute desktop:inset-y-0 desktop:left-1/2 desktop:right-0 desktop:aspect-auto">
+          <Image
+            src={pillar.section.image}
+            alt={pillar.section.imageAlt}
+            fill
+            priority
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            quality={PHOTO_QUALITY}
+            className="object-cover"
+          />
+          <div
+            aria-hidden
+            className="absolute inset-0 bg-gradient-to-t from-brand via-transparent desktop:bg-gradient-to-r desktop:from-brand desktop:via-brand/20"
+          />
+        </div>
+        <div className="relative mx-auto max-w-container px-gutter pb-14 pt-6 desktop:flex desktop:min-h-[30rem] desktop:items-center desktop:py-20">
+          <div className="max-w-lg">
+            <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]">
+              <span className="flex size-9 items-center justify-center rounded-full bg-terracotta text-terracotta-ink">
+                <PillarIcon icon={pillar.icon} className="size-5" />
+              </span>
+              {preLoved.eyebrow}
+            </p>
+            <h1 className="mt-5 font-display text-[clamp(2rem,4vw,3.5rem)] font-extrabold uppercase leading-[0.98]">
+              {preLoved.title}
+            </h1>
+            <p className="mt-5 text-base leading-relaxed text-brand-ink-muted">
+              {preLoved.standfirst}
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <BrandButton href={preLoved.cta.buyHref}>{preLoved.cta.buy}</BrandButton>
+              <BrandButton href={preLoved.cta.sellHref} variant="outline">
+                {preLoved.cta.sell}
+              </BrandButton>
+            </div>
+            <p className="mt-3 text-xs text-brand-ink-muted">{preLoved.cta.sellNote}</p>
+          </div>
+        </div>
+      </section>
+
+      <YourListings />
 
       <Reveal>
         <Section
@@ -114,7 +145,7 @@ export default function PreLovedPage({ searchParams }: { searchParams: RawSearch
         implementation would drift.
       */}
       <Reveal>
-        <div className="border-t border-line">
+        <div id="buy" className="scroll-mt-20 border-t border-line">
           <ShopView
             searchParams={searchParams}
             listingType="pre_loved"
@@ -148,32 +179,6 @@ export default function PreLovedPage({ searchParams }: { searchParams: RawSearch
         </Section>
       </Reveal>
     </>
-  )
-}
-
-/**
- * The seller CTA. See the note on the page component for why this states its own
- * absence rather than rendering a form.
- */
-function SellCta() {
-  return (
-    <Stack gap={2} className="mt-6">
-      <Type as="h2" family="display" size="xl" weight="heading">
-        {preLoved.cta.notBuiltTitle}
-      </Type>
-      <Type size="sm" tone="muted" measure="default">
-        {preLoved.cta.notBuiltBody}
-      </Type>
-      <Link
-        href={preLoved.cta.notBuiltHref}
-        className="ease mt-2 self-start bg-ink px-6 py-3 text-sm text-background transition-colors duration-fast hover:bg-ink-muted"
-      >
-        {preLoved.cta.notBuiltAction}
-      </Link>
-      <Type size="xs" tone="subtle" className="mt-2">
-        {preLoved.cta.phase}
-      </Type>
-    </Stack>
   )
 }
 

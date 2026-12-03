@@ -23,6 +23,18 @@ const nextConfig = {
    * has to remember to delete it on launch day. Reading the same environment
    * variable the other two read means there is exactly one thing to set.
    */
+  /**
+   * "Sell" in the home page's pre-loved section. Selling starts from something
+   * you bought from us, so it lands on your purchases, where each line has
+   * "Sell this back". Temporary, so it can become a real page later.
+   */
+  async redirects() {
+    return [
+      { source: '/sell', destination: '/account/purchases', permanent: false },
+      { source: '/orders', destination: '/account/purchases', permanent: false },
+    ]
+  },
+
   async headers() {
     if (process.env.NEXT_PUBLIC_INDEXABLE === '1') return []
     return [

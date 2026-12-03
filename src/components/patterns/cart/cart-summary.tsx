@@ -79,18 +79,11 @@ export function CartSummary({
       </Stack>
 
       {canCheckout ? (
-        <Link
-          href="/checkout"
-          className="ease block w-full bg-ink py-3.5 text-center text-sm text-background transition-colors duration-fast hover:bg-ink-muted"
-        >
+        <Link href="/checkout" className="btn-primary btn-block">
           {copy.checkout.action}
         </Link>
       ) : (
-        <button
-          type="button"
-          disabled
-          className="w-full border border-line py-3.5 text-center text-sm text-ink-muted"
-        >
+        <button type="button" disabled className="btn btn-block border border-line text-ink-muted">
           {isEmpty ? copy.checkout.blockedEmpty : copy.checkout.blockedUnavailable}
         </button>
       )}

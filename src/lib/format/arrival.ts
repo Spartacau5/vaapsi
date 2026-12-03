@@ -59,6 +59,17 @@ export type LeadTime = {
   workingDays: boolean
 }
 
+/**
+ * A delivery lead with made-to-order work in front of it. The work happens
+ * before dispatch, so on a working-day tier it pushes the date out. The delayed
+ * tiers (counted in calendar days, weeks out) already wait longer than any
+ * addition takes, so the work fits inside the wait and the date holds.
+ */
+export function withMakingDays(lead: LeadTime, days: number): LeadTime {
+  if (days <= 0 || !lead.workingDays) return lead
+  return { ...lead, minDays: lead.minDays + days, maxDays: lead.maxDays + days }
+}
+
 export type ArrivalWindow = {
   from: Date
   to: Date

@@ -47,7 +47,7 @@ export function EmptyState() {
             <button
               type="button"
               onClick={() => setState(clearFilter(state, culprit))}
-              className="ease bg-ink px-5 py-2.5 text-sm text-background transition-colors duration-fast hover:bg-ink-muted"
+              className="btn-primary btn-sm"
             >
               {shop.empty.clearOne(shop.filterLabels[culprit])}
             </button>
@@ -56,7 +56,7 @@ export function EmptyState() {
             <button
               type="button"
               onClick={() => setState({ ...emptyPlpState(), sort: state.sort })}
-              className="ease border border-line-strong px-5 py-2.5 text-sm transition-colors duration-fast hover:border-ink"
+              className="btn-secondary btn-sm"
             >
               {shop.empty.clearAll}
             </button>

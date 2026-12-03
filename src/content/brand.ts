@@ -1,0 +1,447 @@
+/**
+ * The brand layer: the five pillars, the home page's campaign sections and the
+ * pillar pages.
+ *
+ * Sources, so the brand team can trace every line:
+ * - Headlines and section body: the brand team's Canva draft ("with Abhishake,
+ *   23 Nov").
+ * - Pillar-page body: Kanu's "Value Proposition and Customer Product
+ *   Experience" sheet, lightly edited for the web.
+ * Anything marked `placeholder: true` has no brief yet and is ours to be
+ * replaced. Nothing here is final copy.
+ *
+ * ## The navigation rule
+ *
+ * Green (story) scrolls; natural (doing something) opens a page.
+ * - The ring and the in-section tiles move you down the home page.
+ * - Every action button (Shop, Upload, Sell, Recycle) opens a page.
+ * - The header nav always opens a page, so it behaves the same from anywhere.
+ * See docs/brand-redesign.md.
+ */
+
+export const PILLAR_IDS = [
+  'read-the-label',
+  'think-first',
+  'refurbish',
+  'pre-loved',
+  'recycle',
+] as const
+
+export type PillarId = (typeof PILLAR_IDS)[number]
+
+export type BrandAction = {
+  label: string
+  href: string
+}
+
+export type Pillar = {
+  id: PillarId
+  /** The two-line label beside the ring icon. */
+  ring: readonly [string, string]
+  /** Ring icon. Rendered by `PillarIcon`. */
+  icon: 'qr' | 'bag' | 'needle' | 'heart' | 'recycle'
+  /**
+   * The hero pose: which way she points for this pillar. Files are in
+   * public/brand/hero, cut out and aligned on her legs.
+   */
+  pose: string
+  /** Where the icon sits on the hero frame, as % of the 1670 × 941 art. */
+  station: { x: number; y: number }
+  /** Shown under the headline while she points at this pillar. */
+  teaser: string
+  /** The campaign section on the home page. `id` is its anchor. */
+  section: {
+    heading: readonly string[]
+    body: readonly string[]
+    image: string
+    imageAlt: string
+    /**
+     * The home section's full-bleed frame: the photograph set right of centre
+     * on a 2400 × 1100 canvas, its own wall carried left under the copy. Built
+     * from `image` (or the brand guide) by `scripts/compose-sections.py`.
+     */
+    wide: string
+    /** Horizontal focus (CSS object-position x) for narrow screens. */
+    focus: string
+    actions: readonly BrandAction[]
+  }
+  /** The pillar's own page. */
+  page: {
+    href: string
+    navLabel: string
+    title: string
+    kicker: string
+    lede: string
+    body: readonly string[]
+    steps: readonly { title: string; body: string }[]
+    actions: readonly BrandAction[]
+    placeholder: boolean
+  }
+}
+
+export const pillars: Record<PillarId, Pillar> = {
+  'read-the-label': {
+    id: 'read-the-label',
+    ring: ['Read', 'the label'],
+    icon: 'qr',
+    pose: '/brand/hero/cut-read-the-label.webp',
+    // Directly above her fingertip, on the ring.
+    station: { x: 50.4, y: 5.6 },
+    teaser: 'Every garment carries a passport. Scan it and know your denim well.',
+    section: {
+      heading: ['Know your', 'denim well.'],
+      body: [
+        'Each Vaapsi garment is made using 100% cotton with at least 20% recycled material, and comes with its unique Digital Product Passport.',
+        'Scan it to know everything about it, from origin of material to composition, product upcycling possibilities to care instructions, and handling at end of life.',
+        'All to make your wardrobe more sensible. One garment at a time.',
+      ],
+      image: '/brand/sections/read-the-label.jpg',
+      wide: '/brand/sections/wide/read-the-label.jpg',
+      focus: '58%',
+      imageAlt:
+        'A model in a denim jacket leans on a large hanging garment tag printed with a QR code',
+      actions: [
+        { label: 'Read the label', href: '/read-the-label' },
+        { label: 'Shop', href: '/shop' },
+      ],
+    },
+    page: {
+      href: '/read-the-label',
+      navLabel: 'Read the label',
+      title: 'Know your denim well.',
+      kicker: 'Read the label',
+      lede: 'Cotton is a natural material. Every main material in a Vaapsi garment is 100% cotton, and at least 20% of it is recycled.',
+      body: [
+        'If your wardrobe today holds a hundred garments made only from virgin materials, we want your next purchase to carry some of that burden for you: recycled cotton, so a little less is taken from the ground.',
+        'Every Vaapsi piece has a Digital Product Passport, reached by the QR code on its label. It records where the materials came from, how the garment was made, how to care for it, what it could become next, and how to hand it back when it is done.',
+      ],
+      steps: [
+        {
+          title: 'Find the label',
+          body: 'Every Vaapsi garment carries a QR code sewn into its care label.',
+        },
+        {
+          title: 'Scan it',
+          body: 'Your phone opens the garment’s passport. No app, no account.',
+        },
+        {
+          title: 'Know it well',
+          body: 'Origin, composition, care, repair ideas and end of life, for that exact piece.',
+        },
+      ],
+      actions: [
+        { label: 'See a passport', href: '/passport/psp_bhaane_trucker_indigo' },
+        { label: 'Shop', href: '/shop' },
+      ],
+      placeholder: true,
+    },
+  },
+
+  'think-first': {
+    id: 'think-first',
+    ring: ['Think now', 'shop later'],
+    icon: 'bag',
+    pose: '/brand/hero/cut-think-first.webp',
+    station: { x: 71.6, y: 39.5 },
+    teaser: 'Browse all you want. Wait a month for delivery and take 10% off.',
+    section: {
+      heading: ['Good fashion is', 'never in a hurry.'],
+      body: [
+        'We urge you to browse all you want, but buy only what you really really like. It’s the least you can do to reduce fashion’s burden on our planet.',
+        'Hey, you even get rewarded for delaying your purchase. Need we say more?',
+      ],
+      image: '/brand/sections/think-first.jpg',
+      wide: '/brand/sections/wide/think-first.jpg',
+      focus: '52%',
+      imageAlt: 'A man in a denim jacket reclines on a striped blanket, looking up and smiling',
+      actions: [{ label: 'Shop', href: '/shop' }],
+    },
+    page: {
+      href: '/think-first',
+      navLabel: 'Think first, buy later',
+      title: 'Good fashion is never in a hurry.',
+      kicker: 'Think now, shop later',
+      lede: 'We are not a fast fashion brand. We would rather you paused and asked whether you really need it.',
+      body: [
+        'So we reward the pause. Choose a delivery date a month after you order and we take 10% off the garment.',
+        'And if you change your mind, you have 24 hours to cancel, free of charge. Overall, we want to make responsible buying the easy choice, not the virtuous one.',
+      ],
+      steps: [
+        {
+          title: 'Browse freely',
+          body: 'Save what you like. Come back to it. Nothing here runs out on a timer.',
+        },
+        {
+          title: 'Choose to wait',
+          body: 'At checkout, pick delivery in about 30 days and save 10%.',
+        },
+        {
+          title: 'Change your mind',
+          body: 'Cancel within 24 hours of ordering at no cost.',
+        },
+      ],
+      actions: [{ label: 'Shop', href: '/shop' }],
+      placeholder: true,
+    },
+  },
+
+  refurbish: {
+    id: 'refurbish',
+    ring: ['Refurbish', 'to refresh'],
+    icon: 'needle',
+    pose: '/brand/hero/cut-refurbish.webp',
+    station: { x: 66.2, y: 74.9 },
+    teaser: 'Repair it, rework it, make it yours. Show us and earn Vaapsi Points.',
+    section: {
+      heading: ['A little creativity', 'goes a long way.'],
+      body: [
+        'Extend the life of your Vaapsi garment to avoid purchasing new. Refurbish or repair with the help of your friendly neighbourhood tailor, or on your own.',
+        'Share pics of your refurbished garment to earn Vaapsi Points.',
+      ],
+      image: '/brand/sections/refurbish.jpg',
+      wide: '/brand/sections/wide/refurbish.jpg',
+      focus: '72%',
+      imageAlt: 'Hands stitching a repair into a denim jacket with green thread',
+      actions: [{ label: 'Upload', href: '/refurbish/upload' }],
+    },
+    page: {
+      href: '/refurbish',
+      navLabel: 'Refurbish',
+      title: 'A little creativity goes a long way.',
+      kicker: 'Refurbish to refresh',
+      lede: 'Clothes get damaged, and people want to make them their own. Both are reasons to keep a garment, not to replace it.',
+      body: [
+        'Take your Vaapsi piece to a tailor you trust in your neighbourhood, or do it yourself: a repair, a patch, a paint job, a new life.',
+        'Then show us. We pay for some or all of the work in Vaapsi Points, because every month a garment stays in use is a month nobody had to make a new one.',
+      ],
+      steps: [
+        {
+          title: 'Repair or rework it',
+          body: 'Anywhere you like, with anyone you like. Your tailor, your sewing kit, your paint.',
+        },
+        {
+          title: 'Pick it from your purchases',
+          body: 'Choose the Vaapsi garment you worked on from your order history.',
+        },
+        {
+          title: 'Upload 3–4 photos',
+          body: 'Show the finished piece and the repaired part. 100 Vaapsi Points land in your wallet.',
+        },
+      ],
+      actions: [{ label: 'Upload your piece', href: '/refurbish/upload' }],
+      placeholder: true,
+    },
+  },
+
+  'pre-loved': {
+    id: 'pre-loved',
+    ring: ['Love Vaapsi', 'pre-loved'],
+    icon: 'heart',
+    pose: '/brand/hero/cut-pre-loved.webp',
+    station: { x: 21.7, y: 73.9 },
+    teaser: 'Buy something that was once someone’s favourite. Sell yours on.',
+    section: {
+      heading: ['Buy and sell', 'among peeps.'],
+      body: [
+        'It’s difficult to part with a Vaapsi garment before it reaches end-of-life. But in case you wish to, put it on sale here, while it’s still in good condition. Or buy something that was once someone’s favourite.',
+        'Share the good feeling, here and now.',
+      ],
+      image: '/brand/sections/pre-loved.jpg',
+      wide: '/brand/sections/wide/pre-loved.jpg',
+      focus: '55%',
+      imageAlt: 'Two friends laughing as they hold up a denim jacket between them',
+      actions: [
+        { label: 'Buy', href: '/pre-loved' },
+        { label: 'Sell', href: '/sell' },
+      ],
+    },
+    page: {
+      href: '/pre-loved',
+      navLabel: 'Pre-loved',
+      title: 'Buy and sell among peeps.',
+      kicker: 'Love Vaapsi pre-loved',
+      lede: 'Vaapsi pieces are made to last. When you are ready to move one on, someone else is ready to love it.',
+      body: [],
+      steps: [],
+      actions: [],
+      placeholder: true,
+    },
+  },
+
+  recycle: {
+    id: 'recycle',
+    ring: ['Return to', 'recycle'],
+    icon: 'recycle',
+    pose: '/brand/hero/cut-recycle.webp',
+    station: { x: 21.7, y: 23.6 },
+    teaser: 'Worn out is not the end. Send it back and it becomes something new.',
+    section: {
+      heading: ['Gift your clothes', 'a life after life.'],
+      body: [
+        'Not all good things come to an end. Some continue spreading joy forever. Just return end-of-life clothes to us for recycling. Save it from going into the landfill.',
+        'Earn Vaapsi points every time you do so.',
+      ],
+      image: '/brand/sections/recycle.jpg',
+      wide: '/brand/sections/wide/recycle.jpg',
+      focus: '52%',
+      imageAlt: 'A smiling man carries a basket piled with folded old clothes',
+      actions: [{ label: 'Recycle please', href: '/recycle/request' }],
+    },
+    page: {
+      href: '/recycle',
+      navLabel: 'Recycle',
+      title: 'Gift your clothes a life after life.',
+      kicker: 'Return to recycle',
+      lede: 'All good things come to an end, and so do clothes. When a garment can no longer do its job, send it back to us.',
+      body: [
+        'Because our main materials are 100% cotton, they are easier to recycle into new material, and into new categories of product as we grow. Whatever you return is recycled with a purpose instead of going to landfill.',
+        'Clothes of any brand are welcome. Each pickup earns Vaapsi Points by the type and number of pieces, and Vaapsi garments earn extra when you remove the zips and buttons first.',
+      ],
+      steps: [
+        {
+          title: 'Gather what is worn out',
+          body: 'Any brand. Shirts, trousers, skirts, jackets, knits.',
+        },
+        {
+          title: 'Tell us what is in the bag',
+          body: 'Pick the type and number of each. You see your points as you go, up to 30 a pickup.',
+        },
+        {
+          title: 'We collect it',
+          body: 'A courier picks it up from your door. Points are credited once it reaches us.',
+        },
+      ],
+      actions: [{ label: 'Recycle please', href: '/recycle/request' }],
+      placeholder: true,
+    },
+  },
+}
+
+/** Ring order, clockwise from the top, matching her poses. */
+export const RING_ORDER: readonly PillarId[] = [
+  'read-the-label',
+  'think-first',
+  'refurbish',
+  'pre-loved',
+  'recycle',
+]
+
+/**
+ * The two story bands. Full-bleed like the pillar sections: Sensibility on the
+ * guide's green hopscotch frame, the story on its cream denim "aa". They open pages (Kanu's notes: "mostly
+ * a copywriting thing"), so their button is an arrow, not the Canva "+", which
+ * reads as "expand here".
+ */
+export const storyBands = {
+  sensibility: {
+    id: 'sensibility',
+    heading: ['Sensibility', 'in action'],
+    sub: 'Every step towards a brighter tomorrow.',
+    image: '/brand/sections/wide/sensibility.jpg',
+    imageAlt: 'Two friends in Vaapsi denim playing hopscotch on a green court',
+    focus: '60%',
+    tone: 'brand',
+    href: '/sensibility',
+    cta: 'What we mean by sensibility',
+  },
+  story: {
+    id: 'story',
+    heading: ['The Vaapsi', 'story'],
+    sub: 'A return to what makes sense.',
+    image: '/brand/sections/wide/story.jpg',
+    imageAlt: 'The Vaapsi infinity mark, sculpted from stitched denim',
+    focus: '78%',
+    tone: 'natural',
+    href: '/story',
+    cta: 'Read our story',
+  },
+} as const
+
+export const hero = {
+  headline: ['Turn to style', 'that thinks', 'like you.'],
+  tagline: 'Sense in style',
+  shop: { label: 'Shop', href: '/shop' },
+  /** For screen readers: what the ring is. */
+  ringLabel: 'The five Vaapsi ways',
+  /** Seconds she holds each pose when nobody is interacting. */
+  cycleSeconds: 4,
+  imageAlt:
+    'A model in a denim jacket and jeans, pointing to one of the five Vaapsi ways around her',
+} as const
+
+export const homeRails = {
+  new: { id: 'new', heading: 'New', seeAll: { label: 'See all', href: '/shop?sort=newest' } },
+  women: { id: 'women', heading: 'Women', seeAll: { label: 'See all', href: '/shop/women' } },
+  men: { id: 'men', heading: 'Men', seeAll: { label: 'See all', href: '/shop/men' } },
+} as const
+
+/** The "Never in a hurry" tiles. In-page: they scroll to the rails. */
+export const thinkFirstTiles = [
+  { label: 'Men', target: 'men', image: '/products/denim-jacket/1-primary.jpg' },
+  { label: 'Women', target: 'women', image: '/products/denim-shirt-dress/1-primary.jpg' },
+  { label: 'New arrivals', target: 'new', image: '/products/denim-tote-bag/1-primary.jpg' },
+] as const
+
+/** The Buy / Sell tiles in the pre-loved section. These open pages. */
+export const preLovedTiles = [
+  { label: 'Buy', href: '/pre-loved', image: '/products/denim-jacket/1-primary.jpg' },
+  { label: 'Sell', href: '/sell', image: '/products/cropped-denim-jacket/1-primary.jpg' },
+] as const
+
+export const newsletter = {
+  heading: 'Stay in touch',
+  body: 'New pieces, repair stories and the odd reason to wait. No more than twice a month.',
+  label: 'Email address',
+  placeholder: 'you@example.com',
+  submit: 'Sign up',
+  done: 'Thank you. You are on the list.',
+  invalid: 'That email address does not look right.',
+} as const
+
+/** The two copy-led pages with no brief yet. */
+export const infoPages = {
+  sensibility: {
+    title: 'Sensibility in action.',
+    kicker: 'Sensibility',
+    lede: 'Every step towards a brighter tomorrow.',
+    body: [
+      'Sensibility is the whole idea in one word: rethink how we buy, how we wear, how we care for and how we let go of our clothes.',
+      'Each of the five Vaapsi ways is one of those steps. Read the label before you buy. Take your time. Repair rather than replace. Pass it on when you are done with it. And when it is truly worn out, send it back to become something new.',
+      'None of it asks you to give anything up. It asks you to choose a little more on purpose.',
+    ],
+    placeholder: true,
+  },
+  story: {
+    title: 'A return to what makes sense.',
+    kicker: 'The Vaapsi story',
+    lede: 'Vaapsi is more than a fashion brand. It is a movement towards a more conscious relationship with clothing.',
+    body: [
+      'The idea is simple: rethink how we buy, how we wear, how we care for and how we dispose of our clothes. Vaapsi champions circular fashion by encouraging responsible choices, longer lives for garments, pre-loved fashion and a second chance for textiles.',
+      'We believe fashion should not be disposable. Every garment has a story, a purpose and the potential for another life. Through mindful shopping, repair, refurbishment, resale and recycling, Vaapsi turns everyday fashion habits into meaningful actions.',
+      '“Vaapsi” means return. It is what we hope for every garment, and every customer.',
+    ],
+    placeholder: true,
+  },
+} as const
+
+/**
+ * Points rules. Kanu confirms the numbers; nothing in a component hard-codes
+ * them. See docs/brand-redesign.md, "Points".
+ */
+export const POINTS = {
+  refurbishUpload: 100,
+  recycleMaxPerPickup: 30,
+  /** Points are spent in blocks of this size. */
+  redeemStep: 50,
+  /** Per item, by type. Vaapsi pieces with zips and buttons removed get the bonus. */
+  recycleItems: [
+    { id: 'tshirt', label: 'T-shirt or top', points: 2 },
+    { id: 'shirt', label: 'Shirt', points: 3 },
+    { id: 'trousers', label: 'Trousers or jeans', points: 4 },
+    { id: 'skirt', label: 'Skirt or shorts', points: 3 },
+    { id: 'dress', label: 'Dress', points: 4 },
+    { id: 'jacket', label: 'Jacket or coat', points: 5 },
+    { id: 'knit', label: 'Sweater or knit', points: 4 },
+  ],
+  vaapsiDisruptorBonus: 2,
+} as const

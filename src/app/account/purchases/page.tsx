@@ -1,9 +1,8 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, Clock } from 'lucide-react'
-import { Container, Row, Rule, Stack } from '@/components/primitives/layout'
-import { Eyebrow, Type } from '@/components/primitives/type'
+import { ArrowLeft, Clock, Truck } from 'lucide-react'
+import { PurchaseSellAction } from '@/components/patterns/account/purchase-sell-action'
 import { accountCopy } from '@/content/account'
 import { listOrders } from '@/lib/data'
 import { formatInr } from '@/lib/format/currency'
@@ -17,159 +16,150 @@ export const metadata: Metadata = {
 }
 
 /**
- * Your purchases — and the only way into a resale listing.
+ * Your purchases, as cards: and the only way into a resale listing.
  *
- * ## Why this page is the spine of resale
+ * Selling is gated on provenance: you can only list something you bought from
+ * us, so "Sell this back" lives on the piece itself. Starting from an order
+ * line means the garment, its passport, the price paid and the colourway are
+ * all already known, and the seller confirms rather than types.
  *
- * Selling here is gated on provenance: you can only list something you bought
- * from us. So there is no "create a listing" form anywhere on the site — one
- * would have to open by asking a stranger to prove where a garment came from,
- * and no form design solves that. Starting from an order line means the garment,
- * its passport, the price paid, the date and the colourway are all already
- * known, and the seller confirms rather than types.
- *
- * That is why "Sell this back" sits on the line itself rather than behind a
- * separate section: the line *is* the entitlement.
- *
- * ## A line already on its way back shows that instead
- *
- * Offering to sell the same garment twice is the obvious failure here, and it is
- * silent — a seller would fill in the whole flow before anything objected. A
- * line with a `resaleRequestId` renders its state and no action.
+ * - Delivered pieces can be sold.
+ * - A piece still on its way says so instead.
+ * - A piece already being sold shows that state, never a second Sell button.
  */
 export default async function PurchasesPage() {
   const orders = await listOrders()
+  const pieces = orders.flatMap((order) => order.lines.map((line) => ({ order, line })))
 
   return (
-    <Container>
-      <Stack gap={6} className="py-section-tight">
-        <Stack gap={2}>
-          <Eyebrow>{accountCopy.purchases.eyebrow}</Eyebrow>
-          <Type as="h1" family="display" size="3xl" weight="heading">
+    <div className="mx-auto max-w-container px-gutter pb-section pt-8">
+      <Link
+        href="/account"
+        className="inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink"
+      >
+        <ArrowLeft className="size-4" aria-hidden />
+        Your account
+      </Link>
+
+      <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
+        <div className="max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-rust">
+            {accountCopy.purchases.eyebrow}
+          </p>
+          <h1 className="mt-2 font-display text-[clamp(2rem,4vw,3rem)] font-extrabold uppercase leading-none text-ink">
             {accountCopy.purchases.title}
-          </Type>
-          <Type size="lg" tone="muted" measure="default">
+          </h1>
+          <p className="mt-4 text-base leading-relaxed text-ink-muted">
             {accountCopy.purchases.lede}
-          </Type>
-        </Stack>
+          </p>
+        </div>
+        <Link
+          href="/pre-loved"
+          className="text-sm font-semibold uppercase tracking-[0.12em] text-ink underline-offset-4 hover:underline"
+        >
+          How selling works
+        </Link>
+      </div>
 
-        {orders.length === 0 ? (
-          <Stack gap={3}>
-            <Type size="sm" tone="muted">
-              {accountCopy.purchases.empty}
-            </Type>
-            <Link
-              href="/shop"
-              className="ease self-start bg-ink px-6 py-3 text-sm text-background transition-colors duration-fast hover:bg-ink-muted"
-            >
-              {accountCopy.purchases.emptyAction}
-            </Link>
-          </Stack>
-        ) : (
-          <Stack gap={8}>
-            {orders.map((order) => (
-              <OrderBlock key={order.id} order={order} />
-            ))}
-          </Stack>
-        )}
-      </Stack>
-    </Container>
+      {pieces.length === 0 ? (
+        <div className="mt-10 rounded-xl bg-surface p-10 text-center">
+          <p className="text-ink-muted">{accountCopy.purchases.empty}</p>
+          <Link
+            href="/shop"
+            className="mt-6 inline-flex h-12 items-center rounded-full bg-accent px-8 text-sm font-semibold uppercase tracking-[0.12em] text-accent-ink hover:bg-ink"
+          >
+            {accountCopy.purchases.emptyAction}
+          </Link>
+        </div>
+      ) : (
+        <ul className="mt-10 grid grid-cols-1 gap-6 tablet:grid-cols-2 desktop:grid-cols-3">
+          {pieces.map(({ order, line }) => (
+            <li key={line.id}>
+              <PieceCard order={order} line={line} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }
 
-function OrderBlock({ order }: { order: Order }) {
-  return (
-    <Stack gap={3} as="section">
-      <Row gap={3} justify="between" align="baseline" wrap>
-        <Stack gap={0}>
-          <Type as="h2" size="sm" weight="emphasis">
-            {accountCopy.purchases.orderRef(order.reference)}
-          </Type>
-          <Type as="span" size="xs" tone="subtle">
-            {accountCopy.purchases.placedOn(formatMonthYear(order.placedAt))} ·{' '}
-            {accountCopy.purchases.statuses[order.status]}
-          </Type>
-        </Stack>
-        <Stack gap={0} className="text-right">
-          <Type as="span" size="xs" tone="subtle">
-            {accountCopy.purchases.paid}
-          </Type>
-          <Type as="span" size="sm" numeric weight="emphasis">
-            {formatInr(order.totalPaidInr)}
-          </Type>
-        </Stack>
-      </Row>
-
-      <Rule />
-
-      <Stack gap={5} as="ul">
-        {order.lines.map((line) => (
-          <li key={line.id}>
-            <PurchaseLine line={line} />
-          </li>
-        ))}
-      </Stack>
-    </Stack>
-  )
-}
-
-function PurchaseLine({ line }: { line: OrderLine }) {
+function PieceCard({ order, line }: { order: Order; line: OrderLine }) {
   const beingSold = line.resaleRequestId !== null
+  const delivered = order.status === 'delivered'
+  const detail =
+    line.selection !== null
+      ? `${line.selection.colorName} · ${line.selection.sizeLabel}`
+      : `${line.product.color.name} · ${line.size.label}`
 
   return (
-    <Row gap={4} align="start" wrap={false}>
+    <article className="flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface-raised">
       <Link
         href={`/product/${line.product.slug}`}
-        className="w-22 relative h-28 shrink-0 overflow-hidden bg-surface"
+        className="group relative block aspect-[4/3] overflow-hidden bg-surface"
       >
         <Image
           src={line.product.primaryImage.url}
           alt={line.product.primaryImage.alt}
           fill
-          sizes="88px"
+          sizes="(min-width: 1024px) 30vw, (min-width: 768px) 45vw, 100vw"
           quality={PHOTO_QUALITY}
-          className="object-cover"
+          className="object-cover transition-transform duration-slow group-hover:scale-[1.03]"
         />
+        <span className="absolute left-3 top-3 rounded-full bg-background/95 px-3 py-1 text-xs font-medium text-ink">
+          {accountCopy.purchases.statuses[order.status]}
+        </span>
+        {line.product.listingType === 'pre_loved' && (
+          <span className="absolute right-3 top-3 rounded-full bg-brand px-3 py-1 text-xs font-medium text-brand-ink">
+            Pre-loved
+          </span>
+        )}
       </Link>
 
-      <Stack gap={1} className="min-w-0 flex-1">
-        <Type as="h3" size="sm" weight="emphasis" truncate>
-          {line.product.title}
-        </Type>
-        <Type as="span" size="xs" tone="muted" truncate>
-          {line.selection !== null
-            ? `${line.selection.colorName} · ${line.selection.sizeLabel}`
-            : `${line.product.color.name} · ${line.size.label}`}
-        </Type>
-        <Type as="span" size="xs" tone="subtle" numeric>
-          {accountCopy.purchases.paid} {formatInr(line.pricePaidInr)}
-        </Type>
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="truncate font-semibold text-ink">{line.product.title}</h2>
+            <p className="text-sm text-ink-muted">{detail}</p>
+          </div>
+          <p className="shrink-0 font-semibold tabular-nums text-ink">
+            {formatInr(line.pricePaidInr)}
+          </p>
+        </div>
+        <p className="mt-1 text-xs text-ink-subtle">
+          {accountCopy.purchases.orderRef(order.reference)} · {formatMonthYear(order.placedAt)}
+        </p>
 
-        {beingSold ? (
-          // Already on its way back. Showing state rather than an action is what
-          // stops a seller filling in the whole flow for a garment we already
-          // have.
-          <Row gap={2} align="center" className="pt-2">
-            <Clock className="h-3.5 w-3.5 text-ink-muted" strokeWidth={1.5} aria-hidden />
-            <Stack gap={0}>
-              <Type as="span" size="xs" weight="emphasis">
-                {accountCopy.purchases.resaleInProgress}
-              </Type>
-              <Type as="span" size="xs" tone="subtle">
-                {accountCopy.purchases.resaleInProgressNote}
-              </Type>
-            </Stack>
-          </Row>
-        ) : (
-          <Link
-            href={`/account/sell/${line.id}`}
-            className="ease mt-2 inline-flex items-center gap-1.5 self-start border border-line-strong px-3 py-1.5 text-xs text-ink transition-colors duration-fast hover:bg-surface"
-          >
-            {accountCopy.purchases.sellAction}
-            <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
-          </Link>
-        )}
-      </Stack>
-    </Row>
+        <div className="mt-auto pt-5">
+          {beingSold ? (
+            <StatusNote
+              icon={<Clock className="size-4" aria-hidden />}
+              title={accountCopy.purchases.resaleInProgress}
+              body={accountCopy.purchases.resaleInProgressNote}
+            />
+          ) : delivered ? (
+            <PurchaseSellAction lineId={line.id} />
+          ) : (
+            <StatusNote
+              icon={<Truck className="size-4" aria-hidden />}
+              title="Arriving soon"
+              body="You can sell it back once it has been delivered."
+            />
+          )}
+        </div>
+      </div>
+    </article>
+  )
+}
+
+function StatusNote({ icon, title, body }: { icon: React.ReactNode; title: string; body: string }) {
+  return (
+    <div className="flex items-start gap-3 rounded-lg bg-surface p-3">
+      <span className="mt-0.5 text-ink-muted">{icon}</span>
+      <div className="text-xs">
+        <p className="font-semibold text-ink">{title}</p>
+        <p className="text-ink-muted">{body}</p>
+      </div>
+    </div>
   )
 }

@@ -2,7 +2,7 @@ import { axe, toHaveNoViolations } from 'jest-axe'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Customiser } from '../product/customiser'
-import { customise, placementsFor, trinkets } from '@/content/customise'
+import { customise, makers, placementsFor, trinkets } from '@/content/customise'
 
 expect.extend(toHaveNoViolations)
 
@@ -18,6 +18,7 @@ expect.extend(toHaveNoViolations)
 
 const SASHIKO = trinkets.find((t) => t.id === 'sashiko')!
 const CHARM = trinkets.find((t) => t.id === 'charm')!
+const PATCH = trinkets.find((t) => t.id === 'patch')!
 
 async function add(
   user: ReturnType<typeof userEvent.setup>,
@@ -90,17 +91,28 @@ describe('Customiser', () => {
     expect(screen.getByText(customise.consequences.passport)).toBeInTheDocument()
   })
 
-  it('takes the longest lead time, not the sum', async () => {
+  it('takes the longest lead time at one maker, not the sum', async () => {
     const user = userEvent.setup()
     render(<Customiser category="bottoms" hasPassport />)
     await add(user, SASHIKO.label, 'Left hip')
-    await add(user, CHARM.label, 'Back pocket')
+    await add(user, PATCH.label, 'Back pocket')
 
-    // Sashiko is 6 days, the charm 1. The work happens in one pass, so 6 — not 7.
+    // Both in our studio: 6 days and 2, done in one pass, so 6 — not 8.
     expect(screen.getByText(customise.consequences.lead(SASHIKO.leadDays))).toBeInTheDocument()
     expect(
-      screen.queryByText(customise.consequences.lead(SASHIKO.leadDays + CHARM.leadDays)),
+      screen.queryByText(customise.consequences.lead(SASHIKO.leadDays + PATCH.leadDays)),
     ).toBeNull()
+  })
+
+  it('adds the trip there and back when a partner does the work', async () => {
+    const user = userEvent.setup()
+    render(<Customiser category="bottoms" hasPassport />)
+    await add(user, CHARM.label, 'Left hip')
+
+    const trip = makers[CHARM.maker].transitDays
+    expect(
+      screen.getByText(customise.consequences.lead(CHARM.leadDays + trip * 2)),
+    ).toBeInTheDocument()
   })
 
   it('sums the price across additions', async () => {
@@ -135,7 +147,7 @@ describe('Customiser', () => {
     expect(onChange).toHaveBeenLastCalledWith({
       items: [{ placementId: 'hip', trinketId: 'charm' }],
       priceInr: CHARM.priceInr,
-      leadDays: CHARM.leadDays,
+      leadDays: CHARM.leadDays + makers[CHARM.maker].transitDays * 2,
     })
   })
 

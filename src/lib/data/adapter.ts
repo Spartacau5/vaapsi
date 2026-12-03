@@ -1,5 +1,6 @@
 import type {
   Account,
+  DeclaredAddition,
   Gender,
   ListingType,
   Order,
@@ -227,6 +228,8 @@ export interface DataAdapter {
     declaredFlaws?: readonly string[]
     /** True when the seller says they had work done to it. */
     hasCustomisations?: boolean
+    /** Itemised additions, with whether each was photographed. */
+    additions?: readonly DeclaredAddition[]
   }): Promise<ResaleAssessment>
 
   /** Submit a listing request. The studio still has to receive the garment. */

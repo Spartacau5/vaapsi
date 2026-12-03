@@ -8,6 +8,7 @@ import type {
   Account,
   Cart,
   CartLine,
+  DeclaredAddition,
   CartTotals,
   Condition,
   ListingType,
@@ -430,6 +431,7 @@ export const mockAdapter: DataAdapter = {
     shotIds: readonly string[]
     declaredFlaws?: readonly string[]
     hasCustomisations?: boolean
+    additions?: readonly DeclaredAddition[]
   }): Promise<ResaleAssessment> {
     const found = await mockAdapter.getOrderLine(input.orderLineId)
     if (found === null) {
@@ -441,6 +443,7 @@ export const mockAdapter: DataAdapter = {
       shotIds: input.shotIds,
       declaredFlaws: input.declaredFlaws,
       hasCustomisations: input.hasCustomisations,
+      additions: input.additions,
     })
   },
 

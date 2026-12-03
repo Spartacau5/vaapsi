@@ -38,7 +38,14 @@ import { cn } from '@/lib/utils'
  * own line of copy rather than leaving "Sell something" as an orphan action
  * elsewhere in the menu with no route into it.
  */
-export function ProfileMenu() {
+export function ProfileMenu({
+  className = 'p-2 text-ink-muted transition-colors hover:text-ink',
+  iconClassName = 'size-5',
+}: {
+  /** The trigger's look, so the header bar can set it per tone. */
+  className?: string
+  iconClassName?: string
+} = {}) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
@@ -78,9 +85,11 @@ export function ProfileMenu() {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={accountCopy.menu.trigger}
-        className="p-2 text-ink-muted transition-colors hover:text-ink"
+        className={cn('relative', className)}
       >
-        <User className="size-5" strokeWidth={1.5} aria-hidden />
+        <User className={iconClassName} strokeWidth={1.5} aria-hidden />
+        {/* Signed in (the demo account always is). */}
+        <span aria-hidden className="absolute right-1 top-1 size-2.5 rounded-full bg-brand-olive" />
       </button>
 
       {open && (

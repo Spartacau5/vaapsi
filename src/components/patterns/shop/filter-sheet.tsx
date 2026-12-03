@@ -81,7 +81,7 @@ export function FilterSheet({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="ease flex items-center gap-2 border border-line px-4 py-2 text-sm transition-colors duration-fast hover:border-ink desktop:hidden"
+        className="ease flex h-10 items-center gap-2 rounded-full border border-line-strong px-4 text-sm transition-colors duration-fast hover:border-ink desktop:hidden"
       >
         <SlidersHorizontal className="size-4" strokeWidth={1.5} aria-hidden />
         {shop.filters.open}
@@ -132,7 +132,7 @@ export function FilterSheet({
               setOpen(false)
             }}
             disabled={data?.total === 0}
-            className="ease w-full bg-ink py-3 text-sm text-background transition-colors duration-fast hover:bg-ink-muted disabled:cursor-not-allowed disabled:opacity-40"
+            className="btn-primary btn-block"
           >
             {data === undefined && isFetching
               ? shop.filters.applyPending

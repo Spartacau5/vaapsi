@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { Container, Row, Stack } from '@/components/primitives/layout'
 import { Eyebrow, Type } from '@/components/primitives/type'
+import { PointsCard } from '@/components/patterns/account/points-card'
 import { accountCopy } from '@/content/account'
 
 export const metadata: Metadata = {
@@ -40,6 +41,8 @@ export default function AccountPage() {
             {accountCopy.hub.demoBody}
           </Type>
         </Stack>
+
+        <PointsCard />
 
         <Stack gap={0} as="ul" className="border-t border-line">
           {accountCopy.menu.items.map((item) => (

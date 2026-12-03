@@ -56,8 +56,50 @@ export type Trinket = {
   priceInr: number
   /** Working days added to dispatch. The longest addition sets the delay. */
   leadDays: number
-  /** Who does the work. Attribution is part of the point. */
-  by: string
+  /**
+   * Who does the work, kept generic on the product page: "Our studio" or a
+   * partner. The detail (which partner, how it travels) is shown at checkout,
+   * once the shopper has chosen it. See `makerRoutes`.
+   */
+  maker: MakerId
+  /** A square visual for the option. Missing = a drawn tile stands in. */
+  image?: string
+}
+
+export type MakerId = 'studio' | 'metalwork' | 'embroiderers'
+
+/**
+ * How an addition is made, for the journey shown at checkout.
+ *
+ * ⚠️ PLACEHOLDER. Partner names, cities and transit days are illustrative until
+ * operations confirms the supply chain.
+ */
+export const makers: Record<
+  MakerId,
+  {
+    /** Shown on the product page. Generic on purpose. */
+    label: string
+    /** Shown at checkout. */
+    detail: string
+    /** Days in transit each way, 0 when the work happens in-house. */
+    transitDays: number
+  }
+> = {
+  studio: {
+    label: 'Our studio',
+    detail: 'Done in-house at the Vaapsi studio, right where your piece is packed.',
+    transitDays: 0,
+  },
+  metalwork: {
+    label: 'Partner workshop',
+    detail: 'Cast and fitted by a partner metalwork workshop, then back to us for a final check.',
+    transitDays: 2,
+  },
+  embroiderers: {
+    label: 'Partner embroiderers',
+    detail: 'Worked by hand by a partner embroidery collective, then back to us for a final check.',
+    transitDays: 2,
+  },
 }
 
 export const trinkets: readonly Trinket[] = [
@@ -68,7 +110,8 @@ export const trinkets: readonly Trinket[] = [
       'Running-stitch panel worked by hand in cotton thread. The same technique used to mend denim, applied because you want it rather than because something tore.',
     priceInr: 90_000,
     leadDays: 6,
-    by: 'Our studio, Delhi',
+    maker: 'studio',
+    image: '/customise/trinket-stitch.jpg',
   },
   {
     id: 'initials',
@@ -77,7 +120,7 @@ export const trinkets: readonly Trinket[] = [
       'Up to three letters, chain-stitched. Small, and inside the placket unless you ask for it somewhere you can see.',
     priceInr: 45_000,
     leadDays: 3,
-    by: 'Our studio, Delhi',
+    maker: 'studio',
   },
   {
     id: 'patch',
@@ -86,7 +129,8 @@ export const trinkets: readonly Trinket[] = [
       'A patch cut from offcuts of other Vaapsi denim and sewn down. No two are the same colour, because no two offcuts are.',
     priceInr: 35_000,
     leadDays: 2,
-    by: 'Our studio, Delhi',
+    maker: 'studio',
+    image: '/customise/trinket-patch.jpg',
   },
   {
     id: 'charm',
@@ -95,7 +139,7 @@ export const trinkets: readonly Trinket[] = [
       'A small cast-brass charm on a split ring, fixed to a belt loop or a zip pull. The one addition here that can be taken off again.',
     priceInr: 28_000,
     leadDays: 1,
-    by: 'Metalwork by a workshop in Moradabad',
+    maker: 'metalwork',
   },
   {
     id: 'embroidery',
@@ -104,7 +148,8 @@ export const trinkets: readonly Trinket[] = [
       'A motif worked in silk thread, drawn from a set of six. The slowest thing we do, and the one people send photographs of afterwards.',
     priceInr: 165_000,
     leadDays: 11,
-    by: 'Embroiderers in Lucknow',
+    maker: 'embroiderers',
+    image: '/customise/trinket-embroidery.jpg',
   },
 ]
 
@@ -146,7 +191,7 @@ export const customise = {
   eyebrow: 'Make it your own',
   title: 'Add something to it',
   standfirst:
-    'A patch, a set of initials, a panel of hand stitching. Done in our studio before it ships, and written into the garment’s record so the next owner knows it was meant.',
+    'A patch, a set of initials, a panel of hand stitching. Made to order before it ships, and written into the garment’s record so the next owner knows it was meant.',
 
   /** The trigger on the product page. */
   trigger: 'Make it your own',
@@ -169,7 +214,7 @@ export const customise = {
     heading: 'What this changes',
     cost: (amount: string) => `Adds ${amount} to the price.`,
     lead: (days: number) =>
-      `Ships about ${days} working ${days === 1 ? 'day' : 'days'} later — the work is done in one pass, so the slowest addition sets the date.`,
+      `Ships about ${days} working ${days === 1 ? 'day' : 'days'} later. Work in one place is done in one pass; a partner workshop adds the trip there and back.`,
     /**
      * Stated flatly and never softened. A shopper who finds this out after
      * delivery has a legitimate complaint, and no amount of good copy fixes it
@@ -184,6 +229,22 @@ export const customise = {
     'This garment has no passport yet. The addition is still recorded, and appears once one is issued.',
 
   totalLabel: 'Additions',
+
+  /** Checkout: the journey of a customised piece. */
+  journey: {
+    heading: 'How your piece gets made',
+    lede: 'Additions are made to order. Here is the route each piece takes before it reaches you.',
+    picked: 'Picked at Vaapsi',
+    pickedNote: 'Your piece is taken from stock and checked.',
+    travel: (days: number) => `${days} ${days === 1 ? 'day' : 'days'} in transit`,
+    back: 'Back to Vaapsi',
+    backNote: 'Checked, recorded on its passport, packed in recycled card.',
+    toYou: 'On its way to you',
+    toYouNote: 'With the delivery you choose below.',
+    working: (days: number) => `About ${days} working ${days === 1 ? 'day' : 'days'}`,
+    addsDays: (days: number) => `Adds about ${days} working days before dispatch.`,
+    placeholder: 'Partners and timings are placeholders until operations confirms them.',
+  },
   isProvisional: true,
   provisionalNote: 'Prices and lead times are provisional.',
 } as const

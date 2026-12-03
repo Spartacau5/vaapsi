@@ -1,0 +1,142 @@
+/*
+ * The ring hero's stage geometry.
+ *
+ * Everything that has to line up (the backdrop, the five cutouts, the ring and
+ * the icon stations) lives in one box with the art's own 1670 × 941 ratio, so
+ * a percentage means the same point on every layer. The box is then sized and
+ * placed per breakpoint with three numbers:
+ *
+ *   --stage-h   height of the box
+ *   --focus     where on screen her body (44.3% across the art) should land
+ *   --stage-top distance from the top of the hero
+ *
+ * No colour literals here; colours come from Tailwind classes on the markup.
+ */
+
+.hero {
+  /* Phone: a stacked layout. The ring has to fit the width, so the stage is
+   * sized from the width: the ring spans 55.4% of the art, so 168vw of art puts
+   * it at 93% of the screen. Trimmed to 158vw and nudged left of centre so
+   * the right-hand station (71.6% across the art) clears the edge. */
+  --stage-w: 158vw;
+  --stage-h: calc(var(--stage-w) * 941 / 1670);
+  --focus: 47vw;
+  --stage-top: 4.5rem;
+}
+
+@media (min-width: 768px) {
+  .hero {
+    --stage-w: 128vw;
+    --stage-top: 4rem;
+  }
+}
+
+/* Desktop: side by side. Height-led, capped so the ring never takes more than
+ * about 60% of the width, which leaves the right third for the copy. */
+@media (min-width: 1024px) {
+  .hero {
+    --stage-h: min(92svh, 61vw);
+    --stage-w: calc(var(--stage-h) * 1670 / 941);
+    --focus: 33vw;
+    --stage-top: auto;
+  }
+}
+
+/* Laptops (1024–1439): a slightly smaller ring, nudged right, so the
+ * left labels stay on screen and the right labels clear the copy. */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .hero {
+    --stage-h: min(92svh, 52vw);
+    --focus: 34vw;
+  }
+}
+
+.stage {
+  position: absolute;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  left: calc(var(--focus) - var(--stage-w) * 0.443);
+  top: var(--stage-top);
+}
+
+@media (min-width: 1024px) {
+  .stage {
+    top: auto;
+    bottom: 0;
+  }
+}
+
+/* The phone and tablet stack: copy first, then the stage, both in flow, so the
+ * hero is exactly as tall as its content. The stage ends flush with the bottom
+ * of the green, so she is cut by the section's edge, as on desktop, rather
+ * than stopping mid-air above the copy. (Doubled class to outrank the
+ * h-[100svh] utility on the markup.) */
+@media (max-width: 1023px) {
+  .hero.hero {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+    padding-bottom: 0;
+  }
+  .hero .stage {
+    position: relative;
+    flex-shrink: 0;
+    top: auto;
+    margin-top: 2.25rem;
+  }
+}
+
+.copy {
+  position: relative;
+  order: -1;
+  /* order: -1 also moves it first in paint order, under the backdrop photo;
+   * lift it back above. */
+  z-index: 1;
+  /* Clear the hero's own bar (h-16) with room to breathe. */
+  padding-top: 6rem;
+}
+
+@media (min-width: 1024px) {
+  .copy {
+    position: absolute;
+    order: 0;
+    padding-top: 0;
+    top: 50%;
+    left: 71.5vw;
+    right: 4vw;
+    transform: translateY(-46%);
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .copy {
+    left: 73vw;
+  }
+}
+
+/* The ring "keeps rotating": a fine dash pattern travelling round the line.
+ * One lap of dashes per 40 seconds. Stopped under reduced motion by the global
+ * rule in globals.css. */
+.orbit {
+  stroke-dasharray: 2 14;
+  animation: orbit 40s linear infinite;
+}
+
+@keyframes orbit {
+  to {
+    stroke-dashoffset: -1024;
+  }
+}
+
+/* Icon stations are centred on their point. */
+.station {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+/* The icon disc: 3.2% of the art's width, so it scales with the ring. */
+.disc {
+  width: max(2.25rem, calc(var(--stage-w) * 0.032));
+  height: max(2.25rem, calc(var(--stage-w) * 0.032));
+}

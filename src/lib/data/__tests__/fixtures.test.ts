@@ -37,7 +37,9 @@ describe('listing type invariants', () => {
       if (product.listingType === 'pre_loved') {
         expect(product.colorVariants).toHaveLength(0)
       } else {
-        expect(product.colorVariants.length).toBeGreaterThan(1)
+        // At least one. The December trial pieces each come in a single wash,
+        // which is still a colourway a shopper picks (and sees named).
+        expect(product.colorVariants.length).toBeGreaterThanOrEqual(1)
       }
     }
   })

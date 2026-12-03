@@ -1,0 +1,18 @@
+import type { Metadata } from 'next'
+import { PillarPage } from '@/components/patterns/brand/pillar-page'
+import { pillars } from '@/content/brand'
+
+const pillar = pillars['recycle']
+
+export const metadata: Metadata = { title: pillar.page.navLabel, description: pillar.page.lede }
+
+export default function Page() {
+  return (
+    <PillarPage
+      {...pillar.page}
+      icon={pillar.icon}
+      image={pillar.section.image}
+      imageAlt={pillar.section.imageAlt}
+    />
+  )
+}

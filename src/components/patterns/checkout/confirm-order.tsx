@@ -118,10 +118,10 @@ export function ConfirmOrder({
           if (disabled) event.stopPropagation()
         }}
         className={cn(
-          'ease w-full px-6 py-3.5 text-sm transition-colors duration-fast',
+          'btn btn-block',
           disabled
             ? 'cursor-default border border-line text-ink-subtle'
-            : 'bg-ink text-background hover:bg-ink-muted',
+            : 'bg-accent text-accent-ink hover:bg-ink',
         )}
       >
         {checkout.confirm.trigger}
@@ -237,19 +237,10 @@ export function ConfirmOrder({
 
           {/* Both ways out, weighted the same. See the note above. */}
           <Row gap={3} wrap={false} className="pt-1">
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="ease flex-1 border border-line-strong px-5 py-3 text-sm text-ink transition-colors duration-fast hover:bg-surface"
-            >
+            <button type="button" onClick={() => setOpen(false)} className="btn-secondary flex-1">
               {checkout.confirm.cancel}
             </button>
-            <button
-              type="button"
-              onClick={place}
-              disabled={placing}
-              className="ease flex-1 bg-ink px-5 py-3 text-sm text-background transition-colors duration-fast hover:bg-ink-muted disabled:opacity-70"
-            >
+            <button type="button" onClick={place} disabled={placing} className="btn-primary flex-1">
               {placing ? checkout.confirm.placing : checkout.confirm.confirm}
             </button>
           </Row>
