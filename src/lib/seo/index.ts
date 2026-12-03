@@ -20,7 +20,7 @@ import { conditionCopy } from '@/content/product'
  *    stretched.
  */
 
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vaapsi.example'
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://vaapsi.example'
 
 /**
  * Whether search engines may index this deployment. **Opt-in.**
