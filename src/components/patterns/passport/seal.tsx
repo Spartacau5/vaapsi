@@ -1,9 +1,4 @@
-'use client'
-
-import { motion } from 'framer-motion'
 import { Type } from '@/components/primitives/type'
-import { useReducedMotion } from '@/lib/hooks/use-reduced-motion'
-import { sealVariants } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 /**
@@ -15,7 +10,7 @@ import { cn } from '@/lib/utils'
  * That exclusivity is what makes it mean something: if three other things on the
  * page also had a signature gesture, none of them would.
  *
- * The gesture is `sealVariants` in `lib/motion`, and the `stamp` easing there is
+ * The gesture is `.seal-stamp` in globals.css (once `sealVariants`), and its easing is
  * the single sanctioned exception to the house curve — a stamp has mass, and the
  * one place a shopper should feel weight is the moment a garment's history is
  * asserted as verified.
@@ -32,22 +27,11 @@ export function Seal({
   label: string
   className?: string
 }) {
-  const reduced = useReducedMotion()
-
   return (
     <span className={cn('inline-flex items-center gap-3', className)}>
       <span className="relative flex size-6 items-center justify-center">
-        {reduced ? (
-          <span className="size-2.5 rounded-full bg-accent" aria-hidden />
-        ) : (
-          <motion.span
-            aria-hidden
-            className="size-2.5 rounded-full bg-accent"
-            variants={sealVariants}
-            initial="hidden"
-            animate="shown"
-          />
-        )}
+        {/* `.seal-stamp` in globals.css; still under reduced motion (global rule). */}
+        <span aria-hidden className="seal-stamp size-2.5 rounded-full bg-accent" />
         {/* The ring the stamp lands inside. Present in both states, so nothing
             about the layout depends on the animation running. */}
         <span aria-hidden className="absolute inset-0 rounded-full border border-line-strong" />

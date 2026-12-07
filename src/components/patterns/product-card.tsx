@@ -2,13 +2,14 @@ import Image from 'next/image'
 import { FadeImage } from '@/components/primitives/fade-image'
 import Link from 'next/link'
 import { CardPurchaseBlock } from './card-purchase-block'
+import { CardWishlistButton, OutOfStockOverlay } from './card-overlays'
 import { Price } from './price'
 import { Row, Stack } from '@/components/primitives/layout'
 import { Type } from '@/components/primitives/type'
 import { conditionCopy, productCard, productPage } from '@/content/product'
-import { PHOTO_QUALITY } from '@/lib/image'
+import { CARD_QUALITY } from '@/lib/image'
 import type { ProductImage, ProductSummary } from '@/lib/types'
-import { formatComposition, formatSizeRange } from '@/lib/format'
+import { formatSizeRange } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 /**
@@ -21,10 +22,11 @@ import { cn } from '@/lib/utils'
  *
  * ## What a card states
  *
- * The name, then one line of facts — **sizes, composition, and the grade where
- * there is one** — then the price. Colourways are shown as swatches rather than
- * named, because the swatch row already says what is available and naming one
- * colour described a default rather than the offer.
+ * The name, then one line of facts — **sizes, and the grade where there is
+ * one** — then the price. Colourways are shown as dots to choose from rather
+ * than named. A heart on the photograph saves to the wishlist. Composition is
+ * left to the product page: every piece carries the same blend, so on a card
+ * it set nothing apart (Kanu, Dec 3).
  *
  * **Sizes are a span, not a single label.** New stock carries several sizes
  * across its colourways, so "W28–W36" is the offer where "W30" was just
@@ -36,10 +38,6 @@ import { cn } from '@/lib/utils'
  * is a Vaapsi piece, so the brand distinguished nothing — eleven identical
  * headings. `subcategory` went the same way: under "Ravi Straight Jean" it read
  * "Straight jeans", which is the name again with a word removed.
- *
- * Composition is shortened for the line — "98% cotton", not "98% cotton, 2%
- * elastane" — while keeping the percentage, because dropping it would imply
- * 100% and quietly lose the stretch. See `formatComposition`.
  *
  * ## The block below the title
  *
@@ -59,7 +57,12 @@ import { cn } from '@/lib/utils'
  * the bag button sits at `z-10`, and neither is nested in the other. The anchor
  * has no visible text, so it takes its spoken name from `productCard.linkLabel`.
  *
- * **Sold garments stay visible and look spent.** Image desaturated, "Sold" in
+ * **Sold-out new stock says so on the photograph.** Greyed, with an "Out of
+ * stock" plate in the middle and a bell for a back-in-stock email; the price
+ * still shows below. Only the shop grid meets it: the home rows leave sold-out
+ * stock out. See `OutOfStockOverlay`.
+ *
+ * **Sold one-of-one garments stay visible and look spent.** Image desaturated, "Sold" in
  * place of the price, the whole card at reduced contrast. On a one-of-one
  * marketplace, seeing sold stock is proof of liquidity — it tells a shopper that
  * things here actually move, and that hesitating has a cost. Hiding it throws
@@ -107,6 +110,9 @@ export function ProductCard({
   as: Component = 'div',
 }: ProductCardProps) {
   const sold = product.availability === 'sold'
+  // New stock that has sold out can come back; a sold one-of-one cannot. The
+  // first gets the "Out of stock" plate and bell, the second keeps "Sold".
+  const outOfStock = sold && product.listingType === 'new'
 
   // Pre-loved carries a grade; new stock has none to carry. The null check is
   // not defensive — `condition` is genuinely null on new products.
@@ -129,7 +135,7 @@ export function ProductCard({
           alt={product.primaryImage.alt}
           fill
           sizes={sizes}
-          quality={PHOTO_QUALITY}
+          quality={CARD_QUALITY}
           priority={priority}
           className={cn(
             'object-cover group-hover/card:scale-[1.03]',
@@ -145,7 +151,7 @@ export function ProductCard({
             aria-hidden
             fill
             sizes={sizes}
-            quality={PHOTO_QUALITY}
+            quality={CARD_QUALITY}
             className={cn(
               'ease object-cover opacity-0 transition-opacity duration-slow group-hover/card:opacity-100',
               sold && 'saturate-0',
@@ -153,6 +159,11 @@ export function ProductCard({
           />
         )}
       </div>
+
+      {/* On the photograph, above the stretched link. Outside the box above so
+          its sold-out fade does not fade them too. */}
+      {outOfStock && <OutOfStockOverlay productId={product.id} name={product.title} />}
+      <CardWishlistButton productId={product.id} name={product.title} />
 
       <Stack gap={1} className="pt-3">
         {/*
@@ -171,7 +182,7 @@ export function ProductCard({
             productId={product.id}
             availability={product.availability}
             sizeText={sizeText}
-            composition={formatComposition(product.composition)}
+            restockable={outOfStock}
             priceInr={product.priceInr}
             originalRetailInr={product.originalRetailInr}
             variants={product.colorVariants}
@@ -181,19 +192,14 @@ export function ProductCard({
           // Somewhere adding is not the action — the cart's own "goes with"
           // rail, for instance. Facts and price, no controls.
           <Stack gap={1} className="pt-2">
-            <Row gap={2} align="center" wrap={false} className="min-w-0 text-ink-subtle">
-              <Type as="span" size="xs" tone="inherit" numeric>
-                {sizeText}
-              </Type>
-              <span aria-hidden>·</span>
-              <Type as="span" size="xs" tone="inherit" truncate>
-                {formatComposition(product.composition)}
-              </Type>
-            </Row>
+            <Type as="span" size="xs" tone="subtle" numeric>
+              {sizeText}
+            </Type>
             <Price
               priceInr={product.priceInr}
               originalRetailInr={product.originalRetailInr}
-              availability={product.availability}
+              // Out of stock says so on the photograph; the price still shows.
+              availability={outOfStock ? 'available' : product.availability}
             />
           </Stack>
         )}

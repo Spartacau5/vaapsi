@@ -281,62 +281,50 @@ html:not([data-splash='seen']) .enter-pop {
   }
 }
 
-/* Checkout: the link between two stops on a made-to-order route, with a dot
- * travelling along it. Vertical on a phone, horizontal from tablet. The
- * reduced-motion rule stills the dot. See checkout/making-journey.tsx. */
-.journey-link {
-  position: relative;
-  background-image: linear-gradient(to bottom, hsl(var(--brand-ink) / 0.55) 50%, transparent 50%);
-  background-size: 2px 8px;
+/* Scroll reveal: see components/patterns/reveal.tsx. Only blocks that start
+ * below the fold ever wait; nothing on screen at load is hidden. Same timing
+ * as the Framer Motion version it replaced (slow, house ease, 12px). */
+[data-reveal='waiting'] {
+  opacity: 0;
+  transform: translateY(12px);
 }
-.journey-link::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: 6px;
-  height: 6px;
-  margin: -3px 0 0 -3px;
-  border-radius: 9999px;
-  background-color: hsl(var(--terracotta));
-  animation: journey-down 2.4s ease-in-out infinite;
+[data-reveal='shown'] {
+  transition:
+    opacity var(--duration-slow) var(--ease),
+    transform var(--duration-slow) var(--ease);
+  transition-delay: var(--reveal-delay, 0s);
 }
-@media (min-width: 768px) {
-  .journey-link {
-    background-image: linear-gradient(to right, hsl(var(--brand-ink) / 0.55) 50%, transparent 50%);
-    background-size: 8px 2px;
+
+/* The cart badge and the passport seal: a stamp. Fast in, hard stop, small
+ * settle. Keyframes rather than a spring so it is identical every time. */
+.badge-pop {
+  animation: badge-pop var(--duration-fast) cubic-bezier(0.16, 0.9, 0.2, 1) both;
+}
+@keyframes badge-pop {
+  0% {
+    transform: scale(0.4);
   }
-  .journey-link::after {
-    top: 50%;
-    left: 0;
-    animation-name: journey-across;
+  60% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
   }
 }
-@keyframes journey-down {
-  from {
-    top: 0;
+.seal-stamp {
+  animation: seal-stamp var(--duration-slow) cubic-bezier(0.16, 0.9, 0.2, 1) both;
+}
+@keyframes seal-stamp {
+  0% {
+    transform: scale(6);
     opacity: 0;
   }
-  20%,
-  80% {
+  72% {
+    transform: scale(0.9);
     opacity: 1;
   }
-  to {
-    top: 100%;
-    opacity: 0;
-  }
-}
-@keyframes journey-across {
-  from {
-    left: 0;
-    opacity: 0;
-  }
-  20%,
-  80% {
+  100% {
+    transform: scale(1);
     opacity: 1;
-  }
-  to {
-    left: 100%;
-    opacity: 0;
   }
 }

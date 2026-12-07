@@ -4,9 +4,7 @@ import { notFound } from 'next/navigation'
 import { BrandButton } from '@/components/patterns/brand/brand-button'
 import { Reveal } from '@/components/patterns/reveal'
 import { INFO_SLUGS, infoPages, type InfoPage, type InfoSlug } from '@/content/info-pages'
-import { conditionCopy } from '@/content/product'
 import { sizeCharts, sizeGuide } from '@/content/size-guide'
-import { CONDITIONS } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 /**
@@ -30,7 +28,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   return page === null ? {} : { title: page.title, description: page.lede }
 }
 
-const GROUPS = ['Help', 'Company', 'Legal'] as const
+const GROUPS = ['Help', 'Legal'] as const
 
 export default function InfoRoute({ params }: { params: { slug: string } }) {
   const page = pageFor(params.slug)
@@ -90,7 +88,10 @@ export default function InfoRoute({ params }: { params: { slug: string } }) {
             <div className="max-w-2xl space-y-10">
               {page.sections.map((section, i) => (
                 <Reveal key={section.title} delay={i * 0.06}>
-                  <section className="border-t-2 border-ink pt-5">
+                  <section
+                    id={'id' in section ? section.id : undefined}
+                    className="scroll-mt-24 border-t-2 border-ink pt-5"
+                  >
                     <h2 className="text-lg font-semibold text-ink">{section.title}</h2>
                     <div className="mt-3 space-y-3 leading-relaxed text-ink-muted">
                       {section.body.map((paragraph) => (
@@ -103,7 +104,6 @@ export default function InfoRoute({ params }: { params: { slug: string } }) {
             </div>
           )}
 
-          {page.extra === 'conditions' && <ConditionGrades />}
           {page.extra === 'size-charts' && <SizeCharts />}
 
           {page.actions !== undefined && page.actions.length > 0 && (
@@ -122,40 +122,6 @@ export default function InfoRoute({ params }: { params: { slug: string } }) {
         </div>
       </div>
     </>
-  )
-}
-
-function ConditionGrades() {
-  return (
-    <ol className="grid gap-4 tablet:grid-cols-2">
-      {CONDITIONS.map((condition, i) => {
-        const copy = conditionCopy[condition]
-        return (
-          <li key={condition}>
-            <Reveal delay={i * 0.05} className="h-full">
-              <div className="flex h-full flex-col rounded-xl border border-line bg-surface-raised p-6">
-                <div className="flex items-center gap-1" aria-hidden>
-                  {CONDITIONS.map((c, j) => (
-                    <span
-                      key={c}
-                      className={cn(
-                        'h-1.5 flex-1 rounded-full',
-                        j <= CONDITIONS.length - 1 - i ? 'bg-brand' : 'bg-line',
-                      )}
-                    />
-                  ))}
-                </div>
-                <p className="mt-5 font-display text-2xl font-extrabold uppercase text-ink">
-                  {copy.label}
-                </p>
-                <p className="text-sm font-semibold text-rust">{copy.short}</p>
-                <p className="mt-3 leading-relaxed text-ink-muted">{copy.definition}</p>
-              </div>
-            </Reveal>
-          </li>
-        )
-      })}
-    </ol>
   )
 }
 

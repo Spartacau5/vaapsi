@@ -69,7 +69,8 @@ export function MobileNav() {
         <div className="mt-12 border-t border-line pt-8">
           <Stack gap={8}>
             {footerNav
-              .filter((group) => group.heading !== 'Legal')
+              // The main groups above already cover Shop and Vaapsi.
+              .filter((group) => group.heading === 'Help')
               .map((group) => (
                 <div key={group.heading}>
                   <Eyebrow>{group.heading}</Eyebrow>

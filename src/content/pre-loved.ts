@@ -115,8 +115,63 @@ export const preLoved = {
     /** On this page: green scrolls. */
     buyHref: '#buy',
     sell: 'Sell your Vaapsi',
-    /** Selling starts from a purchase: that is what proves the piece is ours. */
-    sellHref: '/account/purchases',
-    sellNote: 'Selling starts from your purchases, so we already know the piece.',
+    /** Selling starts from a delivered purchase: that proves the piece is ours. */
+    sellHref: '/sell',
+    sellNote: 'Only pieces delivered to you can be sold.',
+  },
+
+  /**
+   * How we grade (#condition) and how we check (#authentication): sections of
+   * this page now. They were the /condition and /authentication pages.
+   */
+  grading: {
+    title: 'How we grade condition',
+    lede: 'Every pre-loved piece carries one of five grades. They describe wear plainly, and the photographs back them up.',
+  },
+  authentication: {
+    title: 'How we check every piece',
+    lede: 'Every piece that comes back through Vaapsi is checked by hand before it is listed again.',
+    sections: [
+      {
+        title: 'Provenance first',
+        body: 'A Vaapsi piece carries a passport: where it was made, what it is made of, who has owned it. We match the garment to its record before anything else.',
+      },
+      {
+        title: 'Then the garment',
+        body: 'Seams, fabric, trims and label are checked against the original specification. Wear is graded and photographed.',
+      },
+    ],
+  },
+
+  /**
+   * On a pre-loved product page (Kanu, Dec 3): what the seller has confirmed,
+   * shipping shared 50/50, and price plus GST.
+   */
+  protection: {
+    heading: 'Buyer protection',
+    items: [
+      'The seller has confirmed it is undamaged beyond what is listed, will arrive washed and clean, and has nothing harmful added.',
+      'Not as described? Send it back for a full refund.',
+    ],
+    shipping: (half: string) => `Shipping ${half}: your half. The seller pays the other half.`,
+    gst: 'You pay the price, plus GST where it applies.',
+  },
+
+  /**
+   * /sell: what you can sell, and nothing else (Kanu, Dec 3).
+   *
+   * Only delivered pieces that are not already on Pre-loved. No order
+   * statuses, no badges: pieces on their way or already listed are simply not
+   * here, and one line says why.
+   */
+  sellPicker: {
+    eyebrow: 'Pre-loved',
+    title: 'Sell a piece',
+    rule: 'Only pieces that have been delivered to you can be sold. Pick one to start.',
+    action: 'Sell',
+    actionLabel: (name: string) => `Sell your ${name.toLowerCase()}`,
+    empty: 'Nothing to sell yet. Pieces appear here once they have been delivered to you.',
+    emptyAction: 'Browse pre-loved',
+    howLink: 'How selling works',
   },
 } as const

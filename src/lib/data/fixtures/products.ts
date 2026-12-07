@@ -1537,4 +1537,5 @@ const BASE_PRODUCTS: readonly Product[] = [
 export const products: readonly Product[] = applyTrialCatalogue(
   BASE_PRODUCTS,
   DENIM_COLORS.midIndigo,
+  DENIM_COLORS,
 )

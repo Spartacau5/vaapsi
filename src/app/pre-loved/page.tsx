@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import { BrandButton } from '@/components/patterns/brand/brand-button'
 import { PillarIcon } from '@/components/patterns/brand/pillar-icon'
+import { ConditionGrades } from '@/components/patterns/pre-loved/condition-grades'
 import { YourListings } from '@/components/patterns/pre-loved/your-listings'
 import { Reveal } from '@/components/patterns/reveal'
 import { Col, Grid, Rule, Stack } from '@/components/primitives/layout'
@@ -23,10 +24,11 @@ export const metadata: Metadata = {
 /**
  * Pre-loved: its own flow, not a shop filter. "Buy and sell among peeps."
  *
- * - **Buy** scrolls to the pre-loved stock on this page.
- * - **Sell** opens your purchases; each Vaapsi piece there has "Sell this
- *   back", which runs the photo → quote → price flow at /account/sell/[lineId]
- *   and puts the piece live here under "Your listings".
+ * - **Buy** scrolls to the pre-loved stock on this page (`#buy`). The home
+ *   page's Buy goes straight there too, never back to this choice.
+ * - **Sell** opens /sell: only delivered pieces not already being sold, each
+ *   with Sell, which runs the photo → quote → price flow at
+ *   /account/sell/[lineId] and puts the piece live here under "Your listings".
  *
  * There is still no sign-in: the label photo is what proves the piece is ours.
  * Listings are kept on the device for now (lib/store/listings); the seller
@@ -154,6 +156,47 @@ export default function PreLovedPage({ searchParams }: { searchParams: RawSearch
           />
         </div>
       </Reveal>
+
+      {/* How we grade (was /condition). */}
+      <section
+        id="condition"
+        aria-labelledby="condition-heading"
+        className="mx-auto max-w-container scroll-mt-20 px-gutter py-section"
+      >
+        <h2
+          id="condition-heading"
+          className="font-display text-[clamp(1.75rem,3vw,2.5rem)] font-extrabold uppercase leading-none text-ink"
+        >
+          {preLoved.grading.title}
+        </h2>
+        <p className="mb-8 mt-3 max-w-2xl text-ink-muted">{preLoved.grading.lede}</p>
+        <ConditionGrades />
+      </section>
+
+      {/* How we check (was /authentication). */}
+      <section
+        id="authentication"
+        aria-labelledby="authentication-heading"
+        className="scroll-mt-20 border-t border-line"
+      >
+        <div className="mx-auto max-w-container px-gutter py-section">
+          <h2
+            id="authentication-heading"
+            className="font-display text-[clamp(1.75rem,3vw,2.5rem)] font-extrabold uppercase leading-none text-ink"
+          >
+            {preLoved.authentication.title}
+          </h2>
+          <p className="mt-3 max-w-2xl text-ink-muted">{preLoved.authentication.lede}</p>
+          <div className="mt-8 grid gap-8 tablet:grid-cols-2">
+            {preLoved.authentication.sections.map((section) => (
+              <div key={section.title} className="border-t-2 border-ink pt-5">
+                <h3 className="text-lg font-semibold text-ink">{section.title}</h3>
+                <p className="mt-2 leading-relaxed text-ink-muted">{section.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/*
         Two columns, not a tick/cross table. What we decline needs the reason

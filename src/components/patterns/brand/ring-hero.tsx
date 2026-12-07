@@ -40,6 +40,14 @@ import styles from './ring-hero.module.css'
  * Auto-advance pauses while the pointer or focus is on the ring, while the
  * hero is off screen and under reduced motion. The dash pattern travelling
  * round the ring is CSS, stopped by the global reduced-motion rule.
+ *
+ * ## Loading (HERO_ART)
+ *
+ * The backdrop and cutouts are served as-is (`unoptimized`). They are already
+ * compressed at the art's native 1670 px, so the image optimizer can only
+ * upscale them in a srcset, and encoding them cold took 5 s or more per file:
+ * on a first visit she arrived seconds after the splash lifted. As static
+ * files they come straight from the CDN, the first pose preloaded.
  */
 
 const RING = { cx: 741, cy: 455, rx: 463, ry: 411, tilt: -2.5 } as const
@@ -74,9 +82,19 @@ export function RingHero() {
     return () => io.disconnect()
   }, [])
 
+  // The four poses after the first: mounted once the first has loaded.
+  const [restLoaded, setRestLoaded] = useState(false)
+  const loadRest = useCallback(() => setRestLoaded(true), [])
+  // Backstop, should the first pose fail to load.
+  useEffect(() => {
+    const timer = window.setTimeout(loadRest, 3000)
+    return () => window.clearTimeout(timer)
+  }, [loadRest])
+
   const point = useCallback((id: PillarId) => {
     setActive(id)
     setHeld(true)
+    setRestLoaded(true)
   }, [])
 
   const current = pillars[active]
@@ -87,13 +105,14 @@ export function RingHero() {
       aria-label={hero.ringLabel}
       className={cn(styles.hero, 'relative h-[100svh] min-h-[38rem] overflow-hidden bg-brand')}
     >
-      {/* 1. Backdrop: full bleed, so wide screens never show an edge. */}
+      {/* 1. Backdrop: full bleed, so wide screens never show an edge.
+          Unoptimized, like the cutouts below: see HERO_ART. */}
       <Image
         src="/brand/hero/backdrop.jpg"
         alt=""
         fill
         priority
-        sizes="100vw"
+        unoptimized
         className="object-cover"
       />
 
@@ -134,23 +153,27 @@ export function RingHero() {
           </g>
         </svg>
 
-        {/* 3. Her, one pose per pillar, crossfading. All five load up front so
-            a hover never waits on the network. */}
-        {RING_ORDER.map((id, i) => (
-          <Image
-            key={id}
-            src={pillars[id].pose}
-            alt={id === active ? hero.imageAlt : ''}
-            aria-hidden={id === active ? undefined : true}
-            fill
-            priority={i === 0}
-            sizes="(min-width: 1024px) 110vw, 170vw"
-            className={cn(
-              'pointer-events-none select-none object-contain transition-opacity duration-slow',
-              id === active ? 'opacity-100' : 'opacity-0',
-            )}
-          />
-        ))}
+        {/* 3. Her, one pose per pillar, crossfading. The first pose is
+            preloaded with the page; the other four follow as soon as it has
+            landed (or on the first hover), so they never compete with it. */}
+        {RING_ORDER.map((id, i) =>
+          i > 0 && !restLoaded && id !== active ? null : (
+            <Image
+              key={id}
+              src={pillars[id].pose}
+              alt={id === active ? hero.imageAlt : ''}
+              aria-hidden={id === active ? undefined : true}
+              fill
+              priority={i === 0}
+              unoptimized
+              onLoad={i === 0 ? loadRest : undefined}
+              className={cn(
+                'pointer-events-none select-none object-contain transition-opacity duration-slow',
+                id === active ? 'opacity-100' : 'opacity-0',
+              )}
+            />
+          ),
+        )}
 
         {/* 4. The icon stations, in front. */}
         <ul
@@ -179,16 +202,14 @@ export function RingHero() {
             ))}
           </h1>
 
-          {/* What she is pointing at. Not a live region: on auto-advance it
-              would announce every four seconds. */}
+          {/* What she is pointing at: the pillar's name only, no narration
+              (Kanu, Dec 3). Not a live region: on auto-advance it would
+              announce every four seconds. */}
           <p
-            className="enter mt-4 min-h-[3lh] max-w-xs text-sm text-brand-ink-muted desktop:mt-6"
+            className="enter mt-4 text-sm font-semibold uppercase tracking-caps desktop:mt-6"
             style={enterAt(hero.headline.length + 1)}
           >
-            <span className="block text-xs font-semibold uppercase tracking-caps text-brand-ink">
-              {current.ring.join(' ')}
-            </span>
-            {current.teaser}
+            {current.ring.join(' ')}
           </p>
 
           <Link
@@ -277,9 +298,41 @@ function Station({
  * copy, and every link and icon sits where it will be when the header slides in.
  */
 function HeroBar() {
+  const revealed = useFirstInteraction()
   return (
     <div className="absolute inset-x-0 top-0 z-raised">
-      <HeaderBar tone="brand" navLabel="Site" />
+      <HeaderBar tone="brand" navLabel="Site" toolsHidden={!revealed} />
     </div>
   )
+}
+
+/**
+ * The first screen is just her, the headline and Shop; the bar's links and
+ * icons wait until the visitor does anything at all (Kanu, Dec 3): a touch, a
+ * click, a scroll, a key, or a mouse moving. Keyboard focus counts, so a Tab
+ * into the bar always finds it visible.
+ */
+const FIRST_INTERACTION = ['pointerdown', 'keydown', 'scroll', 'wheel', 'focusin'] as const
+
+function useFirstInteraction(): boolean {
+  const [done, setDone] = useState(false)
+
+  useEffect(() => {
+    if (done) return
+    const reveal = () => setDone(true)
+    // A mouse is "touching" the page as soon as it moves; a finger only
+    // counts when it lands (pointerdown), not on hover emulation.
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse') reveal()
+    }
+    const opts = { passive: true, capture: true } as const
+    FIRST_INTERACTION.forEach((type) => window.addEventListener(type, reveal, opts))
+    window.addEventListener('pointermove', onMove, opts)
+    return () => {
+      FIRST_INTERACTION.forEach((type) => window.removeEventListener(type, reveal, opts))
+      window.removeEventListener('pointermove', onMove, opts)
+    }
+  }, [done])
+
+  return done
 }

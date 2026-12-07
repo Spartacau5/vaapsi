@@ -52,8 +52,11 @@ export function CardPurchaseBlock({
   availability,
   /** The size span for new stock, or the single label for a one-of-one piece. */
   sizeText,
-  /** Already shortened for a card — see `formatComposition`. */
-  composition,
+  /**
+   * Sold-out new stock. The photograph carries "Out of stock", so the price
+   * still shows here (not "Sold") and there are no controls.
+   */
+  restockable = false,
   priceInr,
   originalRetailInr,
   /** Colourways. Empty for one-of-one stock. */
@@ -64,7 +67,7 @@ export function CardPurchaseBlock({
   productId: string
   availability: Availability
   sizeText: string
-  composition: string
+  restockable?: boolean
   priceInr: Paise
   originalRetailInr: Paise | null
   variants: readonly ColorVariant[]
@@ -75,6 +78,8 @@ export function CardPurchaseBlock({
 
   const [colorSlug, setColorSlug] = useState<string | null>(null)
   const [sizeNormalized, setSizeNormalized] = useState<string | null>(null)
+  // "Add to cart" pressed before a size was chosen: say so above the sizes.
+  const [askSize, setAskSize] = useState(false)
 
   const selectable = variants.filter((variant) => variant.availability !== 'sold')
   const selected =
@@ -88,7 +93,6 @@ export function CardPurchaseBlock({
   )
 
   const hasChoice = variants.length > 0
-  const ready = colorSlug !== null && sizeNormalized !== null
   const purchasable = availability === 'available'
 
   function pickColor(variant: ColorVariant) {
@@ -102,18 +106,40 @@ export function CardPurchaseBlock({
     )
   }
 
+  function pickSize(normalized: string) {
+    setSizeNormalized(normalized)
+    setAskSize(false)
+  }
+
+  /**
+   * "Add to cart" is always live. Pressed early, it fills in what it can:
+   * the first colour if none is chosen, the size if there is only one. If a
+   * size is still missing it opens the size row with "Pick a size" over it.
+   */
+  function addToCart() {
+    if (inBag) return
+    const variant = selected ?? selectable[0] ?? null
+    if (variant === null) return
+    if (colorSlug === null) pickColor(variant)
+    const onlySize = variant.sizes.length === 1 ? (variant.sizes[0]?.normalized ?? null) : null
+    const size = sizeNormalized ?? onlySize
+    if (size === null) {
+      setAskSize(true)
+      return
+    }
+    pickSize(size)
+    add(productId, { colorSlug: variant.color.slug, sizeNormalized: size })
+  }
+
   return (
     <Stack gap={1} className="pt-2">
-      {/* ---- Facts left, colours right */}
+      {/* ---- Facts left, colours right. Sizes only: the composition is the
+          same on every piece and lives on the product page (Kanu, Dec 3). */}
       <Row gap={3} justify="between" align="center" wrap={false}>
         <Row gap={2} align="center" wrap={false} className="min-w-0 text-ink-subtle">
           <Type as="span" size="xs" tone="inherit" numeric>
             <span className="sr-only">{productCard.sizeLabel} </span>
             {sizeText}
-          </Type>
-          <span aria-hidden>·</span>
-          <Type as="span" size="xs" tone="inherit" truncate>
-            {composition}
           </Type>
           {conditionLabel !== null && (
             <>
@@ -156,6 +182,13 @@ export function CardPurchaseBlock({
       {/* ---- Sizes, once a colour narrows them down */}
       {selected !== null && purchasable && (
         <div role="group" aria-label={productCard.sizeLabel} className="relative z-10 pt-1">
+          {askSize && (
+            <p role="status" className="pb-1">
+              <Type as="span" size="xs" tone="accent">
+                {productCard.pickSize}
+              </Type>
+            </p>
+          )}
           <Row gap={1} align="center" wrap>
             {selected.sizes.map((size: Size) => {
               const isSelected = size.normalized === sizeNormalized
@@ -163,7 +196,7 @@ export function CardPurchaseBlock({
                 <button
                   key={size.normalized}
                   type="button"
-                  onClick={() => setSizeNormalized(size.normalized)}
+                  onClick={() => pickSize(size.normalized)}
                   aria-pressed={isSelected}
                   className={cn(
                     'ease min-w-[2.25rem] rounded-full border px-2.5 py-1 text-xs transition-colors duration-fast',
@@ -185,7 +218,7 @@ export function CardPurchaseBlock({
         <Price
           priceInr={priceInr}
           originalRetailInr={originalRetailInr}
-          availability={availability}
+          availability={restockable ? 'available' : availability}
         />
 
         {purchasable && (
@@ -193,29 +226,16 @@ export function CardPurchaseBlock({
             {hasChoice ? (
               <button
                 type="button"
-                onClick={() => {
-                  if (!ready || colorSlug === null || sizeNormalized === null) return
-                  add(productId, { colorSlug, sizeNormalized })
-                }}
-                // Not `disabled`: the label says what is missing, and a disabled
-                // control is skipped entirely by some assistive tech.
-                aria-disabled={!ready || inBag}
+                onClick={addToCart}
+                aria-disabled={inBag}
                 className={cn(
                   'ease rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors duration-fast',
                   inBag
                     ? 'cursor-default border-line-strong text-ink-muted'
-                    : ready
-                      ? 'border-accent bg-accent text-accent-ink hover:border-ink hover:bg-ink'
-                      : 'cursor-default border-line text-ink-subtle',
+                    : 'border-accent bg-accent text-accent-ink hover:border-ink hover:bg-ink',
                 )}
               >
-                {inBag
-                  ? delivery.bag.added
-                  : ready
-                    ? productCard.addToCart
-                    : colorSlug === null
-                      ? productCard.pickColorFirst
-                      : productCard.pickSizeFirst}
+                {inBag ? delivery.bag.added : productCard.addToCart}
               </button>
             ) : inBag ? (
               <span

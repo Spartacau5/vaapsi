@@ -1,6 +1,6 @@
 'use client'
 
-import { SellFlow } from '@/components/patterns/account/sell-flow'
+import { SellFlow, SellingRules } from '@/components/patterns/account/sell-flow'
 import { Stack } from '@/components/primitives/layout'
 import { useListingsStore } from '@/lib/store/listings'
 import type { OrderLine, ResaleAssessment, ResaleShot } from '@/lib/types'
@@ -19,6 +19,8 @@ export function SellClient({ line, shots }: { line: OrderLine; shots: readonly R
   const addListing = useListingsStore((state) => state.add)
   return (
     <Stack gap={6}>
+      {/* The rules, before any photos (Kanu, Dec 3). */}
+      <SellingRules />
       <SellFlow
         line={line}
         shots={shots}
@@ -55,6 +57,7 @@ export function SellClient({ line, shots }: { line: OrderLine; shots: readonly R
               line.selection?.sizeLabel ?? line.size.label,
             ].join(' · '),
             askingInr: input.askingInr,
+            payoutMethod: input.payoutMethod,
             condition: input.assessment.suggestedCondition,
             photos: input.photos,
             fallbackImage: line.product.primaryImage.url,

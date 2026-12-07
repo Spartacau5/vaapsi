@@ -1,250 +1,204 @@
-import type { ProductCategory } from '@/lib/types'
-
 /**
  * ============================================================================
  * MAKE IT YOUR OWN
  * ============================================================================
  *
- * Small additions a shopper can have made to a garment before it ships: a patch,
- * hand embroidery, a charm, a set of initials.
+ * Changing a Vaapsi piece once it is yours: a patch, your initials, hand
+ * embroidery, a repair that shows.
  *
- * ## Why this belongs on a resale site specifically
+ * ## The model (Kanu, Dec 3 2026)
  *
- * Customisation is usually a margin play. Here it does something structural: the
- * single biggest reason a garment leaves circulation is that its owner stopped
- * feeling attached to it. A piece someone has had their initials stitched into
- * is a piece they keep — and on the resale side, a modification is *provenance*,
- * not damage. It goes on the passport as a `customised` event beside the repairs,
- * so the next owner reads it as part of the garment's history rather than
- * discovering an unexplained patch.
+ * **It happens after delivery, never at checkout.** We do not customise a
+ * piece before it ships. Once it has been delivered, the owner tells us the
+ * look they want and we connect them with a maker in our network who works in
+ * that style. Done through us, it earns up to 100 Vaapsi Points (₹100). It is
+ * open for as long as they own the piece: next week or in five years.
  *
- * That is also why the copy never says "personalise" — it says "make it your
- * own", because the claim is about attachment, not monogramming.
+ * That replaces the earlier configurator, which priced additions into the
+ * order and pushed the delivery date back.
  *
- * ## Four consequences, all stated before anyone commits
+ * ## Where it shows
  *
- * A customiser that hides its trade-offs is how a shopper ends up with a parcel
- * that arrived late and cannot be sent back. So every one of these is on the
- * page, next to the choice, not in a policy link:
+ * - The product page: a small teaser at the foot of the buy column. A
+ *   picture of *this* piece made over, "After delivery · Make it your own",
+ *   one link. No steps, no terms: the shopper is buying (user, Dec 6).
+ * - /make-it-your-own: the whole story. How it works, the techniques, the
+ *   points, the terms. Opened from the teaser with ?piece=slug, it leads with
+ *   that piece made over three ways.
+ * - Your purchases: "Make it your own" on each delivered Vaapsi piece, which
+ *   opens the request (`/account/customise/[lineId]`).
  *
- * 1. **It costs more.** Per addition, shown as it accumulates.
- * 2. **It ships later.** Each addition has a lead time and the longest one wins
- *    (the work is done in one pass, not queued serially).
- * 3. **It cannot be returned.** Hand work on a specific garment cannot be
- *    undone. This is the one that must never be soft-pedalled.
- * 4. **It is permanent on the record.** The passport gains an event, and that
- *    event stays with the garment through every later owner.
+ * Not on pre-loved pieces: no points are given for work on those (Kanu, Dec 3).
  *
- * ## One addition per placement
+ * ## Why it matters to a brand that takes pieces back
  *
- * A real physical constraint, so the UI enforces it rather than letting someone
- * order two patches sewn on top of each other. It also keeps the whole thing
- * legible: the state of a customisation is a short list of place → thing.
+ * The biggest reason a garment leaves circulation is that its owner stopped
+ * feeling attached to it. A piece someone has made their own is a piece they
+ * keep, and the work goes on its passport as a `customised` event, so the next
+ * owner reads it as history rather than damage.
  *
- * ⚠️ **NEEDS SIGN-OFF.** Prices, lead times and the artisan attributions are
- * placeholders. The returns position in particular has to be agreed with
- * whoever owns policy (PRD open question #7) — "non-returnable" is a
- * commitment, and this component states it as one.
+ * ⚠️ **NEEDS SIGN-OFF.** The terms, the response time and the maker network
+ * are placeholders until operations and Kanu confirm them.
  */
 
-export type Trinket = {
-  id: string
+export type IdeaId = 'embroidery' | 'patch' | 'initials' | 'sashiko' | 'repair' | 'other'
+
+export type Idea = {
+  id: IdeaId
   label: string
-  /** What it is, in a sentence. Plain, and specific about the technique. */
-  description: string
-  /** Integer paise, like every other price in this codebase. */
-  priceInr: number
-  /** Working days added to dispatch. The longest addition sets the delay. */
-  leadDays: number
-  /**
-   * Who does the work, kept generic on the product page: "Our studio" or a
-   * partner. The detail (which partner, how it travels) is shown at checkout,
-   * once the shopper has chosen it. See `makerRoutes`.
-   */
-  maker: MakerId
-  /** A square visual for the option. Missing = a drawn tile stands in. */
+  /** One line: what it is. */
+  note: string
+  /** A square visual. Missing = an icon tile stands in. */
   image?: string
 }
 
-export type MakerId = 'studio' | 'metalwork' | 'embroiderers'
-
-/**
- * How an addition is made, for the journey shown at checkout.
- *
- * ⚠️ PLACEHOLDER. Partner names, cities and transit days are illustrative until
- * operations confirms the supply chain.
- */
-export const makers: Record<
-  MakerId,
-  {
-    /** Shown on the product page. Generic on purpose. */
-    label: string
-    /** Shown at checkout. */
-    detail: string
-    /** Days in transit each way, 0 when the work happens in-house. */
-    transitDays: number
-  }
-> = {
-  studio: {
-    label: 'Our studio',
-    detail: 'Done in-house at the Vaapsi studio, right where your piece is packed.',
-    transitDays: 0,
-  },
-  metalwork: {
-    label: 'Partner workshop',
-    detail: 'Cast and fitted by a partner metalwork workshop, then back to us for a final check.',
-    transitDays: 2,
-  },
-  embroiderers: {
-    label: 'Partner embroiderers',
-    detail: 'Worked by hand by a partner embroidery collective, then back to us for a final check.',
-    transitDays: 2,
-  },
-}
-
-export const trinkets: readonly Trinket[] = [
-  {
-    id: 'sashiko',
-    label: 'Sashiko stitching',
-    description:
-      'Running-stitch panel worked by hand in cotton thread. The same technique used to mend denim, applied because you want it rather than because something tore.',
-    priceInr: 90_000,
-    leadDays: 6,
-    maker: 'studio',
-    image: '/customise/trinket-stitch.jpg',
-  },
-  {
-    id: 'initials',
-    label: 'Your initials',
-    description:
-      'Up to three letters, chain-stitched. Small, and inside the placket unless you ask for it somewhere you can see.',
-    priceInr: 45_000,
-    leadDays: 3,
-    maker: 'studio',
-  },
-  {
-    id: 'patch',
-    label: 'Woven patch',
-    description:
-      'A patch cut from offcuts of other Vaapsi denim and sewn down. No two are the same colour, because no two offcuts are.',
-    priceInr: 35_000,
-    leadDays: 2,
-    maker: 'studio',
-    image: '/customise/trinket-patch.jpg',
-  },
-  {
-    id: 'charm',
-    label: 'Brass charm',
-    description:
-      'A small cast-brass charm on a split ring, fixed to a belt loop or a zip pull. The one addition here that can be taken off again.',
-    priceInr: 28_000,
-    leadDays: 1,
-    maker: 'metalwork',
-  },
+export const ideas: readonly Idea[] = [
   {
     id: 'embroidery',
     label: 'Hand embroidery',
-    description:
-      'A motif worked in silk thread, drawn from a set of six. The slowest thing we do, and the one people send photographs of afterwards.',
-    priceInr: 165_000,
-    leadDays: 11,
-    maker: 'embroiderers',
+    note: 'A motif worked by hand in thread.',
     image: '/customise/trinket-embroidery.jpg',
   },
+  {
+    id: 'patch',
+    label: 'Patch',
+    note: 'Denim offcuts or a patch of your own.',
+    image: '/customise/trinket-patch.jpg',
+  },
+  {
+    id: 'sashiko',
+    label: 'Sashiko stitching',
+    note: 'Running stitch, by hand, as decoration.',
+    image: '/customise/trinket-stitch.jpg',
+  },
+  { id: 'initials', label: 'Your initials', note: 'Chain-stitched, small or not.' },
+  { id: 'repair', label: 'A visible repair', note: 'Mend it so the mend is the point.' },
+  { id: 'other', label: 'Something else', note: 'Paint, dye, a new cut. Tell us.' },
 ]
-
-export type Placement = {
-  id: string
-  label: string
-  /** Which garments actually have this part. See `placementsFor`. */
-  categories: readonly ProductCategory[]
-}
 
 /**
- * Where an addition can go.
- *
- * Scoped by category, because offering "back yoke" on a shoulder bag is the kind
- * of detail that makes a configurator feel generated rather than made.
+ * The techniques shown as made-over pictures of a piece, in order. Each is a
+ * file per product: `public/products/<slug>/styled-<id>.(webp|jpg|png)`.
+ * Pictures that exist are found at build time (`lib/data/styled-looks`), so
+ * adding one needs no code. See docs/make-it-your-own-images.md.
  */
-export const placements: readonly Placement[] = [
-  { id: 'chest', label: 'Left chest', categories: ['tops', 'outerwear', 'dresses', 'suiting'] },
-  { id: 'back-yoke', label: 'Back yoke', categories: ['outerwear', 'tops', 'suiting'] },
-  { id: 'sleeve', label: 'Right sleeve', categories: ['outerwear', 'tops', 'dresses', 'suiting'] },
-  { id: 'cuff', label: 'Inside cuff', categories: ['outerwear', 'tops', 'suiting'] },
-  { id: 'hip', label: 'Left hip', categories: ['bottoms', 'dresses'] },
-  { id: 'back-pocket', label: 'Back pocket', categories: ['bottoms'] },
-  { id: 'hem', label: 'Hem', categories: ['bottoms', 'dresses', 'knitwear', 'ethnicwear'] },
-  { id: 'waistband', label: 'Inside waistband', categories: ['bottoms'] },
-  { id: 'strap', label: 'Strap', categories: ['accessories'] },
-  {
-    id: 'front-panel',
-    label: 'Front panel',
-    categories: ['accessories', 'knitwear', 'ethnicwear'],
-  },
-]
+export const LOOK_IDEAS = ['embroidery', 'patch', 'sashiko'] as const satisfies readonly IdeaId[]
 
-export function placementsFor(category: ProductCategory): readonly Placement[] {
-  return placements.filter((placement) => placement.categories.includes(category))
-}
+/** The most points a piece earns for work done through us. */
+export const MAKE_IT_YOURS_POINTS = 100
 
-export const customise = {
-  eyebrow: 'Make it your own',
-  title: 'Add something to it',
-  standfirst:
-    'A patch, a set of initials, a panel of hand stitching. Made to order before it ships, and written into the garment’s record so the next owner knows it was meant.',
-
-  /** The trigger on the product page. */
-  trigger: 'Make it your own',
-  triggerNote: 'Add a patch, initials or hand stitching',
-
-  chooseTrinket: 'What to add',
-  choosePlacement: 'Where it goes',
-  placementTaken: 'Already used',
-  /** Spoken label for a placement that is occupied. */
-  placementTakenOption: (place: string, thing: string) => `${place} — already has ${thing}`,
-
-  added: 'On this garment',
-  addAction: 'Add to the garment',
-  removeAction: (thing: string, place: string) => `Remove ${thing} from ${place}`,
-  empty: 'Nothing added yet.',
-  emptyHelp: 'Pick something above, then choose where it goes.',
-
-  /** The running consequences. All four, always visible once anything is added. */
-  consequences: {
-    heading: 'What this changes',
-    cost: (amount: string) => `Adds ${amount} to the price.`,
-    lead: (days: number) =>
-      `Ships about ${days} working ${days === 1 ? 'day' : 'days'} later. Work in one place is done in one pass; a partner workshop adds the trip there and back.`,
-    /**
-     * Stated flatly and never softened. A shopper who finds this out after
-     * delivery has a legitimate complaint, and no amount of good copy fixes it
-     * retroactively.
-     */
-    returns: 'Cannot be returned or exchanged. Hand work on one specific garment cannot be undone.',
-    passport: 'Recorded on the garment’s passport, permanently, as part of its history.',
+export const makeItYourOwn = {
+  /**
+   * The product-page teaser. Deliberately small: the shopper is buying, and
+   * this happens later. A picture of this piece made over, a tag, a title and
+   * one way in. Everything else is on /make-it-your-own.
+   */
+  teaser: {
+    tag: 'After delivery',
+    title: 'Make it your own',
+    line: 'Embroidery, a patch, sashiko. See what yours could become.',
+    cta: 'See how it works',
+    /** Spoken name of the whole card, which is one link. */
+    linkLabel: (name: string) =>
+      `Make it your own: see what your ${name.toLowerCase()} could become`,
+    /** Over each picture: which technique it shows. */
+    styleLabel: (idea: string) => idea,
   },
 
-  /** Shown where the garment has no passport yet. */
-  noPassportNote:
-    'This garment has no passport yet. The addition is still recorded, and appears once one is issued.',
-
-  totalLabel: 'Additions',
-
-  /** Checkout: the journey of a customised piece. */
-  journey: {
-    heading: 'How your piece gets made',
-    lede: 'Additions are made to order. Here is the route each piece takes before it reaches you.',
-    picked: 'Picked at Vaapsi',
-    pickedNote: 'Your piece is taken from stock and checked.',
-    travel: (days: number) => `${days} ${days === 1 ? 'day' : 'days'} in transit`,
-    back: 'Back to Vaapsi',
-    backNote: 'Checked, recorded on its passport, packed in recycled card.',
-    toYou: 'On its way to you',
-    toYouNote: 'With the delivery you choose below.',
-    working: (days: number) => `About ${days} working ${days === 1 ? 'day' : 'days'}`,
-    addsDays: (days: number) => `Adds about ${days} working days before dispatch.`,
-    placeholder: 'Partners and timings are placeholders until operations confirms them.',
+  /** The page, /make-it-your-own. */
+  page: {
+    eyebrow: 'After delivery',
+    title: 'Make it your own',
+    standfirst:
+      'Once your Vaapsi piece is home, make it yours. Tell us the look you want and we connect you with a maker who works in exactly that style. Have it done through us and we put up to 100 points towards it.',
+    stepsHeading: 'How it works',
+    steps: [
+      {
+        title: 'It arrives',
+        body: 'Wear it first. Make it your own opens on your purchase once it is delivered, and stays open for as long as you own it: next week or in five years.',
+      },
+      {
+        title: 'Tell us the look',
+        body: 'Pick a technique, add a note or a reference picture, and say whether you would rather meet a maker near you or send it by post.',
+      },
+      {
+        title: 'We find your maker',
+        body: 'Within 2 working days we introduce you to a maker from our network who works in that style. You agree the work and the price with them.',
+      },
+      {
+        title: 'Earn up to 100 points',
+        body: 'Once the maker confirms the work is done, we credit up to 100 Vaapsi Points (₹100) to your account.',
+      },
+    ],
+    stylesHeading: 'What you can do',
+    pointsTitle: 'Up to 100 points, on us',
+    pointsBody:
+      'Every month a piece stays loved is a month nobody had to make a new one. So when you make yours your own through us, we put up to 100 Vaapsi Points (worth ₹100) towards it.',
+    startTitle: 'Ready when your piece is',
+    startBody:
+      'Make it your own lives on each delivered piece in Your purchases. Nothing to do until then.',
+    startAction: 'Go to your purchases',
+    shopAction: 'Find a piece to make yours',
+    termsHeading: 'The terms',
   },
-  isProvisional: true,
-  provisionalNote: 'Prices and lead times are provisional.',
+
+  terms: {
+    summary: 'Terms apply',
+    items: [
+      'For Vaapsi pieces bought new from us, once they have been delivered to you. Not for pre-loved pieces.',
+      'Up to 100 Vaapsi Points (worth ₹100) per piece, credited once the maker confirms the work is done.',
+      'The maker quotes for the work and you agree it with them before they start. We introduce you and check the result.',
+      'Once a piece has been customised it can no longer be returned. It can still be sold on Pre-loved, and the work is recorded on its passport.',
+      'Draft terms, to be confirmed.',
+    ],
+  },
+
+  /** Your purchases. */
+  purchases: {
+    action: 'Make it your own',
+    actionNote: 'Up to 100 points',
+    requested: 'Finding your maker',
+    requestedNote: (idea: string) =>
+      `${idea}. We will be in touch within 2 working days with a maker who works in that style.`,
+  },
+
+  /** The request, /account/customise/[lineId]. */
+  request: {
+    eyebrow: 'Make it your own',
+    title: (name: string) => `Make your ${name.toLowerCase()} your own`,
+    lede: 'Tell us the look you have in mind. We match you with a maker who works in that style and put up to 100 points towards it once it is done.',
+    back: 'Your purchases',
+
+    ideaHeading: '1. What would you like?',
+    detailHeading: '2. Tell us more',
+    detailLabel: 'Where on the piece, colours, a style you like',
+    detailPlaceholder: 'A small daisy on the back pocket, in yellow thread…',
+    photoLabel: 'Add a reference picture (optional)',
+    photoHelp: 'Anything that shows the look: a sketch, a photo, a screenshot.',
+    photoRemove: 'Remove picture',
+    modeHeading: '3. How would you like to work?',
+    modes: [
+      {
+        id: 'local',
+        label: 'With a maker near me',
+        note: 'We introduce you; you take it to them.',
+      },
+      {
+        id: 'post',
+        label: 'By post',
+        note: 'We collect it, the maker works on it, we send it back.',
+      },
+    ],
+    agree: 'I have read the terms',
+    submit: 'Send request',
+    missingIdea: 'Pick what you would like first.',
+    missingAgree: 'Please confirm you have read the terms.',
+
+    doneTitle: 'Request sent',
+    doneBody:
+      'We will be in touch within 2 working days with a maker who works in that style. Up to 100 points go towards it once the work is done.',
+    doneBack: 'Back to your purchases',
+  },
 } as const
+
+export type MakerMode = (typeof makeItYourOwn.request.modes)[number]['id']

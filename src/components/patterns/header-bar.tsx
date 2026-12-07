@@ -25,10 +25,17 @@ export function HeaderBar({
   tone = 'natural',
   showLogo = true,
   navLabel,
+  toolsHidden = false,
 }: {
   tone?: 'natural' | 'brand'
   showLogo?: boolean
   navLabel?: string
+  /**
+   * Fade out the links and icons, leaving the logo. Visual only: they stay in
+   * the tab order and the accessibility tree, so the owner must reveal them
+   * on focus (the ring hero does, on any first interaction).
+   */
+  toolsHidden?: boolean
 }) {
   const openMobileNav = useUiStore((state) => state.openMobileNav)
   const openCart = useUiStore((state) => state.openCart)
@@ -36,6 +43,10 @@ export function HeaderBar({
   const ink = tone === 'brand' ? 'text-brand-ink' : 'text-brand-forest'
   const tool = cn('relative p-2 transition-opacity hover:opacity-70', ink)
   const icon = 'size-6'
+  const reveal = cn(
+    'transition-opacity duration-slow',
+    toolsHidden && 'pointer-events-none opacity-0',
+  )
 
   return (
     <div className="mx-auto flex h-16 max-w-[66rem] items-center gap-8 px-gutter desktop:h-20">
@@ -56,10 +67,10 @@ export function HeaderBar({
       <PrimaryNav
         tone={tone === 'brand' ? 'brand' : 'default'}
         label={navLabel}
-        className="hidden flex-1 justify-center desktop:flex"
+        className={cn('hidden flex-1 justify-center desktop:flex', reveal)}
       />
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className={cn('ml-auto flex items-center gap-2', reveal)}>
         <Link href="/search" aria-label={navLabels.search} className={tool}>
           <Search className={icon} strokeWidth={1.5} aria-hidden />
         </Link>

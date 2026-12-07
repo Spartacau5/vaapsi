@@ -7,14 +7,14 @@ import { PassportStory } from '@/components/patterns/passport/story'
 import { Price } from '@/components/patterns/price'
 import { AddToBag } from '@/components/patterns/product/add-to-bag'
 import { ColorPicker } from '@/components/patterns/product/color-picker'
-import { CustomiseSection } from '@/components/patterns/product/customise-section'
-import { Customiser } from '@/components/patterns/product/customiser'
+import { MakeItYoursTeaser } from '@/components/patterns/product/make-it-yours-card'
 import { SizeAndMeasurements } from '@/components/patterns/product/measurements'
 import { SizeGuide } from '@/components/patterns/product/size-guide'
 import { CompleteTheLook } from '@/components/patterns/product/complete-the-look'
 import { PreLovedAlternatives } from '@/components/patterns/product/preloved-alternatives'
 import { ConditionBlock } from '@/components/patterns/product/condition-block'
 import { Gallery } from '@/components/patterns/product/gallery'
+import { BuyerProtection } from '@/components/patterns/pre-loved/buyer-protection'
 import { PincodeCheck } from '@/components/patterns/product/pincode-check'
 import { ProductDrawers } from '@/components/patterns/product/product-drawer'
 import { ProductSpecification } from '@/components/patterns/product/specification'
@@ -33,6 +33,7 @@ import {
   listPreLovedAlternatives,
   listRelatedProducts,
 } from '@/lib/data'
+import { styledLooksFor } from '@/lib/data/styled-looks'
 import { formatMonthYear } from '@/lib/format/date'
 import { orderGalleryImages } from '@/lib/format/images'
 import { productJsonLd, productMetadata } from '@/lib/seo'
@@ -199,6 +200,12 @@ export default async function ProductPage({ params }: { params: Params }) {
                 <h1 className="font-display text-[clamp(1.75rem,2.6vw,2.5rem)] font-extrabold uppercase leading-[1] text-ink">
                   {product.title}
                 </h1>
+                {/* A line or two on what it is and how it wears (Kanu, Dec 3). */}
+                {product.description !== undefined && (
+                  <Type size="sm" tone="muted" measure="default">
+                    {product.description}
+                  </Type>
+                )}
                 <Price
                   priceInr={product.priceInr}
                   originalRetailInr={product.originalRetailInr}
@@ -236,6 +243,9 @@ export default async function ProductPage({ params }: { params: Params }) {
                   </Type>
                 </Stack>
               )}
+
+              {/* Pre-loved only: what the seller confirmed, shipping, GST (Kanu, Dec 3). */}
+              {product.listingType === 'pre_loved' && !sold && <BuyerProtection />}
 
               {/*
                 Two different controls for two different inventories.
@@ -290,27 +300,6 @@ export default async function ProductPage({ params }: { params: Params }) {
                 oneOfOne={product.listingType === 'pre_loved'}
               />
 
-              {/*
-                Make it your own.
-
-                Directly under the buy button and above the drawers, which is a
-                deliberate choice about prominence: it is the last thing a
-                shopper meets before they stop reading, and burying it in a
-                drawer would turn an argument the brand cares about into an
-                option nobody opens. Still collapsed by default — see
-                `CustomiseSection` — because a five-item configurator open on
-                arrival competes with the price.
-              */}
-              <div className="border-t border-line pt-5">
-                <CustomiseSection>
-                  <Customiser
-                    productId={product.id}
-                    category={product.category}
-                    hasPassport={passport !== null}
-                  />
-                </CustomiseSection>
-              </div>
-
               {/* The drawers. Everything that used to stack below the fold. */}
               <div className="border-t border-line pt-5">
                 <ProductDrawers tabs={tabs} />
@@ -348,6 +337,23 @@ export default async function ProductPage({ params }: { params: Params }) {
                     on Vaapsi since {formatMonthYear(seller.memberSince)}
                   </Type>
                 </Row>
+              )}
+
+              {/*
+                Make it your own: a small teaser, last in the column. It happens
+                after delivery, so it only invites; the detail is on its own
+                page (Kanu, Dec 3; user, Dec 6). New stock only: pre-loved
+                pieces earn no points for it.
+              */}
+              {product.listingType === 'new' && images[0] !== undefined && (
+                <div className="pt-3">
+                  <MakeItYoursTeaser
+                    slug={product.slug}
+                    name={product.title}
+                    photo={images[0]}
+                    looks={styledLooksFor(product.slug)}
+                  />
+                </div>
               )}
             </Stack>
           </div>

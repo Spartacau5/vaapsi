@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 import { RefurbishUpload } from '@/components/patterns/brand/refurbish-upload'
+import { refurbishUploadCopy } from '@/content/brand'
 import { listOrders } from '@/lib/data'
 
 export const metadata: Metadata = {
-  title: 'Upload your refurbished piece',
+  title: refurbishUploadCopy.metaTitle,
   robots: { index: false, follow: false },
 }
 

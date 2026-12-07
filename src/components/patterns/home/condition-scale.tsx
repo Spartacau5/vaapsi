@@ -33,7 +33,7 @@ export function ConditionScale() {
         lede={home.condition.lede}
         action={
           <Link
-            href="/condition"
+            href="/pre-loved#condition"
             className="ease inline-flex border-b border-line-strong pb-1 text-sm text-ink transition-colors duration-base hover:border-ink"
           >
             {home.condition.cta}

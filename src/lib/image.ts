@@ -23,3 +23,14 @@
  * `public/products/README.md`.
  */
 export const PHOTO_QUALITY = 90
+
+/**
+ * Encode quality for small frames: product cards in grids and rails, and
+ * gallery thumbnails.
+ *
+ * At card size (a few hundred CSS pixels) the weave the note above protects is
+ * not resolvable anyway, and 90 made each card frame ~120 kB against ~70 kB at
+ * 80 (measured, Dec 2026). A product page carries around fifteen of them, so
+ * this is most of the page's image weight. Large frames keep PHOTO_QUALITY.
+ */
+export const CARD_QUALITY = 80

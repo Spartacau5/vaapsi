@@ -37,6 +37,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: SITE_URL, changeFrequency: 'daily', priority: 1 },
     { url: absoluteUrl('/shop'), changeFrequency: 'daily', priority: 0.9 },
     { url: absoluteUrl('/pre-loved'), changeFrequency: 'monthly', priority: 0.7 },
+    { url: absoluteUrl('/the-vaapsi-way'), changeFrequency: 'monthly', priority: 0.6 },
+    { url: absoluteUrl('/make-it-your-own'), changeFrequency: 'monthly', priority: 0.5 },
+    { url: absoluteUrl('/story'), changeFrequency: 'monthly', priority: 0.5 },
     ...page.items.map((item) => ({
       url: absoluteUrl(`/product/${item.slug}`),
       changeFrequency: 'weekly' as const,

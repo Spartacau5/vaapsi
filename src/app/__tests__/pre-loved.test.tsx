@@ -41,9 +41,8 @@ describe('PreLovedPage', () => {
   }
 
   it('is reachable from the header nav', () => {
-    const item = navGroups
-      .flatMap((group) => group.items)
-      .find((entry) => entry.href === '/pre-loved')
+    // One of the four top-level places since the nav consolidation.
+    const item = navGroups.find((group) => group.href === '/pre-loved')
     expect(item).toBeDefined()
     expect(item?.label).toBe(preLoved.eyebrow)
   })
@@ -62,16 +61,13 @@ describe('PreLovedPage', () => {
     expect(document.querySelector('form')).toBeNull()
   })
 
-  it('buys on this page and sells from your purchases', async () => {
+  it('buys on this page and sells from the pieces you can sell', async () => {
     await renderPage()
     // Buy scrolls to the stock below (green scrolls); Sell opens a page.
     expect(screen.getByRole('link', { name: preLoved.cta.buy })).toHaveAttribute('href', '#buy')
     expect(document.getElementById('buy')).not.toBeNull()
-    // Selling starts from a purchase: that is what proves the piece is ours.
-    expect(screen.getByRole('link', { name: preLoved.cta.sell })).toHaveAttribute(
-      'href',
-      '/account/purchases',
-    )
+    // Sell lists only delivered pieces (Kanu, Dec 3), not every purchase.
+    expect(screen.getByRole('link', { name: preLoved.cta.sell })).toHaveAttribute('href', '/sell')
   })
 
   it('numbers the selling steps in order, as an ordered list', async () => {

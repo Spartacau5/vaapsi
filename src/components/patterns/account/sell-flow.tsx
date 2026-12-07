@@ -9,6 +9,7 @@ import {
   ArrowRight,
   Camera,
   Check,
+  ChevronDown,
   Gem,
   ImagePlus,
   Layers,
@@ -22,7 +23,14 @@ import {
   Tag,
   X,
 } from 'lucide-react'
-import { accountCopy, RESALE_COMMISSION_PERCENT } from '@/content/account'
+import {
+  accountCopy,
+  RESALE_COMMISSION_PERCENT,
+  RESALE_PAYOUT_DAYS,
+  RESALE_SHIPPING_INR,
+  resalePayout,
+  type PayoutMethod,
+} from '@/content/account'
 import { conditionCopy } from '@/content/product'
 import { formatInr } from '@/lib/format/currency'
 import { PHOTO_QUALITY } from '@/lib/image'
@@ -122,6 +130,8 @@ export function SellFlow({
   }) => Promise<ResaleAssessment>
   onSubmit: (input: {
     askingInr: number
+    /** Bank account or Vaapsi Points (Kanu, Dec 3). */
+    payoutMethod: PayoutMethod
     assessment: ResaleAssessment
     /** Uploaded photos as data URLs, in shot order. Sample frames carry none. */
     photos: readonly string[]
@@ -138,6 +148,7 @@ export function SellFlow({
   const [additions, setAdditions] = useState<Partial<Record<AdditionKind, AdditionDraft>>>({})
   const [assessment, setAssessment] = useState<ResaleAssessment | null>(null)
   const [asking, setAsking] = useState<number | null>(null)
+  const [payoutMethod, setPayoutMethod] = useState<PayoutMethod>('bank')
   const [busy, setBusy] = useState(false)
   const [reference, setReference] = useState<string | null>(null)
 
@@ -174,7 +185,7 @@ export function SellFlow({
       ...shots.map((shot) => photos[shot.id]),
       ...(hasCustomisations ? ADDITION_KINDS.map((kind) => additions[kind]?.photo) : []),
     ].filter((p): p is string => p !== undefined)
-    const ref = await onSubmit({ askingInr: asking, assessment, photos: ordered })
+    const ref = await onSubmit({ askingInr: asking, payoutMethod, assessment, photos: ordered })
     setReference(ref)
     setBusy(false)
     setStep('done')
@@ -254,6 +265,8 @@ export function SellFlow({
               onAsking={setAsking}
               busy={busy}
               onBack={() => setStep('quote')}
+              payoutMethod={payoutMethod}
+              onPayoutMethod={setPayoutMethod}
               onSubmit={submit}
             />
           )}
@@ -1139,10 +1152,12 @@ function RangeBar({
 
 // ---------------------------------------------------------------------------
 
-function PriceStep({
+export function PriceStep({
   assessment,
   asking,
   onAsking,
+  payoutMethod,
+  onPayoutMethod,
   busy,
   onBack,
   onSubmit,
@@ -1150,12 +1165,20 @@ function PriceStep({
   assessment: ResaleAssessment
   asking: number
   onAsking: (value: number) => void
+  payoutMethod: PayoutMethod
+  onPayoutMethod: (method: PayoutMethod) => void
   busy: boolean
   onBack: () => void
   onSubmit: () => void
 }) {
   const warning = priceWarning(asking, assessment.suggestedInr)
-  const payout = Math.round(asking * (1 - RESALE_COMMISSION_PERCENT / 100))
+  // Price, less our fee, less the seller's half of shipping (Kanu, Dec 3).
+  const { feeInr, shippingInr, payoutInr: payout } = resalePayout(asking)
+  // The three confirmations; List stays off until all are ticked.
+  const [checked, setChecked] = useState<readonly string[]>([])
+  const checks = accountCopy.sell.price.checks
+  const confirmed = checks.every((c) => checked.includes(c.id))
+  const b = accountCopy.sell.price.breakdown
   const sliderMax = Math.round((assessment.suggestedInr.high * 1.6) / 100)
   const inRange = asking >= assessment.suggestedInr.low && asking <= assessment.suggestedInr.high
 
@@ -1229,27 +1252,117 @@ function PriceStep({
         )}
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-4 rounded-xl bg-surface p-6">
-        <div>
-          <p className="text-sm text-ink-muted">{accountCopy.sell.price.payoutLabel}</p>
-          <p className="text-xs text-ink-subtle">
-            {accountCopy.sell.price.payoutNote(RESALE_COMMISSION_PERCENT)}
-          </p>
+      {/* ---- What you receive, line by line */}
+      <dl className="mt-4 space-y-2 rounded-xl bg-surface p-6 text-sm">
+        <div className="flex justify-between gap-4">
+          <dt className="text-ink-muted">{b.price}</dt>
+          <dd className="tabular-nums text-ink">{formatInr(asking)}</dd>
         </div>
-        <p className="font-display text-3xl font-extrabold tabular-nums text-positive">
-          {formatInr(payout)}
-        </p>
-      </div>
+        <div className="flex justify-between gap-4">
+          <dt className="text-ink-muted">{b.fee(RESALE_COMMISSION_PERCENT)}</dt>
+          <dd className="tabular-nums text-ink">− {formatInr(feeInr)}</dd>
+        </div>
+        <div className="flex justify-between gap-4">
+          <dt className="text-ink-muted">
+            {b.shipping}
+            <span className="block text-xs text-ink-subtle">
+              {b.shippingNote(formatInr(RESALE_SHIPPING_INR))}
+            </span>
+          </dt>
+          <dd className="tabular-nums text-ink">− {formatInr(shippingInr)}</dd>
+        </div>
+        <div className="flex items-baseline justify-between gap-4 border-t border-line pt-3">
+          <dt className="font-semibold text-ink">{b.receive}</dt>
+          <dd className="font-display text-3xl font-extrabold tabular-nums text-positive">
+            {formatInr(payout)}
+          </dd>
+        </div>
+      </dl>
+
+      {/* ---- How to be paid */}
+      <fieldset className="mt-8">
+        <legend className="text-lg font-semibold text-ink">
+          {accountCopy.sell.price.payoutHeading}
+        </legend>
+        <div className="mt-3 grid gap-3 tablet:grid-cols-2">
+          {accountCopy.sell.price.payoutOptions.map((option) => (
+            <label
+              key={option.id}
+              className={cn(
+                'flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2',
+                payoutMethod === option.id
+                  ? 'border-ink bg-surface'
+                  : 'border-line hover:border-line-strong',
+              )}
+            >
+              <input
+                type="radio"
+                name="payout"
+                value={option.id}
+                checked={payoutMethod === option.id}
+                onChange={() => onPayoutMethod(option.id)}
+                className="mt-0.5 accent-[hsl(var(--ink))]"
+              />
+              <span>
+                <span className="block text-sm font-semibold text-ink">{option.label}</span>
+                <span className="mt-0.5 block text-xs text-ink-muted">
+                  {option.note(RESALE_PAYOUT_DAYS)}
+                </span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      {/* ---- The seller's confirmations (Kanu, Dec 3): all three, or no listing */}
+      <fieldset className="mt-8 rounded-xl border border-line p-5">
+        <legend className="px-1 text-lg font-semibold text-ink">
+          {accountCopy.sell.price.checksHeading}
+        </legend>
+        <ul className="mt-2 space-y-3">
+          {checks.map((check) => (
+            <li key={check.id}>
+              <label className="flex cursor-pointer items-start gap-3 text-sm text-ink">
+                <input
+                  type="checkbox"
+                  checked={checked.includes(check.id)}
+                  onChange={(event) =>
+                    setChecked((current) =>
+                      event.target.checked
+                        ? [...current, check.id]
+                        : current.filter((id) => id !== check.id),
+                    )
+                  }
+                  className="mt-0.5 size-4 shrink-0 accent-[hsl(var(--ink))]"
+                />
+                {check.label}
+              </label>
+            </li>
+          ))}
+        </ul>
+        <SellerTerms className="mt-5" />
+      </fieldset>
 
       <div className="mt-8 flex flex-wrap gap-3">
         <button type="button" onClick={onBack} className={secondary}>
           <ArrowLeft className="size-4" aria-hidden />
           The quote
         </button>
-        <button type="button" onClick={onSubmit} disabled={busy || asking <= 0} className={primary}>
+        <button
+          type="button"
+          onClick={onSubmit}
+          disabled={busy || asking <= 0 || !confirmed}
+          aria-describedby={confirmed ? undefined : 'sell-checks-missing'}
+          className={primary}
+        >
           {busy ? 'Listing…' : accountCopy.sell.price.submit}
         </button>
       </div>
+      {!confirmed && (
+        <p id="sell-checks-missing" className="mt-3 text-xs font-semibold text-rust">
+          {accountCopy.sell.price.checksMissing}
+        </p>
+      )}
       <p className="mt-3 max-w-md text-xs text-ink-subtle">{accountCopy.sell.price.submitNote}</p>
     </section>
   )
@@ -1416,5 +1529,57 @@ function Done({
         </div>
       </div>
     </div>
+  )
+}
+
+/**
+ * Seller terms and buyer protection, folded. Also shown at the top of the
+ * sell page (`SellingRules`), so they are seen before the photos, not only at
+ * the end.
+ */
+export function SellerTerms({ className }: { className?: string }) {
+  const rules = accountCopy.sell.rules
+  return (
+    <details className={cn('group/terms', className)}>
+      <summary className="flex cursor-pointer list-none items-center gap-1 text-xs font-semibold text-ink underline underline-offset-2 [&::-webkit-details-marker]:hidden">
+        {rules.termsSummary}
+        <ChevronDown
+          className="size-3.5 transition-transform group-open/terms:rotate-180"
+          aria-hidden
+        />
+      </summary>
+      <ul className="mt-3 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-ink-muted">
+        {rules.terms.map((term) => (
+          <li key={term}>{term}</li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
+/** "How selling works", at the top of the sell page (Kanu, Dec 3). */
+export function SellingRules() {
+  const rules = accountCopy.sell.rules
+  return (
+    <section
+      aria-labelledby="selling-rules-heading"
+      className="rounded-xl border border-line bg-surface p-5"
+    >
+      <h2
+        id="selling-rules-heading"
+        className="text-sm font-semibold uppercase tracking-[0.14em] text-ink"
+      >
+        {rules.heading}
+      </h2>
+      <ul className="mt-3 grid gap-2 text-sm text-ink-muted tablet:grid-cols-2">
+        {rules.items(RESALE_COMMISSION_PERCENT, RESALE_PAYOUT_DAYS).map((item) => (
+          <li key={item} className="flex gap-2">
+            <Check className="mt-0.5 size-4 shrink-0 text-positive" aria-hidden />
+            {item}
+          </li>
+        ))}
+      </ul>
+      <SellerTerms className="mt-4" />
+    </section>
   )
 }

@@ -101,12 +101,12 @@ export const pillars: Record<PillarId, Pillar> = {
       imageAlt:
         'A model in a denim jacket leans on a large hanging garment tag printed with a QR code',
       actions: [
-        { label: 'Read the label', href: '/read-the-label' },
+        { label: 'Read the label', href: '/the-vaapsi-way#read-the-label' },
         { label: 'Shop', href: '/shop' },
       ],
     },
     page: {
-      href: '/read-the-label',
+      href: '/the-vaapsi-way#read-the-label',
       navLabel: 'Read the label',
       title: 'Know your denim well.',
       kicker: 'Read the label',
@@ -157,7 +157,7 @@ export const pillars: Record<PillarId, Pillar> = {
       actions: [{ label: 'Shop', href: '/shop' }],
     },
     page: {
-      href: '/think-first',
+      href: '/the-vaapsi-way#think-first',
       navLabel: 'Think first, buy later',
       title: 'Good fashion is never in a hurry.',
       kicker: 'Think now, shop later',
@@ -205,7 +205,7 @@ export const pillars: Record<PillarId, Pillar> = {
       actions: [{ label: 'Upload', href: '/refurbish/upload' }],
     },
     page: {
-      href: '/refurbish',
+      href: '/the-vaapsi-way#refurbish',
       navLabel: 'Refurbish',
       title: 'A little creativity goes a long way.',
       kicker: 'Refurbish to refresh',
@@ -251,7 +251,9 @@ export const pillars: Record<PillarId, Pillar> = {
       focus: '55%',
       imageAlt: 'Two friends laughing as they hold up a denim jacket between them',
       actions: [
-        { label: 'Buy', href: '/pre-loved' },
+        // Straight to what each means: the stock, or the pieces you can sell.
+        // Never to a page that asks "buy or sell?" again (Kanu, Dec 3).
+        { label: 'Buy', href: '/pre-loved#buy' },
         { label: 'Sell', href: '/sell' },
       ],
     },
@@ -288,7 +290,7 @@ export const pillars: Record<PillarId, Pillar> = {
       actions: [{ label: 'Recycle please', href: '/recycle/request' }],
     },
     page: {
-      href: '/recycle',
+      href: '/the-vaapsi-way#recycle',
       navLabel: 'Recycle',
       title: 'Gift your clothes a life after life.',
       kicker: 'Return to recycle',
@@ -341,7 +343,7 @@ export const storyBands = {
     imageAlt: 'Two friends in Vaapsi denim playing hopscotch on a green court',
     focus: '60%',
     tone: 'brand',
-    href: '/sensibility',
+    href: '/story#sensibility',
     cta: 'What we mean by sensibility',
   },
   story: {
@@ -384,7 +386,7 @@ export const thinkFirstTiles = [
 
 /** The Buy / Sell tiles in the pre-loved section. These open pages. */
 export const preLovedTiles = [
-  { label: 'Buy', href: '/pre-loved', image: '/products/denim-jacket/1-primary.jpg' },
+  { label: 'Buy', href: '/pre-loved#buy', image: '/products/denim-jacket/1-primary.jpg' },
   { label: 'Sell', href: '/sell', image: '/products/cropped-denim-jacket/1-primary.jpg' },
 ] as const
 
@@ -444,4 +446,136 @@ export const POINTS = {
     { id: 'knit', label: 'Sweater or knit', points: 4 },
   ],
   vaapsiDisruptorBonus: 2,
+} as const
+
+/**
+ * Refurbish → upload (/refurbish/upload): show us a piece you repaired or
+ * reworked yourself, or with your own tailor, and earn points.
+ *
+ * The title went from "Show us your piece" to a short question and answer
+ * (Kanu, Dec 3: it should cover repairs too; user, Dec 6: keep it short).
+ * "Fixed" covers mending and reworking alike. The points are a badge beside
+ * it, not buried in a sentence.
+ *
+ * Kept apart from Make it your own (content/customise.ts) for now: this is
+ * work you did, that is work we arrange.
+ */
+export const refurbishUploadCopy = {
+  kicker: 'Refurbish to refresh',
+  title: 'Fixed it? Show us.',
+  standfirst: (points: number) =>
+    `Repaired, patched or reworked your Vaapsi piece? Share a few photos and we'll add ${points} points to your account.`,
+  metaTitle: 'Fixed it? Show us',
+  pieceHeading: '1. Which piece did you work on?',
+  photosHeading: (min: number, max: number) => `2. Add ${min}–${max} photos`,
+  photosHelp: 'The whole piece, and close-ups of what you repaired or changed.',
+  noteHeading: '3. What did you do?',
+  notePlaceholder: 'Patched the elbows with an old kurta, took in the waist…',
+  submit: (points: number) => `Submit and earn ${points} points`,
+} as const
+
+/**
+ * Recycle → Book a pickup (/recycle/request), and the nudge after checkout.
+ *
+ * Kanu, Dec 3: points in their own column, read at a glance; say when the
+ * pickup happens (within 15–30 days, or with the next Vaapsi order), both on
+ * the page and after paying; and offer it right after checkout.
+ */
+export const recycleRequestCopy = {
+  kicker: 'Return to recycle',
+  title: 'Book a pickup',
+  standfirst:
+    'Old clothes of any brand, worn out or past repair. We collect them, recycle them with purpose, and you earn points.',
+  timing: 'We pick up within 15–30 days, or when your next Vaapsi order is delivered.',
+  metaTitle: 'Book a recycling pickup',
+
+  itemsHeading: '1. What is in the bag?',
+  itemsHelp: 'Clothes of any brand, worn out or past repair.',
+  columns: { item: 'Item', points: 'Points each', count: 'How many' },
+  pointsEach: (points: number) => `${points} pts`,
+
+  preparedHeading: '2. Any Vaapsi pieces, ready to recycle?',
+  preparedHelp: (bonus: number) =>
+    `Vaapsi garments with the zips and buttons already removed earn ${bonus} extra points each.`,
+  preparedLabel: 'Vaapsi pieces, zips and buttons removed',
+
+  whenHeading: '3. When should we come?',
+  when: [
+    { id: 'window', label: 'Any time in the next 15–30 days', note: 'We will text you a day.' },
+    {
+      id: 'next-order',
+      label: 'When my next Vaapsi order is delivered',
+      note: 'The courier who brings it takes the bag.',
+    },
+  ],
+  /** Shown when the visit came from checkout. */
+  fromCheckout: 'You just placed an order, so we can collect the bag when it arrives.',
+
+  addressHeading: '4. Where should we pick it up?',
+
+  pointsHeading: 'Your points',
+  pointsNote: (max: number) => `Up to ${max} points a pickup. Credited when the bag reaches us.`,
+  pointsCapped: (max: number) => `That is the most a single pickup earns (${max}). Thank you!`,
+  pointsLive: (points: number) => `${points} points so far`,
+  submit: 'Book pickup',
+
+  doneTitle: 'Pickup booked',
+  doneBody: (pieces: number, points: number, when: string) =>
+    `${pieces} ${pieces === 1 ? 'piece' : 'pieces'}, collected ${when}. ${points} Vaapsi Points will be credited once the bag reaches us.`,
+  doneWhen: { window: 'within 15–30 days', 'next-order': 'with your next Vaapsi delivery' },
+  doneBack: 'Back to Vaapsi',
+
+  /** On the checkout thank-you screen. */
+  nudge: {
+    title: 'Got anything to recycle?',
+    body: 'Old clothes of any brand. Book a pickup now and we collect the bag when this order arrives, or any time in the next 15–30 days.',
+    action: 'Book a pickup',
+  },
+} as const
+
+export type PickupWhen = (typeof recycleRequestCopy.when)[number]['id']
+
+/**
+ * /the-vaapsi-way: the five ways on one page (nav consolidation, Dec 2026).
+ * Read the label, Think first, Refurbish and Recycle used to be four pages of
+ * the same short template; they are sections here now, each with its own
+ * anchor (`#<pillar id>`), and the old addresses redirect to them.
+ */
+export const vaapsiWayPage = {
+  kicker: 'The Vaapsi way',
+  title: 'Five ways to wear it better.',
+  lede: 'Read the label. Think first. Repair rather than replace. Pass it on. And when it is truly worn out, send it back. Each one is a small choice; together they keep clothes in use.',
+  jump: 'On this page',
+  preLovedActions: [
+    { label: 'Buy pre-loved', href: '/pre-loved#buy' },
+    { label: 'Sell a piece', href: '/sell' },
+  ],
+  makeItYours: {
+    title: 'Want it made over for you?',
+    body: 'After delivery, we can connect you with a maker for embroidery, patches or sashiko, and put up to 100 points towards it.',
+    action: 'Make it your own',
+  },
+} as const
+
+/**
+ * /story, "Our story": the story, Sensibility in action, the education fund
+ * and Work with us, on one page (nav consolidation, Dec 2026). /sensibility,
+ * /careers and /press redirect to sections here.
+ */
+export const storyPage = {
+  navLabel: 'Our story',
+  workWithUs: {
+    title: 'Work with us',
+    lede: 'A small team building a clothing brand that takes its pieces back.',
+    items: [
+      {
+        title: 'Careers',
+        body: '[No roles listed yet.] Send a note and your work to [careers@vaapsi.example].',
+      },
+      {
+        title: 'Press',
+        body: 'Writing about Vaapsi, circular fashion or Indian textiles? [press@vaapsi.example]. Logo and photography: [link to be added].',
+      },
+    ],
+  },
 } as const

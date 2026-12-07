@@ -8,7 +8,7 @@ import { Row, Stack } from '@/components/primitives/layout'
 import { Eyebrow, Type } from '@/components/primitives/type'
 import { checkout } from '@/content/checkout'
 import { formatInr } from '@/lib/format/currency'
-import { PHOTO_QUALITY } from '@/lib/image'
+import { CARD_QUALITY } from '@/lib/image'
 import type { CartLine } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
@@ -64,6 +64,8 @@ export function ConfirmOrder({
   lines,
   subtotalInr,
   savingInr,
+  pointsInr = 0,
+  pointsLabel,
   totalInr,
   deliveryWindow,
   paymentLabel,
@@ -74,6 +76,9 @@ export function ConfirmOrder({
   subtotalInr: number
   /** The delivery discount, in paise. Zero on Standard. */
   savingInr: number
+  /** Vaapsi Points spent on this order, in paise. */
+  pointsInr?: number
+  pointsLabel?: string
   totalInr: number
   /**
    * The estimated arrival, already formatted as a date by the page.
@@ -178,7 +183,7 @@ export function ConfirmOrder({
                     alt={line.product.primaryImage.alt}
                     fill
                     sizes="64px"
-                    quality={PHOTO_QUALITY}
+                    quality={CARD_QUALITY}
                     className="object-cover"
                   />
                 </div>
@@ -216,6 +221,10 @@ export function ConfirmOrder({
                 value={`− ${formatInr(savingInr)}`}
                 positive
               />
+            )}
+
+            {pointsInr > 0 && pointsLabel !== undefined && (
+              <SummaryLine label={pointsLabel} value={`− ${formatInr(pointsInr)}`} positive />
             )}
 
             <SummaryLine

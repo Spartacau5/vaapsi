@@ -11,12 +11,20 @@ import { persist } from 'zustand/middleware'
  */
 export type PointsEntry = {
   id: string
-  reason: 'refurbish' | 'recycle'
+  /** Earning, or (negative `points`) spending at checkout and giving. */
+  reason: 'refurbish' | 'recycle' | 'customise' | 'redeem' | 'donate'
+  /** Positive when earned, negative when spent or given (own points only). */
   points: number
   /** Recycle points are pending until the pickup arrives; refurbish is instant. */
   status: 'credited' | 'pending'
   at: string
   note: string
+  /**
+   * Spending and giving draw on your own points first, then your circle's
+   * (lib/store/circle). This is the part that came from the circle; `points`
+   * is only what came from you.
+   */
+  fromCircle?: number
 }
 
 type PointsState = {

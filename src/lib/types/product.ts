@@ -207,6 +207,11 @@ export type Product = {
   /** Vaapsi's own stock number. One per physical garment, never per style. */
   sku: string
   title: string
+  /**
+   * One or two sentences under the title on the product page: what the piece
+   * is and how it wears. Optional while older fixtures have none.
+   */
+  description?: string
   brand: string
   category: ProductCategory
   subcategory: string

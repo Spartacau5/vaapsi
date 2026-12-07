@@ -111,6 +111,60 @@ describe('Gallery', () => {
 })
 
 /**
+ * The full-screen viewer (Kanu, Dec 3): a tap on the photograph opens every
+ * frame as a scrolling column of thumbnails beside one large, zoomable frame.
+ */
+describe('Gallery full-screen viewer', () => {
+  async function openOn(frame: number) {
+    const user = userEvent.setup()
+    render(<Gallery images={images} sold={false} productId="p" />)
+    // The desktop hero is the last "open" control; the touch track has one per frame.
+    const openers = screen.getAllByRole('button', { name: productPage.gallery.open(frame, 5) })
+    await user.click(openers[openers.length - 1]!)
+    return { user, dialog: await screen.findByRole('dialog', { name: productPage.gallery.viewer }) }
+  }
+
+  it('opens on the frame tapped, with every frame as a thumbnail', async () => {
+    const { dialog } = await openOn(1)
+    const thumbs = within(dialog).getByRole('list', { name: productPage.gallery.thumbnails })
+    expect(within(thumbs).getAllByRole('button')).toHaveLength(5)
+    expect(
+      within(thumbs).getByRole('button', { name: productPage.gallery.frame(1, 5) }),
+    ).toHaveAttribute('aria-current', 'true')
+    expect(within(dialog).getByRole('img', { name: 'Frame 1' })).toBeInTheDocument()
+  })
+
+  it('shows a thumbnail large when picked, and keeps the page in step', async () => {
+    const { user, dialog } = await openOn(1)
+    await user.click(within(dialog).getByRole('button', { name: productPage.gallery.frame(4, 5) }))
+    expect(within(dialog).getByRole('img', { name: 'Frame 4' })).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: productPage.gallery.close }))
+    // Closed on frame 4, the page shows frame 4.
+    expect(screen.getAllByText(productPage.gallery.position(4, 5)).length).toBeGreaterThan(0)
+  })
+
+  it('steps with the arrow keys and closes on Escape', async () => {
+    const { user, dialog } = await openOn(1)
+    await user.keyboard('{ArrowRight}{ArrowRight}')
+    expect(within(dialog).getByRole('img', { name: 'Frame 3' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: productPage.gallery.viewer })).toBeNull()
+  })
+
+  it('zooms in and back out from its buttons', async () => {
+    const { user, dialog } = await openOn(2)
+    const zoomOut = within(dialog).getByRole('button', { name: productPage.gallery.zoomOut })
+    expect(zoomOut).toBeDisabled()
+    await user.click(within(dialog).getByRole('button', { name: productPage.gallery.zoomIn }))
+    const frame = within(dialog).getByRole('img', { name: 'Frame 2' }).parentElement
+    expect(frame?.style.transform).toContain('scale(2)')
+    expect(zoomOut).toBeEnabled()
+    await user.click(zoomOut)
+    expect(frame?.style.transform).toContain('scale(1)')
+  })
+})
+
+/**
  * The delivery choice.
  *
  * The arithmetic is a commercial commitment, so it is asserted rather than

@@ -1,8 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
-import { z } from 'zod'
 import { Row, Stack } from '@/components/primitives/layout'
 import { Type } from '@/components/primitives/type'
 import { delivery } from '@/content/delivery'
@@ -26,12 +24,12 @@ import { cn } from '@/lib/utils'
  * business has not made and cannot keep.
  */
 
-const PIN_CODE = z
-  .string()
-  .trim()
-  .regex(/^[1-9][0-9]{5}$/, delivery.pin.invalid)
-
-type FormValues = { pincode: string }
+/**
+ * Six digits, not starting with zero. A plain pattern: this was a zod schema
+ * and a react-hook-form instance for one field, ~25 kB of script on every
+ * product page.
+ */
+const PIN_CODE = /^[1-9][0-9]{5}$/
 
 type CheckResult = { status: 'serviceable'; days: [number, number] } | { status: 'unserviceable' }
 
@@ -52,22 +50,23 @@ async function checkServiceability(pincode: string): Promise<CheckResult> {
 
 export function PincodeCheck() {
   const [result, setResult] = useState<CheckResult | null>(null)
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-    setError,
-  } = useForm<FormValues>({ defaultValues: { pincode: '' } })
+  const [pincode, setPincode] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [isSubmitting, setSubmitting] = useState(false)
 
-  const onSubmit = handleSubmit(async ({ pincode }) => {
-    const parsed = PIN_CODE.safeParse(pincode)
-    if (!parsed.success) {
-      setError('pincode', { message: parsed.error.issues[0]?.message ?? delivery.pin.invalid })
+  async function onSubmit(event: React.FormEvent) {
+    event.preventDefault()
+    const value = pincode.trim()
+    if (!PIN_CODE.test(value)) {
+      setError(delivery.pin.invalid)
       setResult(null)
       return
     }
-    setResult(await checkServiceability(parsed.data))
-  })
+    setError(null)
+    setSubmitting(true)
+    setResult(await checkServiceability(value))
+    setSubmitting(false)
+  }
 
   return (
     <Stack gap={3}>
@@ -85,12 +84,14 @@ export function PincodeCheck() {
               autoComplete="postal-code"
               maxLength={6}
               placeholder={delivery.pin.placeholder}
-              aria-invalid={errors.pincode !== undefined}
-              aria-describedby={errors.pincode !== undefined ? 'pincode-error' : undefined}
-              {...register('pincode')}
+              name="pincode"
+              value={pincode}
+              onChange={(event) => setPincode(event.target.value)}
+              aria-invalid={error !== null}
+              aria-describedby={error !== null ? 'pincode-error' : undefined}
               className={cn(
                 'min-w-0 flex-1 border bg-transparent px-3 py-2 text-sm tabular-nums outline-none focus:border-ink',
-                errors.pincode !== undefined ? 'border-accent' : 'border-line',
+                error !== null ? 'border-accent' : 'border-line',
               )}
             />
             <button type="submit" disabled={isSubmitting} className="btn-secondary btn-sm shrink-0">
@@ -98,9 +99,9 @@ export function PincodeCheck() {
             </button>
           </Row>
 
-          {errors.pincode !== undefined && (
+          {error !== null && (
             <Type as="p" size="xs" tone="accent" id="pincode-error">
-              {errors.pincode.message}
+              {error}
             </Type>
           )}
         </Stack>

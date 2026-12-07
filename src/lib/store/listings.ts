@@ -23,6 +23,8 @@ export type MyListing = {
   detail: string
   /** Integer paise, like every price in the app. */
   askingInr: number
+  /** How the seller chose to be paid. Optional for listings made before. */
+  payoutMethod?: 'bank' | 'points'
   condition: Condition
   /** Downscaled JPEG data URLs; the first is the cover. */
   photos: readonly string[]

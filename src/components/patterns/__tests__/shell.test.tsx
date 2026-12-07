@@ -7,7 +7,7 @@ import { NavLink, isActive } from '../nav-link'
 import { SiteFooter } from '../site-footer'
 import { SiteHeader } from '../site-header'
 import { SkipLink } from '../skip-link'
-import { footerMeta, navLabels, primaryNav } from '@/content/navigation'
+import { footerMeta, footerNav, navLabels, primaryNav } from '@/content/navigation'
 import { passportCopy } from '@/content/passport'
 import { useCartStore } from '@/lib/store/cart'
 import { useUiStore } from '@/lib/store/ui'
@@ -317,7 +317,10 @@ describe('SiteFooter', () => {
   it('gives every footer column a heading', () => {
     render(<SiteFooter />)
     const headings = screen.getAllByRole('heading', { level: 2 })
-    expect(headings.length).toBeGreaterThanOrEqual(5)
+    // Three columns since the nav consolidation; legal sits in the bottom bar.
+    expect(headings.map((h) => h.textContent)).toEqual(
+      footerNav.filter((group) => group.heading !== 'Legal').map((group) => group.heading),
+    )
   })
 
   it('names the passport from the content constant, never a hardcoded string', () => {

@@ -1,4 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useCartStore } from '@/lib/store/cart'
+import { useRestockStore } from '@/lib/store/restock'
+import { useWishlistStore } from '@/lib/store/wishlist'
 import { Price } from '../price'
 import { ProductCard } from '../product-card'
 import { conditionCopy } from '@/content/product'
@@ -56,11 +60,10 @@ describe('ProductCard', () => {
     expect(link).toHaveAttribute('href', '/product/a-navy-sweater')
   })
 
-  it('states the facts a shopper chooses on: size, composition and price', () => {
+  it('states the facts a shopper chooses on: size and price', () => {
     render(<ProductCard product={product()} />)
     expect(screen.getByText('₹690')).toBeInTheDocument()
     expect(screen.getByText('M')).toBeInTheDocument()
-    expect(screen.getByText('100% merino wool')).toBeInTheDocument()
   })
 
   it('does not name a colour, since the swatches show what is available', () => {
@@ -114,10 +117,11 @@ describe('ProductCard', () => {
     expect(screen.queryByText('Crewneck', { exact: true })).toBeNull()
   })
 
-  it('states what it is made of', () => {
+  it('leaves the composition to the product page', () => {
     render(<ProductCard product={product()} />)
-    // A fact a shopper cannot infer from the photograph, and one they choose on.
-    expect(screen.getByText('100% merino wool')).toBeInTheDocument()
+    // Every piece carries the same blend, so on a card it said nothing that
+    // set one apart (Kanu, Dec 3).
+    expect(screen.queryByText('100% merino wool')).toBeNull()
   })
 
   it('grades a pre-loved garment', () => {
@@ -179,6 +183,137 @@ describe('ProductCard', () => {
     expect(html).not.toMatch(/hover:shadow/)
     expect(html).not.toMatch(/hover:-translate-y/)
     expect(html).not.toMatch(/hover:scale/)
+  })
+})
+
+const MID = { slug: 'mid-indigo', name: 'Mid indigo', hex: '#4a6a99' }
+const RAW = { slug: 'raw-indigo', name: 'Raw indigo', hex: '#2b3a55' }
+const sizes = (labels: string[]) =>
+  labels.map((label) => ({ label, system: 'IN' as const, normalized: label.toLowerCase() }))
+
+function newStock(overrides: Partial<ProductSummary> = {}): ProductSummary {
+  return product({
+    id: 'prd_new',
+    title: 'Easyfit jeans',
+    listingType: 'new',
+    condition: null,
+    colorVariants: [
+      {
+        color: MID,
+        sizes: sizes(['W28', 'W30']),
+        availability: 'available',
+        priceInr: null,
+        images: [],
+      },
+      {
+        color: RAW,
+        sizes: sizes(['W28', 'W30']),
+        availability: 'available',
+        priceInr: null,
+        images: [],
+      },
+    ],
+    ...overrides,
+  })
+}
+
+describe('ProductCard: favourites, colours and adding (Kanu, Dec 3)', () => {
+  beforeEach(() => {
+    act(() => {
+      useWishlistStore.setState({ items: [] })
+      useCartStore.setState({ items: [] })
+      useRestockStore.setState({ requests: {} })
+    })
+  })
+
+  it('saves to the wishlist from a heart on the photograph, not to the cart', async () => {
+    render(<ProductCard product={newStock()} />)
+    const heart = screen.getByRole('button', { name: 'Add Easyfit jeans to favourites' })
+    await userEvent.click(heart)
+    expect(useWishlistStore.getState().items).toEqual(['prd_new'])
+    expect(useCartStore.getState().items).toHaveLength(0)
+    expect(heart).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('shows every colourway as a dot to choose from', () => {
+    render(<ProductCard product={newStock()} />)
+    expect(screen.getByRole('button', { name: 'Mid indigo' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Raw indigo' })).toBeInTheDocument()
+  })
+
+  it('always reads Add to cart, and asks for a size when one is missing', async () => {
+    render(<ProductCard product={newStock()} />)
+    expect(screen.queryByText('Pick a colour')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Add to cart' }))
+    // Nothing added yet: the first colour is chosen and the sizes open.
+    expect(useCartStore.getState().items).toHaveLength(0)
+    expect(screen.getByRole('status')).toHaveTextContent('Pick a size')
+    await userEvent.click(screen.getByRole('button', { name: 'W30' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Add to cart' }))
+    expect(useCartStore.getState().items).toEqual([
+      expect.objectContaining({
+        productId: 'prd_new',
+        colorSlug: 'mid-indigo',
+        sizeNormalized: 'w30',
+      }),
+    ])
+  })
+
+  it('adds straight away when there is only one size to have', async () => {
+    render(
+      <ProductCard
+        product={newStock({
+          colorVariants: [
+            {
+              color: MID,
+              sizes: sizes(['One size']),
+              availability: 'available',
+              priceInr: null,
+              images: [],
+            },
+          ],
+        })}
+      />,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Add to cart' }))
+    expect(useCartStore.getState().items).toHaveLength(1)
+  })
+
+  it('greys out sold-out new stock with an Out of stock plate and keeps the price', () => {
+    const { container } = render(<ProductCard product={newStock({ availability: 'sold' })} />)
+    expect(screen.getByText('Out of stock')).toBeInTheDocument()
+    expect(screen.queryByText('Sold')).toBeNull()
+    expect(screen.getByText('₹690')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add to cart' })).toBeNull()
+    expect(container.querySelector('img')?.className).toContain('saturate-0')
+  })
+
+  it('takes an email from the bell for a back-in-stock note', async () => {
+    render(<ProductCard product={newStock({ availability: 'sold' })} />)
+    const bell = screen.getByRole('button', {
+      name: 'Email me when Easyfit jeans is back in stock',
+    })
+    expect(screen.getByLabelText('Your email')).not.toBeVisible()
+    await userEvent.click(bell)
+    expect(bell).toHaveAttribute('aria-expanded', 'true')
+
+    const field = screen.getByLabelText('Your email')
+    await userEvent.type(field, 'not-an-email')
+    await userEvent.click(screen.getByRole('button', { name: 'Notify me' }))
+    expect(screen.getByText('Enter a valid email address.')).toBeInTheDocument()
+
+    await userEvent.clear(field)
+    await userEvent.type(field, 'kanu@example.com')
+    await userEvent.click(screen.getByRole('button', { name: 'Notify me' }))
+    expect(useRestockStore.getState().requests).toEqual({ prd_new: 'kanu@example.com' })
+    expect(screen.getByRole('status')).toHaveTextContent("We'll email you when it's back.")
+  })
+
+  it('gives a sold one-of-one no bell: it will not come back', () => {
+    render(<ProductCard product={product({ availability: 'sold' })} />)
+    expect(screen.getByText('Sold')).toBeInTheDocument()
+    expect(screen.queryByText('Out of stock')).toBeNull()
+    expect(screen.queryByRole('button', { name: /back in stock/ })).toBeNull()
   })
 })
 

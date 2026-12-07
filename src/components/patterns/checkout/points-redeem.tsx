@@ -1,0 +1,101 @@
+'use client'
+
+import Link from 'next/link'
+import { Minus, Plus } from 'lucide-react'
+import { PointsBadge } from '../points-badge'
+import { loyalty, POINT_STEP } from '@/content/loyalty'
+import { cn } from '@/lib/utils'
+
+/**
+ * "Use Vaapsi Points" at checkout: a stepper in blocks of 50, up to the
+ * smaller of the circle's pool and the order (one point is one rupee).
+ * Controlled: the page owns the number, since it changes the total.
+ */
+export function PointsRedeem({
+  available,
+  max,
+  value,
+  onChange,
+}: {
+  /** The circle's whole pool, for the line under the heading. */
+  available: number
+  /** The most this order can take, already in whole blocks. */
+  max: number
+  value: number
+  onChange: (points: number) => void
+}) {
+  const copy = loyalty.checkout
+
+  if (max < POINT_STEP) {
+    return (
+      <div className="flex items-center gap-4 rounded-xl border border-line p-4">
+        <PointsBadge points={available} prefix="" size="sm" />
+        <p className="text-sm text-ink-muted">
+          {available > 0 ? copy.tooFew(POINT_STEP) : copy.none}{' '}
+          <Link href="/account/points" className="underline underline-offset-2">
+            {loyalty.menuLabel}
+          </Link>
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-4 rounded-xl border border-line p-4">
+      <PointsBadge points={available} prefix="" size="sm" />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold text-ink">{copy.available(available)}</p>
+        <p className="text-xs text-ink-muted">{loyalty.balance.spendNote}</p>
+      </div>
+      <div className="flex items-center gap-3">
+        <Step
+          label={copy.fewer}
+          disabled={value <= 0}
+          onClick={() => onChange(Math.max(0, value - POINT_STEP))}
+        >
+          <Minus className="size-4" aria-hidden />
+        </Step>
+        <span
+          className={cn(
+            'min-w-[4.5rem] text-center text-sm font-semibold tabular-nums',
+            value > 0 ? 'text-positive' : 'text-ink',
+          )}
+          aria-live="polite"
+        >
+          {copy.using(value)}
+        </span>
+        <Step
+          label={copy.more}
+          disabled={value + POINT_STEP > max}
+          onClick={() => onChange(Math.min(max, value + POINT_STEP))}
+        >
+          <Plus className="size-4" aria-hidden />
+        </Step>
+      </div>
+    </div>
+  )
+}
+
+function Step({
+  label,
+  disabled,
+  onClick,
+  children,
+}: {
+  label: string
+  disabled: boolean
+  onClick: () => void
+  children: React.ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+      className="flex size-9 items-center justify-center rounded-full border border-line text-ink hover:border-ink disabled:opacity-35"
+    >
+      {children}
+    </button>
+  )
+}

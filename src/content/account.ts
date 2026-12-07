@@ -22,7 +22,6 @@
 export const accountCopy = {
   menu: {
     trigger: 'Your account',
-    greeting: 'Your account',
     demoNote: 'Demo account — no sign-in yet',
     /**
      * Typed as one shape rather than left to inference, so `note` exists on
@@ -30,22 +29,35 @@ export const accountCopy = {
      */
     items: [
       {
+        label: 'Your account',
+        href: '/account',
+        // One page for everything that describes you: the three used to be
+        // separate pages of two or three lines each.
+        note: 'Details, addresses and payment',
+      },
+      {
         label: 'Your purchases',
         href: '/account/purchases',
         // Says the connection out loud rather than leaving a "Sell something"
         // action orphaned elsewhere with no route into it.
-        note: 'Track an order, or sell one back',
+        note: 'Track an order, or sell a piece',
       },
-      { label: 'Saved pieces', href: '/wishlist', note: undefined },
-      { label: 'Addresses', href: '/account/addresses', note: undefined },
-      { label: 'Payment methods', href: '/account/payment', note: undefined },
-      { label: 'Your details', href: '/account/details', note: undefined },
-    ],
+      {
+        label: 'Vaapsi Points',
+        href: '/account/points',
+        note: 'Spend, share with your circle, or give',
+      },
+      { label: 'Favourites', href: '/favourites', note: undefined },
+    ] as ReadonlyArray<{ label: string; href: string; note: string | undefined }>,
   },
 
   hub: {
     eyebrow: 'Your account',
     title: 'Your account',
+    /** Jump links at the top of the page, one per section below. */
+    sectionsLabel: 'On this page',
+    /** The other two places an account holds, linked from the foot. */
+    elsewhere: 'Also in your account',
     demoTitle: 'This is a demo account',
     demoBody:
       'Sign-in is not built yet, so everything here belongs to one fixture shopper. The purchases below are real fixture orders, and the resale flow they lead into works end to end.',
@@ -54,7 +66,7 @@ export const accountCopy = {
   purchases: {
     eyebrow: 'Your account',
     title: 'Your purchases',
-    lede: 'Everything you have bought from us. Each piece can be sent back to be sold on.',
+    lede: 'Everything you have bought from us. Once a piece is delivered, you can sell it on Pre-loved.',
     empty: 'You have not bought anything yet.',
     emptyAction: 'Have a look at what is new',
 
@@ -63,7 +75,17 @@ export const accountCopy = {
     deliveredTo: (where: string) => `Delivered to ${where}`,
     paid: 'Paid',
     /** The action on each line. The whole point of this page. */
-    sellAction: 'Sell this back',
+    /**
+     * Just "Sell" (Kanu, Dec 3): "Sell this back" read as selling it back to
+     * Vaapsi, when it goes on Pre-loved to another person. Sits under the price.
+     */
+    sellAction: 'Sell',
+    sellActionLabel: (name: string) => `Sell your ${name.toLowerCase()} on Pre-loved`,
+    /** Not delivered yet: no Sell, just this. */
+    arriving: 'Arriving soon',
+    arrivingNote: 'You can sell it once it has been delivered.',
+    cancelled: 'Cancelled',
+    cancelledNote: 'This order was cancelled.',
     /** When it has already been sent back. */
     resaleInProgress: 'Being sold',
     resaleInProgressNote:
@@ -180,9 +202,65 @@ export const accountCopy = {
       flagTitle: 'Worth a second look',
       payoutLabel: 'You would receive',
       payoutNote: (percent: number) => `After our ${percent}% share of the sale.`,
+      /** The breakdown under the price (Kanu, Dec 3). */
+      breakdown: {
+        price: 'Your price',
+        fee: (percent: number) => `Vaapsi facilitation fee (${percent}%)`,
+        shipping: 'Your half of shipping',
+        shippingNote: (total: string) => `Shipping is ${total}, split equally with the buyer.`,
+        receive: 'You receive',
+      },
+      payoutHeading: 'How would you like to be paid?',
+      payoutOptions: [
+        {
+          id: 'bank',
+          label: 'To my bank account',
+          note: (days: number) =>
+            `About ${days} days after the buyer receives it, to the account on file.`,
+        },
+        {
+          id: 'points',
+          label: 'As Vaapsi Points',
+          note: () =>
+            'One point for every rupee, in your circle once the buyer receives it. Spend them on Vaapsi pieces.',
+        },
+      ],
+      checksHeading: 'Before you list it, please confirm',
+      checks: [
+        { id: 'undamaged', label: 'The piece is not damaged beyond what I have declared.' },
+        { id: 'clean', label: 'I will send it washed and clean.' },
+        {
+          id: 'safe',
+          label: 'Nothing harmful has been added to it: no chemicals, coatings or substances.',
+        },
+      ],
+      checksMissing: 'Tick all three to list it.',
       submit: 'List it on Pre-loved',
       submitNote:
         'It goes live straight away and stays with you. When someone buys it, we email a prepaid label and you post it to them.',
+    },
+
+    /**
+     * Shown as soon as a piece is picked (Kanu, Dec 3): the fee, shipping,
+     * payout, and what the buyer is promised, before any photos.
+     */
+    rules: {
+      heading: 'How selling works',
+      items: (percent: number, days: number) => [
+        `Vaapsi keeps a ${percent}% facilitation fee when it sells.`,
+        'Shipping is split 50/50 with the buyer. We email you a prepaid label.',
+        `You are paid about ${days} days after the buyer receives it, to your bank or as Vaapsi Points.`,
+        'Buyers are protected: you confirm the piece is undamaged, washed and free of anything harmful.',
+      ],
+      termsSummary: 'Seller terms and buyer protection',
+      terms: [
+        'List only Vaapsi pieces you bought from us and have received.',
+        'Describe the piece honestly and declare every flaw. Declared flaws never lower the price more than undeclared ones found later.',
+        'Keep the piece until it sells, then post it within 3 days using the prepaid label.',
+        'If it arrives damaged, dirty or not as described, the buyer gets a full refund and the piece comes back to you; no payout is made.',
+        'Pre-loved pieces earn no refurbish or Make it your own points.',
+        'Draft terms, to be confirmed.',
+      ],
     },
 
     done: {
@@ -223,6 +301,7 @@ export const accountCopy = {
   details: {
     eyebrow: 'Your account',
     title: 'Your details',
+    lede: 'Who your orders and resale payouts are for.',
     name: 'Name',
     email: 'Email',
     phone: 'Phone',
@@ -230,5 +309,31 @@ export const accountCopy = {
   },
 } as const
 
-/** Our cut of a resale, as a percentage. Provisional — needs sign-off. */
-export const RESALE_COMMISSION_PERCENT = 20
+/**
+ * Our facilitation fee on a resale, as a percentage. Kanu, Dec 3: 10–15%,
+ * number to be set; 15 for now (user, Dec 6).
+ */
+export const RESALE_COMMISSION_PERCENT = 15
+
+/**
+ * Shipping on a pre-loved sale, in paise, split equally between buyer and
+ * seller (Kanu, Dec 3; 50/50 confirmed Dec 6). ⚠️ Placeholder amount.
+ */
+export const RESALE_SHIPPING_INR = 12_000
+export const RESALE_SHIPPING_SELLER_SHARE = 0.5
+
+/** Days after the buyer receives it before a bank payout lands. */
+export const RESALE_PAYOUT_DAYS = 7
+
+export type PayoutMethod = 'bank' | 'points'
+
+/** What the seller receives: price, less the fee, less their half of shipping. */
+export function resalePayout(askingInr: number): {
+  feeInr: number
+  shippingInr: number
+  payoutInr: number
+} {
+  const feeInr = Math.round((askingInr * RESALE_COMMISSION_PERCENT) / 100)
+  const shippingInr = Math.round(RESALE_SHIPPING_INR * RESALE_SHIPPING_SELLER_SHARE)
+  return { feeInr, shippingInr, payoutInr: Math.max(0, askingInr - feeInr - shippingInr) }
+}

@@ -1,13 +1,17 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowLeft, Clock, Truck } from 'lucide-react'
-import { PurchaseSellAction } from '@/components/patterns/account/purchase-sell-action'
+import { ArrowLeft, Ban, Clock, Truck } from 'lucide-react'
+import { PurchaseMakeItYours } from '@/components/patterns/account/purchase-make-it-yours'
+import {
+  PurchaseListingStatus,
+  PurchaseSellButton,
+} from '@/components/patterns/account/purchase-sell-action'
 import { accountCopy } from '@/content/account'
 import { listOrders } from '@/lib/data'
 import { formatInr } from '@/lib/format/currency'
 import { formatMonthYear } from '@/lib/format/date'
-import { PHOTO_QUALITY } from '@/lib/image'
+import { CARD_QUALITY } from '@/lib/image'
 import type { Order, OrderLine } from '@/lib/types'
 
 export const metadata: Metadata = {
@@ -19,13 +23,18 @@ export const metadata: Metadata = {
  * Your purchases, as cards: and the only way into a resale listing.
  *
  * Selling is gated on provenance: you can only list something you bought from
- * us, so "Sell this back" lives on the piece itself. Starting from an order
+ * us, so "Sell" lives on the piece itself, right under its price. Starting from an order
  * line means the garment, its passport, the price paid and the colourway are
  * all already known, and the seller confirms rather than types.
  *
- * - Delivered pieces can be sold.
+ * - Delivered pieces can be sold, and new ones made your own (see
+ *   content/customise.ts): the only place that request starts.
  * - A piece still on its way says so instead.
  * - A piece already being sold shows that state, never a second Sell button.
+ *
+ * No status or "Pre-loved" badges on the photograph (Kanu, Dec 3): beside a
+ * Sell button they read as conditions on selling. What matters is said once,
+ * in words, at the foot of the card: arriving, being sold, cancelled.
  */
 export default async function PurchasesPage() {
   const orders = await listOrders()
@@ -87,6 +96,10 @@ export default async function PurchasesPage() {
 function PieceCard({ order, line }: { order: Order; line: OrderLine }) {
   const beingSold = line.resaleRequestId !== null
   const delivered = order.status === 'delivered'
+  // Make it your own: delivered Vaapsi pieces bought new, while still yours.
+  // Not pre-loved (no points for those) and not once it is being sold on.
+  const customisable = delivered && !beingSold && line.product.listingType === 'new'
+  const sellable = delivered && !beingSold
   const detail =
     line.selection !== null
       ? `${line.selection.colorName} · ${line.selection.sizeLabel}`
@@ -103,17 +116,9 @@ function PieceCard({ order, line }: { order: Order; line: OrderLine }) {
           alt={line.product.primaryImage.alt}
           fill
           sizes="(min-width: 1024px) 30vw, (min-width: 768px) 45vw, 100vw"
-          quality={PHOTO_QUALITY}
+          quality={CARD_QUALITY}
           className="object-cover transition-transform duration-slow group-hover:scale-[1.03]"
         />
-        <span className="absolute left-3 top-3 rounded-full bg-background/95 px-3 py-1 text-xs font-medium text-ink">
-          {accountCopy.purchases.statuses[order.status]}
-        </span>
-        {line.product.listingType === 'pre_loved' && (
-          <span className="absolute right-3 top-3 rounded-full bg-brand px-3 py-1 text-xs font-medium text-brand-ink">
-            Pre-loved
-          </span>
-        )}
       </Link>
 
       <div className="flex flex-1 flex-col p-5">
@@ -122,30 +127,39 @@ function PieceCard({ order, line }: { order: Order; line: OrderLine }) {
             <h2 className="truncate font-semibold text-ink">{line.product.title}</h2>
             <p className="text-sm text-ink-muted">{detail}</p>
           </div>
-          <p className="shrink-0 font-semibold tabular-nums text-ink">
-            {formatInr(line.pricePaidInr)}
-          </p>
+          {/* Price, and Sell right under it. */}
+          <div className="flex shrink-0 flex-col items-end gap-2">
+            <p className="font-semibold tabular-nums text-ink">{formatInr(line.pricePaidInr)}</p>
+            {sellable && <PurchaseSellButton lineId={line.id} name={line.product.title} />}
+          </div>
         </div>
         <p className="mt-1 text-xs text-ink-subtle">
           {accountCopy.purchases.orderRef(order.reference)} · {formatMonthYear(order.placedAt)}
         </p>
 
-        <div className="mt-auto pt-5">
+        <div className="mt-auto space-y-2 pt-5 empty:hidden">
           {beingSold ? (
             <StatusNote
               icon={<Clock className="size-4" aria-hidden />}
               title={accountCopy.purchases.resaleInProgress}
               body={accountCopy.purchases.resaleInProgressNote}
             />
-          ) : delivered ? (
-            <PurchaseSellAction lineId={line.id} />
-          ) : (
+          ) : order.status === 'cancelled' ? (
+            <StatusNote
+              icon={<Ban className="size-4" aria-hidden />}
+              title={accountCopy.purchases.cancelled}
+              body={accountCopy.purchases.cancelledNote}
+            />
+          ) : !delivered ? (
             <StatusNote
               icon={<Truck className="size-4" aria-hidden />}
-              title="Arriving soon"
-              body="You can sell it back once it has been delivered."
+              title={accountCopy.purchases.arriving}
+              body={accountCopy.purchases.arrivingNote}
             />
+          ) : (
+            <PurchaseListingStatus lineId={line.id} />
           )}
+          {customisable && <PurchaseMakeItYours lineId={line.id} />}
         </div>
       </div>
     </article>

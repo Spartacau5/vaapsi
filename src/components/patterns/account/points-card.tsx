@@ -1,43 +1,40 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { balance, usePointsStore } from '@/lib/store/points'
+import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
+import { loyalty } from '@/content/loyalty'
+import { usePool } from '@/lib/store/circle'
 
 /**
- * Vaapsi Points on the account hub. Reads the on-device ledger (see
- * lib/store/points.ts), so it renders after mount to avoid a hydration
- * mismatch with the server's empty state.
+ * Vaapsi Points on the account page: the circle's shared balance, what is
+ * yours within it, and the way into /account/points (spend, share, give).
+ * Reads the device's ledger and circle after mount.
  */
 export function PointsCard() {
-  const entries = usePointsStore((s) => s.entries)
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => setMounted(true), [])
-  const { credited, pending } = balance(mounted ? entries : [])
+  const pool = usePool()
 
   return (
-    <section aria-labelledby="points-heading" className="rounded-xl bg-brand p-6 text-brand-ink">
-      <h2 id="points-heading" className="text-xs font-semibold uppercase tracking-[0.18em]">
-        Vaapsi Points
-      </h2>
-      <p className="mt-2 font-display text-5xl font-extrabold">{credited}</p>
+    <Link
+      href="/account/points"
+      aria-labelledby="points-heading"
+      className="group block rounded-xl bg-brand p-6 text-brand-ink transition-shadow hover:shadow-overlay"
+    >
+      <div className="flex items-start justify-between gap-4">
+        <h2 id="points-heading" className="text-xs font-semibold uppercase tracking-[0.18em]">
+          {loyalty.menuLabel}
+        </h2>
+        <ArrowRight
+          className="size-5 transition-transform group-hover:translate-x-0.5"
+          aria-hidden
+        />
+      </div>
+      <p className="mt-2 font-display text-5xl font-extrabold tabular-nums">{pool.total}</p>
       <p className="mt-1 text-sm text-brand-ink-muted">
-        {pending > 0
-          ? `${pending} more on the way from a recycling pickup.`
-          : 'Earned by refurbishing and recycling.'}
+        {loyalty.balance.yours} {pool.own} · {loyalty.balance.circle} {pool.circle}
       </p>
-      {mounted && entries.length > 0 && (
-        <ul className="mt-4 space-y-1 border-t border-brand-ink/20 pt-4 text-sm">
-          {entries.slice(0, 5).map((e) => (
-            <li key={e.id} className="flex justify-between gap-4">
-              <span>
-                {e.reason === 'refurbish' ? 'Refurbished' : 'Recycled'}: {e.note}
-                {e.status === 'pending' && <span className="text-brand-ink-muted"> (pending)</span>}
-              </span>
-              <span className="tabular-nums">+{e.points}</span>
-            </li>
-          ))}
-        </ul>
+      {pool.pending > 0 && (
+        <p className="mt-1 text-sm text-brand-ink-muted">{loyalty.balance.pending(pool.pending)}</p>
       )}
-    </section>
+    </Link>
   )
 }

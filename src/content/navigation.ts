@@ -11,13 +11,16 @@ export type NavItem = {
 }
 
 /**
- * The header's three groups (Dec 2026, agreed with the client): Shop, The
- * Vaapsi way, Story.
+ * The site's structure (nav consolidation, Dec 2026): four places, the same in
+ * the header, the phone menu and the footer.
  *
- * Every entry opens a page. The header behaves the same from every page, so it
- * never scrolls: on the home page the ring and the section tiles do the
- * scrolling. Pre-loved sits under Shop but is its own page and flow, never
- * mixed into the /shop listing.
+ * - **Shop**: new stock, by who it is for.
+ * - **Pre-loved**: its own shop and flow (buy, sell), never mixed into /shop.
+ * - **The Vaapsi way**: the ways on one page (/the-vaapsi-way#…), plus Make
+ *   it your own.
+ * - **Our story**: the story, Sensibility in action, the education fund.
+ *
+ * The header is these four words; the phone menu adds their children.
  */
 export type NavGroup = NavItem & { items: readonly NavItem[] }
 
@@ -33,34 +36,39 @@ export const navGroups: readonly NavGroup[] = [
     ],
   },
   {
-    label: 'The Vaapsi way',
-    href: '/sensibility',
+    label: 'Pre-loved',
+    href: '/pre-loved',
     items: [
-      { label: 'Read the label', href: '/read-the-label' },
-      { label: 'Think first, buy later', href: '/think-first' },
-      { label: 'Refurbish', href: '/refurbish' },
-      // Pre-loved is its own flow, not a shop filter (product call, Dec 2026).
-      { label: 'Pre-loved', href: '/pre-loved' },
-      { label: 'Recycle', href: '/recycle' },
-      { label: 'Sensibility in action', href: '/sensibility' },
+      { label: 'Buy pre-loved', href: '/pre-loved#buy' },
+      { label: 'Sell a piece', href: '/sell' },
     ],
   },
-  { label: 'Story', href: '/story', items: [] },
+  {
+    label: 'The Vaapsi way',
+    href: '/the-vaapsi-way',
+    items: [
+      { label: 'Read the label', href: '/the-vaapsi-way#read-the-label' },
+      { label: 'Think first, buy later', href: '/the-vaapsi-way#think-first' },
+      { label: 'Refurbish', href: '/the-vaapsi-way#refurbish' },
+      { label: 'Recycle', href: '/the-vaapsi-way#recycle' },
+      { label: 'Make it your own', href: '/make-it-your-own' },
+    ],
+  },
+  {
+    label: 'Our story',
+    href: '/story',
+    items: [
+      { label: 'Sensibility in action', href: '/story#sensibility' },
+      { label: 'The education fund', href: '/story#fund' },
+    ],
+  },
 ]
 
-/**
- * The header's links: flat, one word each, no menus (design, Dec 2026). The
- * groups above still organise the mobile menu.
- */
-export const primaryNav: readonly NavItem[] = [
-  { label: 'Read', href: '/read-the-label' },
-  { label: 'Shop', href: '/shop' },
-  { label: 'Refurbish', href: '/refurbish' },
-  { label: 'Pre-loved', href: '/pre-loved' },
-  { label: 'Recycle', href: '/recycle' },
-  { label: 'Sensibility', href: '/sensibility' },
-  { label: 'Story', href: '/story' },
-]
+/** The header's links: the four groups, one or two words each, no menus. */
+export const primaryNav: readonly NavItem[] = navGroups.map(({ label, href }) => ({
+  label,
+  href,
+}))
 
 export const navLabels = {
   skipToContent: 'Skip to content',
@@ -68,7 +76,7 @@ export const navLabels = {
   closeMenu: 'Close menu',
   search: 'Search',
   searchPlaceholder: 'Brand, garment, size',
-  wishlist: 'Wishlist',
+  wishlist: 'Favourites',
   cart: 'Bag',
   /** Screen-reader text for the cart count. */
   cartCount: (count: number) => `${count} ${count === 1 ? 'item' : 'items'} in your bag`,
@@ -78,6 +86,10 @@ export const navLabels = {
   footerNav: 'Footer',
 } as const
 
+/**
+ * Three groups and the legal row (which the footer renders on its own, in the
+ * bottom bar). Was five groups and 23 links.
+ */
 export const footerNav: readonly { heading: string; items: readonly NavItem[] }[] = [
   {
     heading: 'Shop',
@@ -85,35 +97,23 @@ export const footerNav: readonly { heading: string; items: readonly NavItem[] }[
       { label: 'New', href: '/shop?sort=newest' },
       { label: 'Women', href: '/shop/women' },
       { label: 'Men', href: '/shop/men' },
-      { label: 'Everything', href: '/shop' },
-    ],
-  },
-  {
-    heading: 'The Vaapsi way',
-    items: [
-      { label: 'Read the label', href: '/read-the-label' },
-      { label: 'Think first, buy later', href: '/think-first' },
-      { label: 'Refurbish', href: '/refurbish' },
       { label: 'Pre-loved', href: '/pre-loved' },
-      { label: 'Recycle', href: '/recycle' },
     ],
   },
   {
-    heading: 'About',
+    heading: 'Vaapsi',
     items: [
-      { label: 'The Vaapsi story', href: '/story' },
-      { label: 'Sensibility in action', href: '/sensibility' },
-      { label: 'How we authenticate', href: '/authentication' },
-      { label: 'Careers', href: '/careers' },
-      { label: 'Press', href: '/press' },
+      { label: 'The Vaapsi way', href: '/the-vaapsi-way' },
+      { label: 'Make it your own', href: '/make-it-your-own' },
+      { label: 'Vaapsi Points', href: '/account/points' },
+      { label: 'Our story', href: '/story' },
     ],
   },
   {
-    heading: 'Support',
+    heading: 'Help',
     items: [
-      { label: 'Contact us', href: '/support' },
-      { label: 'Shipping', href: '/shipping' },
-      { label: 'Returns', href: '/returns' },
+      { label: 'Help & contact', href: '/help' },
+      { label: 'Delivery & returns', href: '/delivery-returns' },
       { label: 'Size guide', href: '/size-guide' },
       { label: 'Track an order', href: '/orders' },
     ],
@@ -122,9 +122,8 @@ export const footerNav: readonly { heading: string; items: readonly NavItem[] }[
     heading: 'Legal',
     items: [
       { label: 'Terms', href: '/terms' },
-      { label: 'Privacy', href: '/privacy' },
-      { label: 'Cookies', href: '/cookies' },
-      { label: 'Grievance officer', href: '/grievance' },
+      { label: 'Privacy & cookies', href: '/privacy' },
+      { label: 'Grievance officer', href: '/help#grievance' },
     ],
   },
 ]

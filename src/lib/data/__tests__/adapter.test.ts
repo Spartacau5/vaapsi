@@ -83,8 +83,10 @@ describe('listProducts sorting', () => {
 
   it('sinks sold garments below available ones under relevance', async () => {
     const page = await listProducts({ sort: 'relevance' })
-    const soldIndex = page.items.findIndex((item) => item.availability === 'sold')
-    expect(soldIndex).toBe(page.items.length - 1)
+    // Every sold garment after every available one, however many there are.
+    const firstSold = page.items.findIndex((item) => item.availability === 'sold')
+    expect(firstSold).toBeGreaterThan(0)
+    expect(page.items.slice(firstSold).every((item) => item.availability === 'sold')).toBe(true)
   })
 })
 

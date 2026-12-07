@@ -101,15 +101,6 @@ export function ProfileMenu({
           className="absolute right-0 top-full z-overlay mt-2 w-64 border border-line bg-background p-2 shadow-overlay"
         >
           <Stack gap={0}>
-            <div className="border-b border-line px-3 pb-3 pt-2">
-              <Type as="p" size="sm" weight="emphasis">
-                {accountCopy.menu.greeting}
-              </Type>
-              <Type as="p" size="xs" tone="subtle" truncate>
-                {accountCopy.menu.demoNote}
-              </Type>
-            </div>
-
             {accountCopy.menu.items.map((item) => (
               <Link
                 key={item.href}
@@ -129,6 +120,18 @@ export function ProfileMenu({
                 )}
               </Link>
             ))}
+
+            {/* "Your account" is the first item now, so the old greeting
+                header would only repeat it. The demo note moves to the foot. */}
+            <Type
+              as="p"
+              size="xs"
+              tone="subtle"
+              truncate
+              className="mt-1 border-t border-line px-3 pb-1 pt-2.5"
+            >
+              {accountCopy.menu.demoNote}
+            </Type>
           </Stack>
         </div>
       )}

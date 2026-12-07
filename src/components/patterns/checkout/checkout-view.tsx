@@ -1,29 +1,27 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ConfirmOrder } from './confirm-order'
 import { DeliveryOptions } from './delivery-options'
-import { MakingJourney } from './making-journey'
 import { MockPayment } from './mock-payment'
+import { PointsRedeem } from './points-redeem'
 import type { PaymentMethodId } from './mock-payment'
 import { useCart } from '../cart/use-cart'
 import { Col, Container, Grid, Row, Rule, Stack } from '@/components/primitives/layout'
 import { Eyebrow, Type } from '@/components/primitives/type'
+import { PointsBadge } from '../points-badge'
+import { POINTS, recycleRequestCopy } from '@/content/brand'
 import { checkout } from '@/content/checkout'
+import { loyalty, PAISE_PER_POINT, POINT_STEP } from '@/content/loyalty'
+import { spendable, usePool } from '@/lib/store/circle'
 import type { DeliveryOption } from '@/content/checkout'
-import { PHOTO_QUALITY } from '@/lib/image'
-import { formatArrival, withMakingDays } from '@/lib/format/arrival'
+import { CARD_QUALITY } from '@/lib/image'
+import { formatArrival } from '@/lib/format/arrival'
 import { formatInr } from '@/lib/format/currency'
 import { orderGst } from '@/lib/format/gst'
 import { useCartStore } from '@/lib/store/cart'
-import {
-  customisationTotals,
-  makingDaysFor,
-  useCustomisationsStore,
-} from '@/lib/store/customisations'
-import { customise, placements, trinkets } from '@/content/customise'
 
 /**
  * The checkout page.
@@ -74,6 +72,9 @@ export function CheckoutView() {
   const [paymentReady, setPaymentReady] = useState(false)
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId>('card')
   const [placed, setPlaced] = useState<string | null>(null)
+  // Vaapsi Points to spend on this order, from the circle's shared pool.
+  const pool = usePool()
+  const [pointsWanted, setPointsWanted] = useState(0)
 
   /*
     One clock for the page, captured once on first render. A state initialiser
@@ -87,42 +88,32 @@ export function CheckoutView() {
   const activeLines = lines.filter((line) => line.status === 'active')
   const subtotalInr = activeLines.reduce((sum, line) => sum + line.priceAtAddInr, 0)
 
-  /*
-    Additions ("Make it your own"), saved per product beside the cart. Read
-    after mount: the store is persisted, and the server render has none.
-  */
-  const storedCustomisations = useCustomisationsStore((state) => state.byProduct)
-  const clearCustomisations = useCustomisationsStore((state) => state.clear)
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => setMounted(true), [])
-  const byProduct = mounted ? storedCustomisations : {}
-  const additions = activeLines.map((line) => byProduct[line.product.id] ?? [])
-  const additionsInr = additions.reduce(
-    (sum, items) => sum + customisationTotals(items).priceInr,
-    0,
-  )
-  const makingDays = Math.max(0, ...additions.map((items) => makingDaysFor(items)))
-
-  // The tier discount applies to the garments, not to hand work.
+  // The tier discount applies to the garments.
   const discount = Math.floor((subtotalInr * delivery.discountPercent) / 100)
-  const total = subtotalInr + additionsInr - discount + delivery.feeInr
+
+  // Points: one per rupee, in blocks of 50, never more than the garments cost
+  // after the tier discount, nor more than the circle has.
+  const pointsMax = spendable(
+    pool.total,
+    Math.floor((subtotalInr - discount) / PAISE_PER_POINT),
+    POINT_STEP,
+  )
+  const pointsUsed = Math.min(pointsWanted, pointsMax)
+  const pointsInr = pointsUsed * PAISE_PER_POINT
+
+  const total = subtotalInr - discount - pointsInr + delivery.feeInr
 
   // Contained in the prices above, not added to them. See the note on the
   // arithmetic — this figure is why the total does not change.
   const gst = orderGst({
-    lineInr: [
-      ...activeLines.map((line) => line.priceAtAddInr),
-      ...(additionsInr > 0 ? [additionsInr] : []),
-    ],
-    discountInr: discount,
+    lineInr: activeLines.map((line) => line.priceAtAddInr),
+    discountInr: discount + pointsInr,
     deliveryInr: delivery.feeInr,
   })
 
-  /*
-    Made-to-order work happens before dispatch, so on the standard tier it
-    pushes the date out. On the delayed tiers it fits inside the wait.
-  */
-  const lead = withMakingDays(delivery.lead, makingDays)
+  // Nothing is made to order any more: "Make it your own" happens after
+  // delivery (Kanu, Dec 3), so the tier's lead time is the whole story.
+  const lead = delivery.lead
   const arrivalText = formatArrival(lead, now)
   const arrival = checkout.delivery.arrives(arrivalText)
 
@@ -186,8 +177,6 @@ export function CheckoutView() {
                 </Row>
               </Fieldset>
 
-              <MakingJourney lines={activeLines} byProduct={byProduct} />
-
               {/*
                 Delivery after the address: the windows below only mean anything
                 once a shopper has said where the parcel is going.
@@ -199,7 +188,17 @@ export function CheckoutView() {
                   selected={delivery.id}
                   onChange={setDelivery}
                   now={now}
-                  makingDays={makingDays}
+                />
+              </Stack>
+
+              {/* Vaapsi Points (Kanu, Dec 3): spent here, in blocks of 50. */}
+              <Stack gap={3} className="border-t border-line pt-6">
+                <Eyebrow as="h2">{loyalty.checkout.heading}</Eyebrow>
+                <PointsRedeem
+                  available={pool.total}
+                  max={pointsMax}
+                  value={pointsUsed}
+                  onChange={setPointsWanted}
                 />
               </Stack>
 
@@ -211,16 +210,19 @@ export function CheckoutView() {
               <div className="border-t border-line pt-6">
                 <ConfirmOrder
                   lines={activeLines}
-                  subtotalInr={subtotalInr + additionsInr}
+                  subtotalInr={subtotalInr}
                   savingInr={discount}
+                  pointsInr={pointsInr}
+                  pointsLabel={loyalty.checkout.summaryLabel(pointsUsed)}
                   totalInr={total}
                   deliveryWindow={arrival}
                   paymentLabel={paymentLabel}
                   disabled={!paymentReady || lines.length === 0}
                   onPlaced={() => {
-                    setPlaced(reference())
+                    const ref = reference()
+                    if (pointsUsed > 0) pool.spend(pointsUsed, 'redeem', `Order ${ref}`)
+                    setPlaced(ref)
                     clear()
-                    clearCustomisations()
                   }}
                 />
               </div>
@@ -248,7 +250,7 @@ export function CheckoutView() {
                           alt={line.product.primaryImage.alt}
                           fill
                           sizes="64px"
-                          quality={PHOTO_QUALITY}
+                          quality={CARD_QUALITY}
                           className="object-cover"
                         />
                       </div>
@@ -272,25 +274,6 @@ export function CheckoutView() {
                         {formatInr(line.priceAtAddInr)}
                       </Type>
                     </Row>
-                    {(byProduct[line.product.id] ?? []).map((item) => {
-                      const trinket = trinkets.find((t) => t.id === item.trinketId)
-                      const place = placements.find((pl) => pl.id === item.placementId)
-                      if (trinket === undefined) return null
-                      return (
-                        <span
-                          key={item.placementId}
-                          className="mt-1 flex items-baseline justify-between gap-2 pl-[4.75rem] text-xs text-rust"
-                        >
-                          <span className="truncate">
-                            + {trinket.label}
-                            {place !== undefined && `, ${place.label.toLowerCase()}`}
-                          </span>
-                          <span className="shrink-0 tabular-nums">
-                            {formatInr(trinket.priceInr)}
-                          </span>
-                        </span>
-                      )
-                    })}
                   </li>
                 ))}
               </Stack>
@@ -299,9 +282,6 @@ export function CheckoutView() {
 
               <Stack gap={2}>
                 <SummaryRow label={checkout.summary.subtotal} value={formatInr(subtotalInr)} />
-                {additionsInr > 0 && (
-                  <SummaryRow label={customise.totalLabel} value={formatInr(additionsInr)} />
-                )}
 
                 {/*
                   A negative number in the accent read as an error — red for
@@ -314,6 +294,14 @@ export function CheckoutView() {
                   <SummaryRow
                     label={`${checkout.summary.discount} (${delivery.discountPercent}%)`}
                     value={`− ${formatInr(discount)}`}
+                    positive
+                  />
+                )}
+
+                {pointsUsed > 0 && (
+                  <SummaryRow
+                    label={loyalty.checkout.summaryLabel(pointsUsed)}
+                    value={`− ${formatInr(pointsInr)}`}
                     positive
                   />
                 )}
@@ -361,11 +349,6 @@ export function CheckoutView() {
                 </Type>
               </Row>
 
-              {makingDays > 0 && delivery.lead.workingDays && (
-                <Type size="xs" tone="muted">
-                  {customise.journey.addsDays(makingDays)}
-                </Type>
-              )}
               <Type size="xs" tone="subtle">
                 {checkout.delivery.provisionalNote}
               </Type>
@@ -404,6 +387,34 @@ function Placed({ reference }: { reference: string }) {
         <Link href="/shop" className="btn-primary mt-4 self-start">
           {checkout.placed.continueAction}
         </Link>
+
+        {/*
+          The recycling nudge (Kanu, Dec 3): the moment after paying is when
+          a shopper is thinking about their wardrobe, and the courier bringing
+          this order can take the old clothes away.
+        */}
+        <div className="mt-8 flex items-center gap-5 rounded-2xl bg-brand p-5 text-brand-ink tablet:p-6">
+          <PointsBadge
+            points={POINTS.recycleMaxPerPickup}
+            upTo
+            size="sm"
+            className="tablet:size-20"
+          />
+          <div className="min-w-0">
+            <h2 className="font-display text-xl font-extrabold uppercase leading-none">
+              {recycleRequestCopy.nudge.title}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-brand-ink-muted">
+              {recycleRequestCopy.nudge.body}
+            </p>
+            <Link
+              href="/recycle/request?from=checkout"
+              className="mt-4 inline-flex h-10 items-center rounded-full bg-terracotta px-5 text-sm font-semibold uppercase tracking-[0.1em] text-terracotta-ink hover:bg-rust"
+            >
+              {recycleRequestCopy.nudge.action}
+            </Link>
+          </div>
+        </div>
       </Stack>
     </Container>
   )

@@ -13,6 +13,11 @@ import {
  * The brand guide's face, and the default. Wider weight range than the others:
  * the campaign sets headlines in 700-800 caps and body in 400.
  */
+/**
+ * Only Poppins, the face of the default `brand` preset, is preloaded. The rest
+ * exist for the theme studio's other presets: preloading all eight put twelve
+ * font files ahead of every page, nearly all of them never used.
+ */
 export const poppins = Poppins({
   subsets: ['latin'],
   display: 'swap',
@@ -49,6 +54,8 @@ export const poppins = Poppins({
 export const jost = Jost({
   subsets: ['latin'],
   display: 'swap',
+  // Studio-only face: loaded if someone picks its preset, never preloaded.
+  preload: false,
   weight: ['400', '500'],
   variable: '--font-jost',
 })
@@ -56,6 +63,8 @@ export const jost = Jost({
 export const bodoniModa = Bodoni_Moda({
   subsets: ['latin'],
   display: 'swap',
+  // Studio-only face: loaded if someone picks its preset, never preloaded.
+  preload: false,
   weight: ['400', '500'],
   variable: '--font-bodoni',
   // Next 14.2 ships no fallback metrics for Bodoni Moda, which fails the
@@ -66,6 +75,8 @@ export const bodoniModa = Bodoni_Moda({
 export const archivo = Archivo({
   subsets: ['latin'],
   display: 'swap',
+  // Studio-only face: loaded if someone picks its preset, never preloaded.
+  preload: false,
   weight: ['400', '500'],
   variable: '--font-archivo',
 })
@@ -73,6 +84,8 @@ export const archivo = Archivo({
 export const inter = Inter({
   subsets: ['latin'],
   display: 'swap',
+  // Studio-only face: loaded if someone picks its preset, never preloaded.
+  preload: false,
   weight: ['400', '500'],
   variable: '--font-inter',
 })
@@ -81,6 +94,8 @@ export const inter = Inter({
 export const instrumentSerif = Instrument_Serif({
   subsets: ['latin'],
   display: 'swap',
+  // Studio-only face: loaded if someone picks its preset, never preloaded.
+  preload: false,
   weight: ['400'],
   variable: '--font-instrument',
 })
@@ -88,6 +103,8 @@ export const instrumentSerif = Instrument_Serif({
 export const dmSans = DM_Sans({
   subsets: ['latin'],
   display: 'swap',
+  // Studio-only face: loaded if someone picks its preset, never preloaded.
+  preload: false,
   weight: ['400', '500'],
   variable: '--font-dm-sans',
 })
@@ -95,6 +112,8 @@ export const dmSans = DM_Sans({
 export const ebGaramond = EB_Garamond({
   subsets: ['latin'],
   display: 'swap',
+  // Studio-only face: loaded if someone picks its preset, never preloaded.
+  preload: false,
   weight: ['400', '500'],
   variable: '--font-garamond',
 })

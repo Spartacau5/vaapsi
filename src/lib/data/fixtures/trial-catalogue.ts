@@ -21,9 +21,10 @@ import type {
  * (measurements, seller, passport link) carries over from the product it
  * replaces.
  *
- * One frame per piece for now, the brand team's hanger shot on the natural
- * wall. The gallery copes with a single image; the full shot list arrives with
- * the January photoshoot.
+ * Three frames per piece for now: the brand team's hanger shot on the natural
+ * wall, and two close-ups cropped from it (`2-upper.jpg`, `3-detail.jpg`, cut
+ * once by hand, Dec 2026). No back views exist yet; the full shot list arrives
+ * with the January photoshoot, and its frames replace the crops.
  *
  * Pre-loved stock is untouched. NOTE for the dev team: those fixtures carry
  * other labels (Levi's, Bhaane...), but the decision is that only Vaapsi pieces
@@ -56,8 +57,24 @@ type TrialPiece = {
   priceRupees: number
   sizes: readonly Size[]
   alt: string
+  /** Shown under the title on the product page. */
+  description: string
   measurements?: Measurements
+  /**
+   * Washes offered besides the one in the photograph, so the card's colour
+   * dots have something to choose between. Mock: there is one frame per
+   * piece, so picking another wash does not change the photograph yet.
+   */
+  moreWashes?: readonly Wash[]
+  /**
+   * Sold out in every size: shows the shop's "Out of stock" card (greyed,
+   * with a back-in-stock bell). The home rows leave sold-out pieces out.
+   */
+  outOfStock?: true
 }
+
+/** The palette keys a trial piece may name. Hexes live in products.ts. */
+export type Wash = 'raw' | 'indigo' | 'midWash' | 'washedBlue' | 'lightWash' | 'ecru' | 'black'
 
 /**
  * Order is the order of the brand team's files, which is also how the home
@@ -74,6 +91,9 @@ const TRIAL: readonly TrialPiece[] = [
     priceRupees: 2_500,
     sizes: ALPHA,
     alt: 'Cropped mid-indigo denim jacket with rolled cuffs, on a wooden hanger against a warm wall',
+    description:
+      'A cropped jacket in mid-indigo denim, cut to sit at the waist. Two flap pockets, metal buttons and cuffs made for rolling.',
+    moreWashes: ['ecru'],
   },
   {
     replaces: 'saraswati-wide-leg-jean',
@@ -85,6 +105,8 @@ const TRIAL: readonly TrialPiece[] = [
     priceRupees: 2_500,
     sizes: ALPHA,
     alt: 'Mid-indigo denim shirt dress with a tie belt and rolled sleeves, on a hanger',
+    description:
+      'A shirt dress in mid-indigo denim with a full button front and a tie belt to shape the waist. Roll the sleeves, or wear them down.',
     measurements: { chest: 96, waist: 78, length: 112, sleeveLength: 34 },
   },
   {
@@ -97,7 +119,10 @@ const TRIAL: readonly TrialPiece[] = [
     priceRupees: 1_500,
     sizes: ALPHA,
     alt: 'Soft denim blouse with a split neck, gathered yoke and balloon sleeves, on a hanger',
+    description:
+      'A soft denim blouse with a split neck, a gathered yoke and full balloon sleeves. Easy over jeans, or tucked into a skirt.',
     measurements: { chest: 104, length: 66, sleeveLength: 58 },
+    outOfStock: true,
   },
   {
     replaces: 'godavari-tapered-jean',
@@ -109,7 +134,10 @@ const TRIAL: readonly TrialPiece[] = [
     priceRupees: 900,
     sizes: ALPHA.filter((size) => ['s', 'm', 'l'].includes(size.normalized)),
     alt: 'Denim belt with a brushed metal buckle, hanging from a green wall hook',
+    description:
+      'A denim belt with topstitched edges, metal eyelets and a brushed metal buckle. Wears with everything blue, and everything that is not.',
     measurements: { length: 110 },
+    outOfStock: true,
   },
   {
     replaces: 'krishna-denim-tote',
@@ -121,6 +149,8 @@ const TRIAL: readonly TrialPiece[] = [
     priceRupees: 2_200,
     sizes: ONE_SIZE,
     alt: 'Mid-indigo denim tote bag with long handles, hanging from a green wall hook',
+    description:
+      "A roomy denim tote with long handles that sit easily on the shoulder. Big enough for a day's things, and then some.",
   },
   {
     replaces: 'yamuna-chambray-shirt',
@@ -132,6 +162,9 @@ const TRIAL: readonly TrialPiece[] = [
     priceRupees: 1_500,
     sizes: ALPHA,
     alt: 'Mid-indigo denim shirt with one chest pocket and rolled cuffs, on a hanger',
+    description:
+      'A classic denim shirt with one chest pocket and a full button front. Wear it buttoned up, or open over a tee.',
+    moreWashes: ['washedBlue'],
   },
   {
     replaces: 'indus-straight-jean',
@@ -143,6 +176,9 @@ const TRIAL: readonly TrialPiece[] = [
     priceRupees: 2_800,
     sizes: WAIST,
     alt: 'Straight-leg mid-wash jeans on a wooden trouser hanger',
+    description:
+      'Straight-leg jeans with an easy fit through the hip and thigh. Classic five pockets in a mid wash, made to wear in.',
+    moreWashes: ['raw', 'lightWash'],
   },
   {
     replaces: 'kaveri-trucker-jacket',
@@ -154,6 +190,9 @@ const TRIAL: readonly TrialPiece[] = [
     priceRupees: 2_500,
     sizes: ALPHA,
     alt: 'Classic mid-indigo trucker jacket with two flap pockets, on a hanger',
+    description:
+      'The classic trucker jacket in mid-indigo denim: two flap chest pockets, side pockets and metal buttons. One to keep for years.',
+    moreWashes: ['black', 'lightWash'],
   },
 ]
 
@@ -171,6 +210,7 @@ const PORTRAIT_3_4 = 3 / 4
 export function applyTrialCatalogue(
   base: readonly Product[],
   wash: ProductColor,
+  palette: Readonly<Record<Wash, ProductColor>>,
 ): readonly Product[] {
   const MID_INDIGO = wash
   const bySlug = new Map(TRIAL.map((piece) => [piece.replaces, piece]))
@@ -180,34 +220,51 @@ export function applyTrialCatalogue(
       const piece = bySlug.get(product.slug)
       if (piece === undefined) return product
       const price = rupees(piece.priceRupees)
+      const stock = piece.outOfStock === true ? ('sold' as const) : ('available' as const)
+      const washes = [MID_INDIGO, ...(piece.moreWashes ?? []).map((key) => palette[key])]
       return {
         ...product,
         slug: piece.slug,
         title: piece.title,
+        description: piece.description,
         category: piece.category,
         subcategory: piece.subcategory,
         gender: piece.gender,
         color: MID_INDIGO,
         composition: COMPOSITION,
-        colorVariants: [
-          {
-            color: MID_INDIGO,
-            sizes: piece.sizes,
-            availability: 'available' as const,
-            priceInr: null,
-            images: [],
-          },
-        ],
+        colorVariants: washes.map((color) => ({
+          color,
+          sizes: piece.sizes,
+          availability: stock,
+          priceInr: null,
+          images: [],
+        })),
         measurements: piece.measurements ?? product.measurements,
         size: piece.sizes[Math.min(2, piece.sizes.length - 1)] ?? product.size,
         priceInr: price,
-        availability: 'available' as const,
+        availability: stock,
         images: [
           {
             id: `img_${piece.slug}_1`,
             url: `/products/${piece.slug}/1-primary.jpg`,
             alt: piece.alt,
             kind: 'primary' as const,
+            aspectRatio: PORTRAIT_3_4,
+          },
+          // Two close-ups cut from the same frame (scripts note in the header)
+          // until the January shoot brings back, side and detail shots.
+          {
+            id: `img_${piece.slug}_2`,
+            url: `/products/${piece.slug}/2-upper.jpg`,
+            alt: `Closer view of the ${piece.title.toLowerCase()}`,
+            kind: 'detail' as const,
+            aspectRatio: PORTRAIT_3_4,
+          },
+          {
+            id: `img_${piece.slug}_3`,
+            url: `/products/${piece.slug}/3-detail.jpg`,
+            alt: `Close-up of the ${piece.title.toLowerCase()}'s denim and stitching`,
+            kind: 'detail' as const,
             aspectRatio: PORTRAIT_3_4,
           },
         ],

@@ -8,30 +8,43 @@ import { formatInr } from '@/lib/format/currency'
 import { liveListingFor, useListingsStore } from '@/lib/store/listings'
 
 /**
- * The action on a purchase card: "Sell this back", or, once listed from this
- * device, its live state with a link to it and a way to take it down.
+ * Selling, on a purchase card, in two parts that sit in different places:
  *
- * Server-rendered as the Sell button; swaps to the listed state after mount,
- * so a shopper with no listings never sees a flash.
+ * - `PurchaseSellButton`: a compact "Sell" right under the price (Kanu,
+ *   Dec 3). Gone once the piece is listed.
+ * - `PurchaseListingStatus`: once listed from this device, "Live on
+ *   Pre-loved for ₹…" with a link to it and a way to take it down, at the foot
+ *   of the card. Nothing before then.
+ *
+ * Both read the device's listings after mount, so a shopper with no listings
+ * never sees a flash, and server-render as the not-listed state.
  */
-export function PurchaseSellAction({ lineId }: { lineId: string }) {
+function useListing(lineId: string) {
   const listings = useListingsStore((s) => s.listings)
-  const withdraw = useListingsStore((s) => s.withdraw)
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
-  const listing = mounted ? liveListingFor(listings, lineId) : undefined
+  return mounted ? liveListingFor(listings, lineId) : undefined
+}
 
-  if (listing === undefined) {
-    return (
-      <Link
-        href={`/account/sell/${lineId}`}
-        className="flex h-11 w-full items-center justify-center gap-2 rounded-full border-2 border-ink text-sm font-semibold uppercase tracking-[0.1em] text-ink transition-colors hover:bg-ink hover:text-background"
-      >
-        {accountCopy.purchases.sellAction}
-        <ArrowRight className="size-4" aria-hidden />
-      </Link>
-    )
-  }
+export function PurchaseSellButton({ lineId, name }: { lineId: string; name: string }) {
+  const listing = useListing(lineId)
+  if (listing !== undefined) return null
+  return (
+    <Link
+      href={`/account/sell/${lineId}`}
+      aria-label={accountCopy.purchases.sellActionLabel(name)}
+      className="inline-flex h-8 items-center gap-1 rounded-full bg-ink px-3.5 text-xs font-semibold uppercase tracking-[0.1em] text-background transition-colors hover:bg-accent"
+    >
+      {accountCopy.purchases.sellAction}
+      <ArrowRight className="size-3.5" aria-hidden />
+    </Link>
+  )
+}
+
+export function PurchaseListingStatus({ lineId }: { lineId: string }) {
+  const listing = useListing(lineId)
+  const withdraw = useListingsStore((s) => s.withdraw)
+  if (listing === undefined) return null
 
   return (
     <div className="rounded-lg bg-brand p-3 text-brand-ink">

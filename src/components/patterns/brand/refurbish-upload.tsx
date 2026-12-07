@@ -5,7 +5,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Check, ImagePlus, X } from 'lucide-react'
 import { BrandButton } from './brand-button'
-import { POINTS } from '@/content/brand'
+import { POINTS, refurbishUploadCopy as copy } from '@/content/brand'
+import { PointsBadge } from '../points-badge'
 import { usePointsStore } from '@/lib/store/points'
 import { cn } from '@/lib/utils'
 
@@ -83,9 +84,7 @@ export function RefurbishUpload({ lines }: { lines: readonly Line[] }) {
         }}
       >
         <fieldset>
-          <legend className="text-lg font-semibold text-ink">
-            1. Which piece did you refurbish?
-          </legend>
+          <legend className="text-lg font-semibold text-ink">{copy.pieceHeading}</legend>
           {lines.length === 0 ? (
             <p className="mt-4 text-ink-muted">
               No delivered Vaapsi purchases yet.{' '}
@@ -129,11 +128,9 @@ export function RefurbishUpload({ lines }: { lines: readonly Line[] }) {
 
         <fieldset>
           <legend className="text-lg font-semibold text-ink">
-            2. Add {MIN_PHOTOS}–{MAX_PHOTOS} photos
+            {copy.photosHeading(MIN_PHOTOS, MAX_PHOTOS)}
           </legend>
-          <p className="mt-1 text-sm text-ink-muted">
-            The whole piece, and close-ups of what you repaired or changed.
-          </p>
+          <p className="mt-1 text-sm text-ink-muted">{copy.photosHelp}</p>
           <ul className="mt-4 grid grid-cols-2 gap-3 tablet:grid-cols-4">
             {photos.map((p, i) => (
               <li
@@ -189,7 +186,7 @@ export function RefurbishUpload({ lines }: { lines: readonly Line[] }) {
 
         <div>
           <label htmlFor={`${fileId}-note`} className="text-lg font-semibold text-ink">
-            3. What did you do? <span className="font-normal text-ink-muted">(optional)</span>
+            {copy.noteHeading} <span className="font-normal text-ink-muted">(optional)</span>
           </label>
           <textarea
             id={`${fileId}-note`}
@@ -197,7 +194,7 @@ export function RefurbishUpload({ lines }: { lines: readonly Line[] }) {
             onChange={(e) => setNote(e.target.value)}
             rows={3}
             className="mt-3 w-full rounded-lg border border-line bg-surface-raised p-3 text-ink focus:border-ink focus:outline-none"
-            placeholder="Patched the elbows with an old kurta, took in the waist…"
+            placeholder={copy.notePlaceholder}
           />
         </div>
 
@@ -211,22 +208,39 @@ export function RefurbishUpload({ lines }: { lines: readonly Line[] }) {
           type="submit"
           className="inline-flex h-12 items-center rounded-full bg-accent px-10 text-sm font-semibold uppercase tracking-[0.14em] text-accent-ink transition-colors hover:bg-ink"
         >
-          Submit and earn {POINTS.refurbishUpload} points
+          {copy.submit(POINTS.refurbishUpload)}
         </button>
       </form>
     </Shell>
   )
 }
 
+/**
+ * The page head: kicker, a short title, one line of standfirst, and the
+ * points as a stamp beside the title (Kanu, Dec 3; user, Dec 6), so "earn 100
+ * points" is seen at a glance rather than read in a sentence.
+ */
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto max-w-container px-gutter py-section">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-rust">
-        Refurbish to refresh
-      </p>
-      <h1 className="mb-10 mt-3 font-display text-[clamp(2rem,4vw,3rem)] font-extrabold uppercase leading-none text-ink">
-        Show us your piece
-      </h1>
+      <div className="mb-10 flex max-w-3xl items-start justify-between gap-6">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-rust">
+            {copy.kicker}
+          </p>
+          <h1 className="mt-3 font-display text-[clamp(2.25rem,5vw,3.5rem)] font-extrabold uppercase leading-[0.95] text-ink">
+            {copy.title}
+          </h1>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-muted">
+            {copy.standfirst(POINTS.refurbishUpload)}
+          </p>
+        </div>
+        <PointsBadge
+          points={POINTS.refurbishUpload}
+          size="md"
+          className="mt-1 size-20 tablet:size-24"
+        />
+      </div>
       {children}
     </div>
   )

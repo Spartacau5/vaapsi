@@ -80,16 +80,32 @@ export const productCard = {
   sizeLabel: 'Size',
   colorLabel: 'Colour',
   /**
-   * The card's own add button, and the two states before it can be used.
-   *
-   * The two "pick…" strings sit on the button itself rather than beside it. A
-   * greyed-out "Add to cart" says only that something is wrong; this says what.
+   * The card's own add button. It always reads "Add to cart" (Kanu, Dec 3);
+   * pressed before a size is chosen, it opens the size row and `pickSize`
+   * appears above the sizes to say what is missing.
    */
   addToCart: 'Add to cart',
-  pickColorFirst: 'Pick a colour',
-  pickSizeFirst: 'Pick a size',
+  pickSize: 'Pick a size',
   /** Names the inline controls for a screen reader, so they are not orphaned. */
   choiceGroup: (name: string) => `Choose a colour and size for ${name}`,
+  /** The heart on the photograph. Favourites, never the cart. */
+  save: (name: string) => `Add ${name} to favourites`,
+  saved: (name: string) => `${name} is in your favourites`,
+  /**
+   * New stock that has sold out. Shown on the shop grid only: the home rows
+   * leave it out. A one-of-one pre-loved garment never restocks, so it keeps
+   * "Sold" and has no bell.
+   */
+  outOfStock: 'Out of stock',
+  notify: {
+    open: (name: string) => `Email me when ${name} is back in stock`,
+    close: 'Close',
+    label: 'Your email',
+    placeholder: 'you@example.com',
+    submit: 'Notify me',
+    invalid: 'Enter a valid email address.',
+    done: "We'll email you when it's back.",
+  },
 } as const
 
 export const productPage = {
@@ -108,8 +124,16 @@ export const productPage = {
     next: 'Next photograph',
     frame: (n: number, total: number) => `Photograph ${n} of ${total}`,
     position: (n: number, total: number) => `${n} / ${total}`,
-    save: 'Save to wishlist',
-    saved: 'Saved to wishlist',
+    save: 'Add to favourites',
+    saved: 'In your favourites',
+    /** The full-screen viewer a tap on the photograph opens. */
+    open: (n: number, total: number) => `Open photograph ${n} of ${total} full screen`,
+    viewer: 'Photographs, full screen',
+    close: 'Close',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    /** Said once, for touch and mouse alike. */
+    zoomHint: 'Tap to zoom · drag to look around',
   },
 
   sections: {

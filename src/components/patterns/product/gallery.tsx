@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { FadeImage } from '@/components/primitives/fade-image'
+import { Lightbox } from './lightbox'
 import { ChevronLeft, ChevronRight, Heart } from 'lucide-react'
 import { Type } from '@/components/primitives/type'
 import { productPage } from '@/content/product'
-import { PHOTO_QUALITY } from '@/lib/image'
+import { CARD_QUALITY, PHOTO_QUALITY } from '@/lib/image'
 import { useWishlistStore } from '@/lib/store/wishlist'
 import type { ProductImage } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -54,6 +55,8 @@ export function Gallery({
   productId: string
 }) {
   const [index, setIndex] = useState(0)
+  // The full-screen viewer, opened by a tap on the photograph.
+  const [viewing, setViewing] = useState(false)
   const trackRef = useRef<HTMLUListElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
 
@@ -140,14 +143,29 @@ export function Gallery({
         >
           {images.map((image, position) => (
             <li key={image.id} className="w-full shrink-0 snap-start">
-              <Frame image={image} sold={sold} priority={position === 0} />
+              <Frame
+                image={image}
+                sold={sold}
+                priority={position === 0}
+                label={productPage.gallery.open(position + 1, total)}
+                onOpen={() => {
+                  setIndex(position)
+                  setViewing(true)
+                }}
+              />
             </li>
           ))}
         </ul>
 
         {/* Desktop: one frame, stepped */}
         <div className="hidden desktop:block">
-          <Frame image={active} sold={sold} priority />
+          <Frame
+            image={active}
+            sold={sold}
+            priority
+            label={productPage.gallery.open(index + 1, total)}
+            onOpen={() => setViewing(true)}
+          />
 
           <ArrowButton
             direction="previous"
@@ -192,7 +210,7 @@ export function Gallery({
                     aria-hidden
                     fill
                     sizes="(min-width: 1024px) 16vw, 30vw"
-                    quality={PHOTO_QUALITY}
+                    quality={CARD_QUALITY}
                     className={cn('object-cover', sold && 'saturate-0')}
                   />
                 </span>
@@ -222,6 +240,16 @@ export function Gallery({
           {active.alt}
         </p>
       </div>
+
+      {/* Closing leaves the page on the frame last viewed. */}
+      <Lightbox
+        images={images}
+        index={Math.min(index, total - 1)}
+        open={viewing}
+        onClose={() => setViewing(false)}
+        onIndexChange={show}
+        sold={sold}
+      />
     </div>
   )
 }
@@ -230,13 +258,23 @@ function Frame({
   image,
   sold,
   priority,
+  label,
+  onOpen,
 }: {
   image: ProductImage
   sold: boolean
   priority: boolean
+  /** Spoken name of the control: the frame opens the full-screen viewer. */
+  label: string
+  onOpen: () => void
 }) {
   return (
-    <div className="relative aspect-[4/5] bg-surface">
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={label}
+      className="relative block aspect-[4/5] w-full cursor-zoom-in bg-surface"
+    >
       <FadeImage
         src={image.url}
         alt={image.alt}
@@ -246,7 +284,7 @@ function Frame({
         priority={priority}
         className={cn('object-cover', sold && 'saturate-0')}
       />
-    </div>
+    </button>
   )
 }
 

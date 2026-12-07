@@ -57,12 +57,15 @@ export function BrandSection({
         {children !== undefined && <div className="mt-8">{children}</div>}
 
         {showActions && section.actions.length > 0 && (
-          <div className={cn('mt-8 flex flex-wrap gap-3')}>
+          // Side by side, always. On a phone they share the row by label length,
+          // with padding and tracking eased so "Read the label" fits on one line.
+          <div className="mt-8 flex gap-3">
             {section.actions.map((action, i) => (
               <BrandButton
                 key={action.href}
                 href={action.href}
                 variant={i === 0 ? 'solid' : 'outline'}
+                className="min-w-0 flex-auto whitespace-nowrap px-4 text-[0.8rem] tracking-[0.08em] tablet:flex-none tablet:px-8 tablet:text-[0.95rem] tablet:tracking-[0.14em]"
               >
                 {action.label}
               </BrandButton>

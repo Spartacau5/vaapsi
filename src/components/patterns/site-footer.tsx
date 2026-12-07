@@ -45,25 +45,30 @@ export function SiteFooter() {
               */}
               <nav aria-label={navLabels.footerNav}>
                 <div className="flex flex-wrap gap-x-10 gap-y-10 desktop:justify-end desktop:gap-x-12">
-                  {footerNav.map((group) => (
-                    <section key={group.heading} className="min-w-[8rem] flex-1 desktop:flex-none">
-                      <Eyebrow as="h2">{group.heading}</Eyebrow>
-                      <Stack gap={1} as="ul" className="mt-3">
-                        {group.items.map((item) => (
-                          <li key={item.href}>
-                            <Link
-                              href={item.href}
-                              className="text-ink-muted transition-colors hover:text-ink"
-                            >
-                              <Type as="span" size="sm" tone="inherit">
-                                {item.label}
-                              </Type>
-                            </Link>
-                          </li>
-                        ))}
-                      </Stack>
-                    </section>
-                  ))}
+                  {footerNav
+                    .filter((group) => group.heading !== 'Legal')
+                    .map((group) => (
+                      <section
+                        key={group.heading}
+                        className="min-w-[8rem] flex-1 desktop:flex-none"
+                      >
+                        <Eyebrow as="h2">{group.heading}</Eyebrow>
+                        <Stack gap={1} as="ul" className="mt-3">
+                          {group.items.map((item) => (
+                            <li key={item.href}>
+                              <Link
+                                href={item.href}
+                                className="text-ink-muted transition-colors hover:text-ink"
+                              >
+                                <Type as="span" size="sm" tone="inherit">
+                                  {item.label}
+                                </Type>
+                              </Link>
+                            </li>
+                          ))}
+                        </Stack>
+                      </section>
+                    ))}
                 </div>
               </nav>
             </Col>

@@ -10,7 +10,20 @@ const nextConfig = {
      * third party — see PRD open question #10 on who supplies photography.
      */
     remotePatterns: [{ protocol: 'https', hostname: 'picsum.photos' }],
-    formats: ['image/avif', 'image/webp'],
+    /*
+     * WebP only. AVIF is ~25% smaller but encoding it cold took 3–5 s per
+     * image (vs 0.5–1 s for WebP), which every first visitor after a deploy
+     * waits through, one image at a time.
+     */
+    formats: ['image/webp'],
+    /*
+     * Fewer widths than the defaults (16, up to 3840 px). No source here is
+     * wider than 1670 px, so the big sizes only re-encoded the same pixels,
+     * and every extra width is another cold encode for a first visitor.
+     * Fewer widths, more cache hits.
+     */
+    deviceSizes: [640, 828, 1080, 1440, 1920],
+    imageSizes: [96, 128, 256, 384],
   },
 
   /**
@@ -24,14 +37,36 @@ const nextConfig = {
    * variable the other two read means there is exactly one thing to set.
    */
   /**
-   * "Sell" in the home page's pre-loved section. Selling starts from something
-   * you bought from us, so it lands on your purchases, where each line has
-   * "Sell this back". Temporary, so it can become a real page later.
+   * Old addresses kept working. "/sell" is a page of its own now (the pieces
+   * you can sell); it used to redirect to your purchases.
    */
   async redirects() {
     return [
-      { source: '/sell', destination: '/account/purchases', permanent: false },
       { source: '/orders', destination: '/account/purchases', permanent: false },
+      // Details, addresses and payment are sections of /account now, not pages.
+      { source: '/account/details', destination: '/account#details', permanent: false },
+      { source: '/account/addresses', destination: '/account#addresses', permanent: false },
+      { source: '/account/payment', destination: '/account#payment', permanent: false },
+      // Nav consolidation (Dec 2026): pages that became sections elsewhere.
+      {
+        source: '/read-the-label',
+        destination: '/the-vaapsi-way#read-the-label',
+        permanent: false,
+      },
+      { source: '/think-first', destination: '/the-vaapsi-way#think-first', permanent: false },
+      { source: '/refurbish', destination: '/the-vaapsi-way#refurbish', permanent: false },
+      { source: '/recycle', destination: '/the-vaapsi-way#recycle', permanent: false },
+      { source: '/sensibility', destination: '/story#sensibility', permanent: false },
+      { source: '/careers', destination: '/story#work-with-us', permanent: false },
+      { source: '/press', destination: '/story#work-with-us', permanent: false },
+      { source: '/condition', destination: '/pre-loved#condition', permanent: false },
+      { source: '/authentication', destination: '/pre-loved#authentication', permanent: false },
+      { source: '/support', destination: '/help', permanent: false },
+      { source: '/grievance', destination: '/help#grievance', permanent: false },
+      { source: '/shipping', destination: '/delivery-returns#delivery', permanent: false },
+      { source: '/returns', destination: '/delivery-returns#returns', permanent: false },
+      { source: '/cookies', destination: '/privacy#cookies', permanent: false },
+      { source: '/wishlist', destination: '/favourites', permanent: false },
     ]
   },
 
