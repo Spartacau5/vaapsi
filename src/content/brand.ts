@@ -288,7 +288,7 @@ export const pillars: Record<PillarId, Pillar> = {
       wide: '/brand/sections/wide/recycle.jpg',
       focus: '64%',
       imageAlt: 'A smiling man carries a basket piled with folded old clothes',
-      actions: [{ label: 'Recycle please', href: '/recycle/request' }],
+      actions: [{ label: 'Recycle', href: '/recycle/request' }],
     },
     page: {
       href: '/recycle',
@@ -314,7 +314,7 @@ export const pillars: Record<PillarId, Pillar> = {
           body: 'A courier picks it up from your door. Points are credited once it reaches us.',
         },
       ],
-      actions: [{ label: 'Recycle please', href: '/recycle/request' }],
+      actions: [{ label: 'Recycle', href: '/recycle/request' }],
       placeholder: true,
     },
   },

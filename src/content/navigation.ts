@@ -31,7 +31,7 @@ export const navGroups: readonly NavGroup[] = [
     label: 'Shop',
     href: '/shop',
     items: [
-      { label: 'New arrivals', href: '/shop?sort=newest' },
+      { label: 'New', href: '/shop?sort=newest' },
       { label: 'Women', href: '/shop/women' },
       { label: 'Men', href: '/shop/men' },
       { label: 'Accessories', href: '/shop/accessories' },
