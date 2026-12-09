@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { ChevronDown } from 'lucide-react'
@@ -11,9 +12,11 @@ import { cn } from '@/lib/utils'
  * The header nav: Shop · The Vaapsi way · Sensibility · Our story.
  *
  * Each word is a link to its page, and opens its children underneath on hover
- * or keyboard focus (user, Dec 9: proper dropdowns). Pure CSS (group-hover and
- * focus-within), so it works before hydration and needs no state. The panel
- * is a plain list of links, reachable with Tab straight after its parent.
+ * or keyboard focus (user, Dec 9: proper dropdowns). Only one panel is open at
+ * a time, and the one under the pointer wins: clicking a word leaves focus on
+ * it, so pure CSS focus-within kept that panel open beside the hovered one.
+ * Escape closes the panel. The panel is a plain list of links, reachable with
+ * Tab straight after its parent.
  *
  * `tone="brand"` is the same nav in Natural, for the bar over the green hero.
  */
@@ -28,6 +31,11 @@ export function PrimaryNav({
   className?: string
 }) {
   const pathname = usePathname() ?? '/'
+  const [open, setOpen] = useState<string | null>(null)
+
+  // A new page closes whatever was open.
+  useEffect(() => setOpen(null), [pathname])
+
   return (
     <nav aria-label={label} className={className}>
       <ul className="flex items-center gap-x-7">
@@ -35,7 +43,22 @@ export function PrimaryNav({
           const active =
             isActive(group, pathname) || group.items.some((item) => isActive(item, pathname))
           return (
-            <li key={group.href} className="group/nav relative">
+            <li
+              key={group.href}
+              className="relative"
+              data-open={open === group.href || undefined}
+              onMouseEnter={() => setOpen(group.href)}
+              onMouseLeave={() => setOpen((o) => (o === group.href ? null : o))}
+              onFocus={() => setOpen(group.href)}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                  setOpen((o) => (o === group.href ? null : o))
+                }
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') setOpen(null)
+              }}
+            >
               <Link
                 href={group.href}
                 aria-current={isActive(group, pathname) ? 'page' : undefined}
@@ -48,13 +71,21 @@ export function PrimaryNav({
                 {group.label}
                 {group.items.length > 0 && (
                   <ChevronDown
-                    className="size-3.5 transition-transform duration-fast group-focus-within/nav:rotate-180 group-hover/nav:rotate-180"
+                    className={cn(
+                      'size-3.5 transition-transform duration-fast',
+                      open === group.href && 'rotate-180',
+                    )}
                     aria-hidden
                   />
                 )}
               </Link>
               {group.items.length > 0 && (
-                <div className="invisible absolute left-1/2 top-full z-50 -translate-x-1/2 pt-3 opacity-0 transition-[opacity,visibility] duration-fast group-focus-within/nav:visible group-focus-within/nav:opacity-100 group-hover/nav:visible group-hover/nav:opacity-100">
+                <div
+                  className={cn(
+                    'absolute left-1/2 top-full z-50 -translate-x-1/2 pt-3 transition-[opacity,visibility] duration-fast',
+                    open === group.href ? 'visible opacity-100' : 'invisible opacity-0',
+                  )}
+                >
                   <ul className="min-w-[13rem] rounded-xl border border-line bg-background p-2 shadow-overlay">
                     {group.items.map((item) => (
                       <li key={item.href}>

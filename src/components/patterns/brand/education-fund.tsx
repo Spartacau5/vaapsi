@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { FUND, fundCopy } from '@/content/loyalty'
@@ -96,12 +97,25 @@ export function EducationFund() {
             <ul className="mt-5 space-y-4">
               {FUND.partners.map((p) => (
                 <li key={p.name} className="rounded-xl bg-brand-ink/10 p-5">
-                  <p className="font-display text-xl font-extrabold uppercase leading-none">
-                    {p.name}
-                  </p>
-                  <p className="mt-1 text-xs text-brand-ink-muted">
-                    {p.fullName} · {p.place}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-4">
+                    <div className="shrink-0 rounded-lg bg-white px-3 py-2">
+                      <Image
+                        src={p.logo}
+                        alt={`${p.name} logo`}
+                        width={768}
+                        height={287}
+                        className="h-10 w-auto"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-display text-xl font-extrabold uppercase leading-none">
+                        {p.name}
+                      </p>
+                      <p className="mt-1 text-xs text-brand-ink-muted">
+                        {p.fullName} · {p.place}
+                      </p>
+                    </div>
+                  </div>
                   <p className="mt-3 text-sm leading-relaxed">{p.about}</p>
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                     <span className="rounded-full bg-terracotta px-3 py-1 text-xs font-semibold text-terracotta-ink">

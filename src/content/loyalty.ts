@@ -209,6 +209,7 @@ export const FUND = {
       fullName: 'Social Development for Communities',
       place: 'Dehradun, Uttarakhand',
       url: 'https://www.sdcuk.in/',
+      logo: '/brand/partners/sdc-foundation.png',
       about:
         'A non-profit working on climate resilience, waste and the circular economy across Uttarakhand and the Himalaya. Its campaigns, such as Plastic Wapsi Abhiyaan, have run in government schools.',
       programmes: 20,
