@@ -48,15 +48,7 @@ const nextConfig = {
       { source: '/account/addresses', destination: '/account#addresses', permanent: false },
       { source: '/account/payment', destination: '/account#payment', permanent: false },
       // Nav consolidation (Dec 2026): pages that became sections elsewhere.
-      {
-        source: '/read-the-label',
-        destination: '/the-vaapsi-way#read-the-label',
-        permanent: false,
-      },
-      { source: '/think-first', destination: '/the-vaapsi-way#think-first', permanent: false },
-      { source: '/refurbish', destination: '/the-vaapsi-way#refurbish', permanent: false },
-      { source: '/recycle', destination: '/the-vaapsi-way#recycle', permanent: false },
-      { source: '/sensibility', destination: '/story#sensibility', permanent: false },
+      // (The five ways and Sensibility have their own pages again, Dec 9.)
       { source: '/careers', destination: '/story#work-with-us', permanent: false },
       { source: '/press', destination: '/story#work-with-us', permanent: false },
       { source: '/condition', destination: '/pre-loved#condition', permanent: false },

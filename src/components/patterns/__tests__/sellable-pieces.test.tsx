@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react'
 import { axe, toHaveNoViolations } from 'jest-axe'
 import { SellablePieces } from '../pre-loved/sellable-pieces'
 import { preLoved } from '@/content/pre-loved'
-import { preLovedTiles } from '@/content/brand'
+import { pillars } from '@/content/brand'
 import { useListingsStore } from '@/lib/store/listings'
 
 expect.extend(toHaveNoViolations)
@@ -83,9 +83,11 @@ describe('SellablePieces', () => {
   })
 })
 
-describe('Pre-loved tiles on the home page', () => {
-  it('send Buy straight to the stock and Sell to the pieces you can sell', () => {
-    expect(preLovedTiles.find((t) => t.label === 'Buy')?.href).toBe('/pre-loved#buy')
-    expect(preLovedTiles.find((t) => t.label === 'Sell')?.href).toBe('/sell')
+describe('Pre-loved on the home page', () => {
+  it('has one button, to the pre-loved store', () => {
+    // One button to the store since Dec 9 (branding team); Buy and Sell are there.
+    expect(pillars['pre-loved'].section.actions).toEqual([
+      { label: 'Go to the pre-loved store', href: '/pre-loved' },
+    ])
   })
 })

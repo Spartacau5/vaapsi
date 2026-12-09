@@ -7,13 +7,16 @@ import { Check, ImagePlus, X } from 'lucide-react'
 import { BrandButton } from './brand-button'
 import { POINTS, refurbishUploadCopy as copy } from '@/content/brand'
 import { PointsBadge } from '../points-badge'
+import { usePieceClaimsStore } from '@/lib/store/piece-claims'
 import { usePointsStore } from '@/lib/store/points'
 import { cn } from '@/lib/utils'
 
 /**
  * Refurbish → Upload: pick the piece, add 3–4 photos, submit, points land.
  *
- * Points are credited at once (the user's call: no review queue for the MVP).
+ * Points are credited at once (no review queue: Kanu, Dec 9). A piece earns
+ * points once, here or for Make it your own (lib/store/piece-claims), so a
+ * piece that already has can be seen but not picked.
  * Photos stay in the browser; nothing is uploaded until there is a backend.
  */
 
@@ -29,6 +32,11 @@ export function RefurbishUpload({ lines }: { lines: readonly Line[] }) {
   const [done, setDone] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const add = usePointsStore((s) => s.add)
+  const claims = usePieceClaimsStore((s) => s.claims)
+  const claimPiece = usePieceClaimsStore((s) => s.claim)
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  const claimed = (id: string) => mounted && claims[id] !== undefined
   const fileId = useId()
 
   useEffect(() => () => photos.forEach((p) => URL.revokeObjectURL(p.url)), [photos])
@@ -80,6 +88,7 @@ export function RefurbishUpload({ lines }: { lines: readonly Line[] }) {
             status: 'credited',
             note: line.title,
           })
+          claimPiece(line.id, 'refurbish', POINTS.refurbishUpload)
           setDone(true)
         }}
       >
@@ -94,34 +103,45 @@ export function RefurbishUpload({ lines }: { lines: readonly Line[] }) {
             </p>
           ) : (
             <ul className="mt-4 grid gap-3 tablet:grid-cols-2">
-              {lines.map((l) => (
-                <li key={l.id}>
-                  <label
-                    className={cn(
-                      'flex cursor-pointer items-center gap-4 rounded-lg border-2 p-3 transition-colors',
-                      lineId === l.id
-                        ? 'border-accent bg-surface'
-                        : 'border-line hover:border-line-strong',
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="line"
-                      value={l.id}
-                      checked={lineId === l.id}
-                      onChange={() => setLineId(l.id)}
-                      className="sr-only"
-                    />
-                    <span className="relative h-20 w-16 shrink-0 overflow-hidden rounded bg-surface">
-                      <Image src={l.image} alt="" fill sizes="4rem" className="object-cover" />
-                    </span>
-                    <span>
-                      <span className="block font-medium text-ink">{l.title}</span>
-                      <span className="block text-sm text-ink-muted">{l.detail}</span>
-                    </span>
-                  </label>
-                </li>
-              ))}
+              {lines.map((l) => {
+                const done = claimed(l.id)
+                return (
+                  <li key={l.id}>
+                    <label
+                      className={cn(
+                        'flex items-center gap-4 rounded-lg border-2 p-3 transition-colors',
+                        done
+                          ? 'cursor-not-allowed border-line opacity-55'
+                          : lineId === l.id
+                            ? 'cursor-pointer border-accent bg-surface'
+                            : 'cursor-pointer border-line hover:border-line-strong',
+                      )}
+                    >
+                      <input
+                        type="radio"
+                        name="line"
+                        value={l.id}
+                        checked={lineId === l.id}
+                        disabled={done}
+                        onChange={() => setLineId(l.id)}
+                        className="sr-only"
+                      />
+                      <span className="relative h-20 w-16 shrink-0 overflow-hidden rounded bg-surface">
+                        <Image src={l.image} alt="" fill sizes="4rem" className="object-cover" />
+                      </span>
+                      <span>
+                        <span className="block font-medium text-ink">{l.title}</span>
+                        <span className="block text-sm text-ink-muted">{l.detail}</span>
+                        {done && (
+                          <span className="mt-1 block text-xs font-semibold text-ink">
+                            {copy.alreadyEarned}
+                          </span>
+                        )}
+                      </span>
+                    </label>
+                  </li>
+                )
+              })}
             </ul>
           )}
         </fieldset>

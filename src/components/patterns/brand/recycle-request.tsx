@@ -40,7 +40,7 @@ export function RecycleRequest({ fromCheckout = false }: { fromCheckout?: boolea
   const items = POINTS.recycleItems.map((item) => ({ ...item, quantity: counts[item.id] ?? 0 }))
   const pieces = items.reduce((n, i) => n + i.quantity, 0)
   const safePrepared = Math.min(prepared, pieces)
-  const { total, capped } = recyclePoints(
+  const { raw, total } = recyclePoints(
     [
       ...items.map((i) => ({ points: i.points, quantity: i.quantity, vaapsiPrepared: 0 })),
       { points: 0, quantity: 0, vaapsiPrepared: safePrepared },
@@ -48,6 +48,10 @@ export function RecycleRequest({ fromCheckout = false }: { fromCheckout?: boolea
     POINTS.vaapsiDisruptorBonus,
     POINTS.recycleMaxPerPickup,
   )
+
+  // A pickup is one courier's share of a bike load: once it is worth the cap,
+  // nothing more can be added (Kanu, Dec 9). Taking things away still works.
+  const full = raw >= POINTS.recycleMaxPerPickup
 
   const set = (item: ItemId, value: number) =>
     setCounts((c) => ({ ...c, [item]: Math.max(0, Math.min(20, value)) }))
@@ -131,6 +135,7 @@ export function RecycleRequest({ fromCheckout = false }: { fromCheckout?: boolea
                         <Stepper
                           label={item.label}
                           value={item.quantity}
+                          full={full}
                           onChange={(v) => set(item.id, v)}
                         />
                       </div>
@@ -152,6 +157,7 @@ export function RecycleRequest({ fromCheckout = false }: { fromCheckout?: boolea
                 label="Prepared Vaapsi pieces"
                 value={safePrepared}
                 max={pieces}
+                full={full}
                 onChange={setPrepared}
               />
             </div>
@@ -210,7 +216,7 @@ export function RecycleRequest({ fromCheckout = false }: { fromCheckout?: boolea
                 {copy.pointsHeading}
               </p>
               <p className="mt-1 text-sm text-ink-muted">
-                {capped
+                {full
                   ? copy.pointsCapped(POINTS.recycleMaxPerPickup)
                   : copy.pointsNote(POINTS.recycleMaxPerPickup)}
               </p>
@@ -241,11 +247,14 @@ function Stepper({
   label,
   value,
   max = 20,
+  full = false,
   onChange,
 }: {
   label: string
   value: number
   max?: number
+  /** The pickup is at its points cap: no more of anything. */
+  full?: boolean
   onChange: (value: number) => void
 }) {
   const btn =
@@ -267,7 +276,7 @@ function Stepper({
       <button
         type="button"
         className={btn}
-        disabled={value >= max}
+        disabled={full || value >= max}
         onClick={() => onChange(value + 1)}
       >
         <Plus className="size-4" aria-hidden />

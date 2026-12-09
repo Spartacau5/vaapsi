@@ -1,4 +1,5 @@
 import { LOGO_PATHS } from '@/components/patterns/logo-paths'
+import { hero } from '@/content/brand'
 
 /**
  * The opening splash: the wordmark draws itself in Natural on green, fills,
@@ -23,6 +24,9 @@ export function Splash() {
       <svg viewBox={art.viewBox} className="splash-logo" focusable="false">
         <path d={art.d} pathLength={1} fillRule="evenodd" />
       </svg>
+      {/* The tagline belongs under the name, here (branding team, Dec 9),
+          not on the hero beside the headline. */}
+      <p className="splash-tagline">{hero.tagline}</p>
     </div>
   )
 }

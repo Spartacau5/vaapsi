@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Ruler } from 'lucide-react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { PassportImpact } from '@/components/patterns/passport/impact'
@@ -22,6 +23,7 @@ import { Row, Stack } from '@/components/primitives/layout'
 import type { TabItem } from '@/components/primitives/tabs'
 import { Eyebrow, Type } from '@/components/primitives/type'
 import { drawers } from '@/content/drawers'
+import { returnsCopy } from '@/content/returns'
 import { chartForCategory } from '@/content/size-guide'
 import { PASSPORT_NAME, passportCopy } from '@/content/passport'
 import { conditionCopy, productPage } from '@/content/product'
@@ -33,7 +35,6 @@ import {
   listPreLovedAlternatives,
   listRelatedProducts,
 } from '@/lib/data'
-import { styledLooksFor } from '@/lib/data/styled-looks'
 import { formatMonthYear } from '@/lib/format/date'
 import { orderGalleryImages } from '@/lib/format/images'
 import { productJsonLd, productMetadata } from '@/lib/seo'
@@ -292,6 +293,12 @@ export default async function ProductPage({ params }: { params: Params }) {
                   }
                   oneOfOne={product.listingType === 'pre_loved'}
                 />
+
+                {/* Returns are for defects, not fit (Kanu, Dec 9): said before buying. */}
+                <p className="flex items-start gap-2 rounded-lg bg-surface px-3 py-2 text-xs text-ink-muted">
+                  <Ruler className="mt-px size-3.5 shrink-0" aria-hidden />
+                  {returnsCopy.sizeWarning}
+                </p>
               </Stack>
 
               <AddToBag
@@ -347,12 +354,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               */}
               {product.listingType === 'new' && images[0] !== undefined && (
                 <div className="pt-3">
-                  <MakeItYoursTeaser
-                    slug={product.slug}
-                    name={product.title}
-                    photo={images[0]}
-                    looks={styledLooksFor(product.slug)}
-                  />
+                  <MakeItYoursTeaser slug={product.slug} name={product.title} photo={images[0]} />
                 </div>
               )}
             </Stack>

@@ -6,39 +6,33 @@
  * Changing a Vaapsi piece once it is yours: a patch, your initials, hand
  * embroidery, a repair that shows.
  *
- * ## The model (Kanu, Dec 3 2026)
+ * ## The model (Kanu, Dec 9 2026 call)
  *
- * **It happens after delivery, never at checkout.** We do not customise a
- * piece before it ships. Once it has been delivered, the owner tells us the
- * look they want and we connect them with a maker in our network who works in
- * that style. Done through us, it earns up to 100 Vaapsi Points (₹100). It is
- * open for as long as they own the piece: next week or in five years.
+ * **Do it yourself, show us, get 100 points.** We do not match owners with
+ * makers yet (that network does not exist; a "find a tailor near you" link
+ * comes later). The owner finds someone, has the work done, then uploads a
+ * photo of the piece and a photo of the receipt against that purchase. The
+ * moment they submit, 100 Vaapsi Points (₹100) land. No verification for now.
  *
- * That replaces the earlier configurator, which priced additions into the
- * order and pushed the delivery date back.
+ * **Once per piece.** A piece earns points once, for this or for a refurbish,
+ * whichever comes first (lib/store/piece-claims). After that it is no longer
+ * offered for either.
+ *
+ * **No terms, just the rule.** Kanu: only information here ("100 points, once
+ * per piece"); terms and conditions belong to buying and selling.
+ *
+ * **Real examples, not AI.** Instead of AI made-over pictures, the page shows
+ * what other owners made ("See what others made"), fed from submissions once
+ * there is a backend. Until then it says so.
  *
  * ## Where it shows
  *
- * - The product page: a small teaser at the foot of the buy column. A
- *   picture of *this* piece made over, "After delivery · Make it your own",
- *   one link. No steps, no terms: the shopper is buying (user, Dec 6).
- * - /make-it-your-own: the whole story. How it works, the techniques, the
- *   points, the terms. Opened from the teaser with ?piece=slug, it leads with
- *   that piece made over three ways.
+ * - The product page: a small teaser at the foot of the buy column.
+ * - /make-it-your-own: how it works, the techniques, the gallery.
  * - Your purchases: "Make it your own" on each delivered Vaapsi piece, which
- *   opens the request (`/account/customise/[lineId]`).
+ *   opens the submission (`/account/customise/[lineId]`).
  *
  * Not on pre-loved pieces: no points are given for work on those (Kanu, Dec 3).
- *
- * ## Why it matters to a brand that takes pieces back
- *
- * The biggest reason a garment leaves circulation is that its owner stopped
- * feeling attached to it. A piece someone has made their own is a piece they
- * keep, and the work goes on its passport as a `customised` event, so the next
- * owner reads it as history rather than damage.
- *
- * ⚠️ **NEEDS SIGN-OFF.** The terms, the response time and the maker network
- * are placeholders until operations and Kanu confirm them.
  */
 
 export type IdeaId = 'embroidery' | 'patch' | 'initials' | 'sashiko' | 'repair' | 'other'
@@ -76,33 +70,27 @@ export const ideas: readonly Idea[] = [
   { id: 'other', label: 'Something else', note: 'Paint, dye, a new cut. Tell us.' },
 ]
 
-/**
- * The techniques shown as made-over pictures of a piece, in order. Each is a
- * file per product: `public/products/<slug>/styled-<id>.(webp|jpg|png)`.
- * Pictures that exist are found at build time (`lib/data/styled-looks`), so
- * adding one needs no code. See docs/make-it-your-own-images.md.
- */
-export const LOOK_IDEAS = ['embroidery', 'patch', 'sashiko'] as const satisfies readonly IdeaId[]
-
-/** The most points a piece earns for work done through us. */
+/** Points for a piece made your own: fixed, once per piece. */
 export const MAKE_IT_YOURS_POINTS = 100
 
+/** The techniques shown as round swatches on the product-page teaser. */
+export const SWATCH_IDEAS = ['embroidery', 'patch', 'sashiko'] as const satisfies readonly IdeaId[]
+
 export const makeItYourOwn = {
+  /** The one rule, said wherever points are mentioned. */
+  rule: '100 points, once per piece. Not for pre-loved pieces.',
+
   /**
    * The product-page teaser. Deliberately small: the shopper is buying, and
-   * this happens later. A picture of this piece made over, a tag, a title and
-   * one way in. Everything else is on /make-it-your-own.
+   * this happens later.
    */
   teaser: {
     tag: 'After delivery',
     title: 'Make it your own',
-    line: 'Embroidery, a patch, sashiko. See what yours could become.',
+    line: 'Embroider it, patch it, stitch it. Show us and get 100 points.',
     cta: 'See how it works',
     /** Spoken name of the whole card, which is one link. */
-    linkLabel: (name: string) =>
-      `Make it your own: see what your ${name.toLowerCase()} could become`,
-    /** Over each picture: which technique it shows. */
-    styleLabel: (idea: string) => idea,
+    linkLabel: (name: string) => `Make it your own: how to make your ${name.toLowerCase()} yours`,
   },
 
   /** The page, /make-it-your-own. */
@@ -110,95 +98,78 @@ export const makeItYourOwn = {
     eyebrow: 'After delivery',
     title: 'Make it your own',
     standfirst:
-      'Once your Vaapsi piece is home, make it yours. Tell us the look you want and we connect you with a maker who works in exactly that style. Have it done through us and we put up to 100 points towards it.',
+      'Once your Vaapsi piece is home, make it yours. Have it embroidered, patched or stitched by anyone you like, show us the result and we give you 100 Vaapsi Points.',
     stepsHeading: 'How it works',
     steps: [
       {
-        title: 'It arrives',
-        body: 'Wear it first. Make it your own opens on your purchase once it is delivered, and stays open for as long as you own it: next week or in five years.',
+        title: 'Find a maker',
+        body: 'A tailor nearby, a friend who embroiders, or you. Anyone you like.',
       },
       {
-        title: 'Tell us the look',
-        body: 'Pick a technique, add a note or a reference picture, and say whether you would rather meet a maker near you or send it by post.',
+        title: 'Get it done',
+        body: 'Agree the work and the price with them. It is your piece and your call.',
       },
       {
-        title: 'We find your maker',
-        body: 'Within 2 working days we introduce you to a maker from our network who works in that style. You agree the work and the price with them.',
+        title: 'Show us',
+        body: 'In Your purchases, pick the piece and add a photo of it and a photo of the receipt.',
       },
       {
-        title: 'Earn up to 100 points',
-        body: 'Once the maker confirms the work is done, we credit up to 100 Vaapsi Points (₹100) to your account.',
+        title: 'Get 100 points',
+        body: 'They land the moment you send. Once per piece.',
       },
     ],
-    stylesHeading: 'What you can do',
-    pointsTitle: 'Up to 100 points, on us',
+    stylesHeading: 'Ideas',
+    galleryHeading: 'See what others made',
+    galleryLede:
+      'Pieces our customers made their own. Send yours and it could be the next one here.',
+    galleryEmpty: 'Coming soon',
+    galleryEmptyNote: 'The first makeovers appear here once customers start sending them in.',
+    pointsTitle: '100 points, on us',
     pointsBody:
-      'Every month a piece stays loved is a month nobody had to make a new one. So when you make yours your own through us, we put up to 100 Vaapsi Points (worth ₹100) towards it.',
+      'Every month a piece stays loved is a month nobody had to make a new one. So when you make yours your own, we put 100 Vaapsi Points (worth ₹100) towards it.',
     startTitle: 'Ready when your piece is',
-    startBody:
-      'Make it your own lives on each delivered piece in Your purchases. Nothing to do until then.',
+    startBody: 'Make it your own lives on each delivered piece in Your purchases.',
     startAction: 'Go to your purchases',
     shopAction: 'Find a piece to make yours',
-    termsHeading: 'The terms',
-  },
-
-  terms: {
-    summary: 'Terms apply',
-    items: [
-      'For Vaapsi pieces bought new from us, once they have been delivered to you. Not for pre-loved pieces.',
-      'Up to 100 Vaapsi Points (worth ₹100) per piece, credited once the maker confirms the work is done.',
-      'The maker quotes for the work and you agree it with them before they start. We introduce you and check the result.',
-      'Once a piece has been customised it can no longer be returned. It can still be sold on Pre-loved, and the work is recorded on its passport.',
-      'Draft terms, to be confirmed.',
-    ],
   },
 
   /** Your purchases. */
   purchases: {
     action: 'Make it your own',
-    actionNote: 'Up to 100 points',
-    requested: 'Finding your maker',
-    requestedNote: (idea: string) =>
-      `${idea}. We will be in touch within 2 working days with a maker who works in that style.`,
+    actionNote: '100 points',
+    earned: '100 points earned',
+    earnedNote: (idea: string) => `${idea}. Thank you for keeping it in use.`,
+    claimedByRepair: 'Points already earned for a repair on this piece.',
   },
 
-  /** The request, /account/customise/[lineId]. */
+  /** The submission, /account/customise/[lineId]. */
   request: {
     eyebrow: 'Make it your own',
     title: (name: string) => `Make your ${name.toLowerCase()} your own`,
-    lede: 'Tell us the look you have in mind. We match you with a maker who works in that style and put up to 100 points towards it once it is done.',
+    lede: 'Had it embroidered, patched or stitched? Show us and get 100 points.',
     back: 'Your purchases',
 
-    ideaHeading: '1. What would you like?',
-    detailHeading: '2. Tell us more',
-    detailLabel: 'Where on the piece, colours, a style you like',
-    detailPlaceholder: 'A small daisy on the back pocket, in yellow thread…',
-    photoLabel: 'Add a reference picture (optional)',
-    photoHelp: 'Anything that shows the look: a sketch, a photo, a screenshot.',
-    photoRemove: 'Remove picture',
-    modeHeading: '3. How would you like to work?',
-    modes: [
-      {
-        id: 'local',
-        label: 'With a maker near me',
-        note: 'We introduce you; you take it to them.',
-      },
-      {
-        id: 'post',
-        label: 'By post',
-        note: 'We collect it, the maker works on it, we send it back.',
-      },
-    ],
-    agree: 'I have read the terms',
-    submit: 'Send request',
-    missingIdea: 'Pick what you would like first.',
-    missingAgree: 'Please confirm you have read the terms.',
+    ideaHeading: '1. What did you have done?',
+    photosHeading: '2. Show us',
+    photoLabel: 'Photo of your piece',
+    photoHelp: 'The finished work, in good light.',
+    receiptLabel: 'Photo of the receipt',
+    receiptHelp: 'From the tailor or maker. A handwritten one is fine.',
+    remove: (what: string) => `Remove ${what.toLowerCase()}`,
+    noteLabel: 'Anything to add? (optional)',
+    notePlaceholder: 'Who made it, what inspired it…',
+    submit: 'Send and get 100 points',
+    missingIdea: 'Pick what you had done first.',
+    missingPhoto: 'Add a photo of your piece.',
+    missingReceipt: 'Add a photo of the receipt.',
 
-    doneTitle: 'Request sent',
-    doneBody:
-      'We will be in touch within 2 working days with a maker who works in that style. Up to 100 points go towards it once the work is done.',
+    doneTitle: '100 points added',
+    doneBody: 'Thank you for keeping your piece in use. Your points are in your account now.',
+    donePoints: 'See your points',
     doneBack: 'Back to your purchases',
+
+    claimedTitle: 'Points already earned',
+    claimedBody:
+      'This piece has already earned its points for a repair. Each piece earns points once.',
   },
 } as const
-
-export type MakerMode = (typeof makeItYourOwn.request.modes)[number]['id']

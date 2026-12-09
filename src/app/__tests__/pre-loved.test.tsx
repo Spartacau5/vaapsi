@@ -40,10 +40,10 @@ describe('PreLovedPage', () => {
     return render(PreLovedPage({ searchParams: {} }))
   }
 
-  it('is reachable from the header nav', () => {
-    // One of the four top-level places since the nav consolidation.
-    const item = navGroups.find((group) => group.href === '/pre-loved')
-    expect(item).toBeDefined()
+  it('is reachable from the header nav, under Shop', () => {
+    // Under Shop since Dec 9 (user): a child in the Shop dropdown.
+    const shop = navGroups.find((group) => group.href === '/shop')
+    const item = shop?.items.find((i) => i.href === '/pre-loved')
     expect(item?.label).toBe(preLoved.eyebrow)
   })
 

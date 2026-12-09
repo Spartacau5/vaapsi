@@ -68,6 +68,12 @@ export type Order = {
   reference: string
   placedAt: IsoDateTime
   status: OrderStatus
+  /**
+   * When it reached the customer. Starts the return window (lib/returns):
+   * 14 days for new pieces, 48 hours for pre-loved. Absent = not delivered,
+   * or delivered too long ago for the demo to know.
+   */
+  deliveredAt?: IsoDateTime
   lines: readonly OrderLine[]
   totalPaidInr: Paise
   /** Where it went. Coarse only — the full address is the backend's. */

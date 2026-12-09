@@ -1,10 +1,9 @@
 import { BrandSection } from '@/components/patterns/brand/brand-section'
-import { BrandTiles } from '@/components/patterns/brand/brand-tiles'
 import { Newsletter } from '@/components/patterns/brand/newsletter'
 import { ProductRail } from '@/components/patterns/brand/product-rail'
 import { RingHero } from '@/components/patterns/brand/ring-hero'
 import { StoryBand } from '@/components/patterns/brand/story-band'
-import { homeRails, pillars, preLovedTiles, storyBands, thinkFirstTiles } from '@/content/brand'
+import { homeRails, pillars, storyBands } from '@/content/brand'
 import { listProducts } from '@/lib/data'
 
 /**
@@ -37,15 +36,7 @@ export default async function HomePage() {
 
       <ProductRail {...homeRails.women} products={women} />
 
-      <BrandSection pillar={pillars['think-first']}>
-        <BrandTiles
-          tiles={thinkFirstTiles.map((t) => ({
-            label: t.label,
-            href: `#${t.target}`,
-            image: t.image,
-          }))}
-        />
-      </BrandSection>
+      <BrandSection pillar={pillars['think-first']} />
 
       <ProductRail {...homeRails.men} products={men} />
 
@@ -53,9 +44,7 @@ export default async function HomePage() {
 
       <StoryBand {...storyBands.sensibility} />
 
-      <BrandSection pillar={pillars['pre-loved']} showActions={false}>
-        <BrandTiles tiles={preLovedTiles} className="max-w-xs" />
-      </BrandSection>
+      <BrandSection pillar={pillars['pre-loved']} />
 
       <StoryBand {...storyBands.story} />
 

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { Condition } from '@/lib/types'
+import type { PayoutMethod } from '@/content/account'
 
 /**
  * Pre-loved listings made on this device: the seller side of "Buy and sell
@@ -24,7 +25,7 @@ export type MyListing = {
   /** Integer paise, like every price in the app. */
   askingInr: number
   /** How the seller chose to be paid. Optional for listings made before. */
-  payoutMethod?: 'bank' | 'points'
+  payoutMethod?: PayoutMethod
   condition: Condition
   /** Downscaled JPEG data URLs; the first is the cover. */
   photos: readonly string[]

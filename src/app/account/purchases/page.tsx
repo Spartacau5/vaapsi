@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowLeft, Ban, Clock, Truck } from 'lucide-react'
 import { PurchaseMakeItYours } from '@/components/patterns/account/purchase-make-it-yours'
+import { PurchaseReturn } from '@/components/patterns/account/purchase-return'
 import {
   PurchaseListingStatus,
   PurchaseSellButton,
@@ -31,6 +32,9 @@ export const metadata: Metadata = {
  *   content/customise.ts): the only place that request starts.
  * - A piece still on its way says so instead.
  * - A piece already being sold shows that state, never a second Sell button.
+ *
+ * - While a delivered piece's return window is open (14 days new, 48 hours
+ *   pre-loved), "Report a problem" leads to a return request (lib/returns).
  *
  * No status or "Pre-loved" badges on the photograph (Kanu, Dec 3): beside a
  * Sell button they read as conditions on selling. What matters is said once,
@@ -160,6 +164,13 @@ function PieceCard({ order, line }: { order: Order; line: OrderLine }) {
             <PurchaseListingStatus lineId={line.id} />
           )}
           {customisable && <PurchaseMakeItYours lineId={line.id} />}
+          {delivered && !beingSold && (
+            <PurchaseReturn
+              lineId={line.id}
+              listingType={line.product.listingType}
+              deliveredAt={order.deliveredAt}
+            />
+          )}
         </div>
       </div>
     </article>

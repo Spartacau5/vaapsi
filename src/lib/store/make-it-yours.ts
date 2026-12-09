@@ -1,39 +1,40 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { IdeaId, MakerMode } from '@/content/customise'
+import type { IdeaId } from '@/content/customise'
 
 /**
- * "Make it your own" requests, one per purchased piece (order line).
+ * "Make it your own" submissions, one per purchased piece (order line).
  *
- * A stand-in on the device, like the listings and points stores: there is no
- * backend to send a request to yet, so this remembers it, and the purchase
- * card shows "Finding your maker". The reference picture is not kept, only
- * its name; a real request uploads it.
+ * The owner had the work done themselves and showed us: a photo of the piece
+ * and a photo of the receipt. Points are credited on submit (Kanu, Dec 9: no
+ * verification for now). Only the file names are kept on the device; a real
+ * submission uploads both pictures, and the piece photo can later feed the
+ * "See what others made" gallery.
  */
-export type MakeItYoursRequest = {
+export type MakeItYoursSubmission = {
   idea: IdeaId
-  detail: string
-  mode: MakerMode
-  photoName: string | null
+  note: string
+  photoName: string
+  receiptName: string
   at: string
 }
 
 type State = {
-  requests: Readonly<Record<string, MakeItYoursRequest>>
-  submit: (lineId: string, request: Omit<MakeItYoursRequest, 'at'>) => void
+  submissions: Readonly<Record<string, MakeItYoursSubmission>>
+  submit: (lineId: string, submission: Omit<MakeItYoursSubmission, 'at'>) => void
 }
 
-export const MAKE_IT_YOURS_STORAGE_KEY = 'vaapsi.make-it-yours.v1'
+export const MAKE_IT_YOURS_STORAGE_KEY = 'vaapsi.make-it-yours.v2'
 
 export const useMakeItYoursStore = create<State>()(
   persist(
     (set) => ({
-      requests: {},
-      submit: (lineId, request) =>
+      submissions: {},
+      submit: (lineId, submission) =>
         set((state) => ({
-          requests: {
-            ...state.requests,
-            [lineId]: { ...request, at: new Date().toISOString() },
+          submissions: {
+            ...state.submissions,
+            [lineId]: { ...submission, at: new Date().toISOString() },
           },
         })),
     }),

@@ -97,16 +97,16 @@ export const pillars: Record<PillarId, Pillar> = {
       ],
       image: '/brand/sections/read-the-label.jpg',
       wide: '/brand/sections/wide/read-the-label.jpg',
-      focus: '58%',
+      focus: '72%',
       imageAlt:
-        'A model in a denim jacket leans on a large hanging garment tag printed with a QR code',
+        'A model in a denim jacket and jeans stands beside a hanging tag printed with a QR code and the words Scan me',
       actions: [
-        { label: 'Read the label', href: '/the-vaapsi-way#read-the-label' },
+        { label: 'Read the label', href: '/read-the-label' },
         { label: 'Shop', href: '/shop' },
       ],
     },
     page: {
-      href: '/the-vaapsi-way#read-the-label',
+      href: '/read-the-label',
       navLabel: 'Read the label',
       title: 'Know your denim well.',
       kicker: 'Read the label',
@@ -152,12 +152,14 @@ export const pillars: Record<PillarId, Pillar> = {
       ],
       image: '/brand/sections/think-first.jpg',
       wide: '/brand/sections/wide/think-first.jpg',
-      focus: '52%',
-      imageAlt: 'A man in a denim jacket reclines on a striped blanket, looking up and smiling',
-      actions: [{ label: 'Shop', href: '/shop' }],
+      focus: '72%',
+      imageAlt: 'A man in denim leans back against a wicker basket, one hand behind his head',
+      // One way in (branding team, Dec 9): accessories and home will join
+      // Men and Women, and a button each would crowd the section.
+      actions: [{ label: 'Go to the shop', href: '/shop' }],
     },
     page: {
-      href: '/the-vaapsi-way#think-first',
+      href: '/think-first',
       navLabel: 'Think first, buy later',
       title: 'Good fashion is never in a hurry.',
       kicker: 'Think now, shop later',
@@ -201,11 +203,11 @@ export const pillars: Record<PillarId, Pillar> = {
       image: '/brand/sections/refurbish.jpg',
       wide: '/brand/sections/wide/refurbish.jpg',
       focus: '72%',
-      imageAlt: 'Hands stitching a repair into a denim jacket with green thread',
+      imageAlt: 'Hands stitching a denim patch over a worn knee, in green thread',
       actions: [{ label: 'Upload', href: '/refurbish/upload' }],
     },
     page: {
-      href: '/the-vaapsi-way#refurbish',
+      href: '/refurbish',
       navLabel: 'Refurbish',
       title: 'A little creativity goes a long way.',
       kicker: 'Refurbish to refresh',
@@ -248,13 +250,12 @@ export const pillars: Record<PillarId, Pillar> = {
       ],
       image: '/brand/sections/pre-loved.jpg',
       wide: '/brand/sections/wide/pre-loved.jpg',
-      focus: '55%',
-      imageAlt: 'Two friends laughing as they hold up a denim jacket between them',
+      focus: '66%',
+      imageAlt: 'Two friends sitting on the floor, one handing a pair of jeans to the other',
       actions: [
-        // Straight to what each means: the stock, or the pieces you can sell.
-        // Never to a page that asks "buy or sell?" again (Kanu, Dec 3).
-        { label: 'Buy', href: '/pre-loved#buy' },
-        { label: 'Sell', href: '/sell' },
+        // One button (branding team, Dec 9); buying and selling are on the
+        // pre-loved page itself.
+        { label: 'Go to the pre-loved store', href: '/pre-loved' },
       ],
     },
     page: {
@@ -285,12 +286,12 @@ export const pillars: Record<PillarId, Pillar> = {
       ],
       image: '/brand/sections/recycle.jpg',
       wide: '/brand/sections/wide/recycle.jpg',
-      focus: '52%',
+      focus: '64%',
       imageAlt: 'A smiling man carries a basket piled with folded old clothes',
       actions: [{ label: 'Recycle please', href: '/recycle/request' }],
     },
     page: {
-      href: '/the-vaapsi-way#recycle',
+      href: '/recycle',
       navLabel: 'Recycle',
       title: 'Gift your clothes a life after life.',
       kicker: 'Return to recycle',
@@ -340,10 +341,10 @@ export const storyBands = {
     heading: ['Sensibility', 'in action'],
     sub: 'Every step towards a brighter tomorrow.',
     image: '/brand/sections/wide/sensibility.jpg',
-    imageAlt: 'Two friends in Vaapsi denim playing hopscotch on a green court',
-    focus: '60%',
-    tone: 'brand',
-    href: '/story#sensibility',
+    imageAlt: 'Frayed denim offcuts piled on a warm beige ground',
+    focus: '75%',
+    tone: 'natural',
+    href: '/sensibility',
     cta: 'What we mean by sensibility',
   },
   story: {
@@ -352,7 +353,7 @@ export const storyBands = {
     sub: 'A return to what makes sense.',
     image: '/brand/sections/wide/story.jpg',
     imageAlt: 'The Vaapsi infinity mark, sculpted from stitched denim',
-    focus: '78%',
+    focus: '75%',
     tone: 'natural',
     href: '/story',
     cta: 'Read our story',
@@ -372,23 +373,10 @@ export const hero = {
 } as const
 
 export const homeRails = {
-  new: { id: 'new', heading: 'New', seeAll: { label: 'See all', href: '/shop?sort=newest' } },
-  women: { id: 'women', heading: 'Women', seeAll: { label: 'See all', href: '/shop/women' } },
-  men: { id: 'men', heading: 'Men', seeAll: { label: 'See all', href: '/shop/men' } },
+  new: { id: 'new', heading: 'New', seeAll: { label: 'Browse all', href: '/shop?sort=newest' } },
+  women: { id: 'women', heading: 'Women', seeAll: { label: 'Browse all', href: '/shop/women' } },
+  men: { id: 'men', heading: 'Men', seeAll: { label: 'Browse all', href: '/shop/men' } },
 } as const
-
-/** The "Never in a hurry" tiles. In-page: they scroll to the rails. */
-export const thinkFirstTiles = [
-  { label: 'Men', target: 'men', image: '/products/denim-jacket/1-primary.jpg' },
-  { label: 'Women', target: 'women', image: '/products/denim-shirt-dress/1-primary.jpg' },
-  { label: 'New arrivals', target: 'new', image: '/products/denim-tote-bag/1-primary.jpg' },
-] as const
-
-/** The Buy / Sell tiles in the pre-loved section. These open pages. */
-export const preLovedTiles = [
-  { label: 'Buy', href: '/pre-loved#buy', image: '/products/denim-jacket/1-primary.jpg' },
-  { label: 'Sell', href: '/sell', image: '/products/cropped-denim-jacket/1-primary.jpg' },
-] as const
 
 export const newsletter = {
   heading: 'Stay in touch',
@@ -398,6 +386,16 @@ export const newsletter = {
   submit: 'Sign up',
   done: 'Thank you. You are on the list.',
   invalid: 'That email address does not look right.',
+} as const
+
+/** Read the label's passport block (branding team, Dec 9). */
+export const readTheLabelPage = {
+  heading: 'See a passport',
+  body: 'This is what the QR code on a Vaapsi label opens: the life of one garment, from cotton to care to what it can become next.',
+  scan: 'Scan the code in the picture above with your phone camera.',
+  sample: 'On your phone? Open a sample passport',
+  sampleNote: 'The same page the label opens, for one of our pieces.',
+  sampleHref: '/passport/psp_bhaane_trucker_indigo',
 } as const
 
 /** The two copy-led pages with no brief yet. */
@@ -412,6 +410,33 @@ export const infoPages = {
       'None of it asks you to give anything up. It asks you to choose a little more on purpose.',
     ],
     placeholder: true,
+    /**
+     * The balance (Kanu, Dec 9): sustainability is an equal balance of people,
+     * planet and a business that pays its way. Kamal designs the final visual;
+     * this is the placeholder diagram and its words.
+     */
+    balance: {
+      heading: 'A balance of three',
+      lede: 'Sensible means all three at once. Lose one and it stops making sense.',
+      parts: [
+        {
+          id: 'social',
+          label: 'People',
+          body: 'Fair work for the people who make our clothes, and education for students through our partner NGOs.',
+        },
+        {
+          id: 'environmental',
+          label: 'Planet',
+          body: 'Recycled cotton, garments kept in use for longer, and nothing sent to landfill that could come back.',
+        },
+        {
+          id: 'economic',
+          label: 'Business',
+          body: 'A brand that pays its way, so the good it does can keep going.',
+        },
+      ],
+      centre: 'Sensibility',
+    },
   },
   story: {
     title: 'A return to what makes sense.',
@@ -472,6 +497,8 @@ export const refurbishUploadCopy = {
   noteHeading: '3. What did you do?',
   notePlaceholder: 'Patched the elbows with an old kurta, took in the waist…',
   submit: (points: number) => `Submit and earn ${points} points`,
+  /** On a piece that has already earned its points, here or for Make it your own. */
+  alreadyEarned: 'Points already earned for this piece',
 } as const
 
 /**
@@ -515,7 +542,8 @@ export const recycleRequestCopy = {
 
   pointsHeading: 'Your points',
   pointsNote: (max: number) => `Up to ${max} points a pickup. Credited when the bag reaches us.`,
-  pointsCapped: (max: number) => `That is the most a single pickup earns (${max}). Thank you!`,
+  pointsCapped: (max: number) =>
+    `That is a full pickup (${max} points), as much as one courier can carry. Book another pickup for the rest.`,
   pointsLive: (points: number) => `${points} points so far`,
   submit: 'Book pickup',
 
@@ -546,21 +574,21 @@ export const vaapsiWayPage = {
   title: 'Five ways to wear it better.',
   lede: 'Read the label. Think first. Repair rather than replace. Pass it on. And when it is truly worn out, send it back. Each one is a small choice; together they keep clothes in use.',
   jump: 'On this page',
+  more: (name: string) => `More on ${name.toLowerCase()}`,
   preLovedActions: [
     { label: 'Buy pre-loved', href: '/pre-loved#buy' },
     { label: 'Sell a piece', href: '/sell' },
   ],
   makeItYours: {
-    title: 'Want it made over for you?',
-    body: 'After delivery, we can connect you with a maker for embroidery, patches or sashiko, and put up to 100 points towards it.',
+    title: 'Made it your own?',
+    body: 'Had your piece embroidered, patched or stitched? Show us and get 100 points.',
     action: 'Make it your own',
   },
 } as const
 
 /**
- * /story, "Our story": the story, Sensibility in action, the education fund
- * and Work with us, on one page (nav consolidation, Dec 2026). /sensibility,
- * /careers and /press redirect to sections here.
+ * /story, "Our story": the story and Work with us. /careers and /press
+ * redirect to sections here.
  */
 export const storyPage = {
   navLabel: 'Our story',

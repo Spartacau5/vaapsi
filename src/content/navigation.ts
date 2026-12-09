@@ -11,16 +11,18 @@ export type NavItem = {
 }
 
 /**
- * The site's structure (nav consolidation, Dec 2026): four places, the same in
- * the header, the phone menu and the footer.
+ * The site's structure (Kanu and the branding team, Dec 9): four places, the
+ * same in the header, the phone menu and the footer.
  *
- * - **Shop**: new stock, by who it is for.
- * - **Pre-loved**: its own shop and flow (buy, sell), never mixed into /shop.
- * - **The Vaapsi way**: the ways on one page (/the-vaapsi-way#…), plus Make
- *   it your own.
- * - **Our story**: the story, Sensibility in action, the education fund.
+ * - **Shop**: new stock by who it is for, and Pre-loved (its own shop and flow,
+ *   still never mixed into /shop's grid).
+ * - **The Vaapsi way**: the ways, each on its own page, plus Make it your own.
+ * - **Sensibility**: its own place, because it is the word Vaapsi uses instead
+ *   of "sustainability" and should stand out. With the education fund.
+ * - **Our story**: the story, working with us, and help & contact.
  *
- * The header is these four words; the phone menu adds their children.
+ * The header shows the four words, each opening its children on hover or
+ * focus; the phone menu lists the children under each.
  */
 export type NavGroup = NavItem & { items: readonly NavItem[] }
 
@@ -33,13 +35,7 @@ export const navGroups: readonly NavGroup[] = [
       { label: 'Women', href: '/shop/women' },
       { label: 'Men', href: '/shop/men' },
       { label: 'Accessories', href: '/shop/accessories' },
-    ],
-  },
-  {
-    label: 'Pre-loved',
-    href: '/pre-loved',
-    items: [
-      { label: 'Buy pre-loved', href: '/pre-loved#buy' },
+      { label: 'Pre-loved', href: '/pre-loved' },
       { label: 'Sell a piece', href: '/sell' },
     ],
   },
@@ -47,24 +43,33 @@ export const navGroups: readonly NavGroup[] = [
     label: 'The Vaapsi way',
     href: '/the-vaapsi-way',
     items: [
-      { label: 'Read the label', href: '/the-vaapsi-way#read-the-label' },
-      { label: 'Think first, buy later', href: '/the-vaapsi-way#think-first' },
-      { label: 'Refurbish', href: '/the-vaapsi-way#refurbish' },
-      { label: 'Recycle', href: '/the-vaapsi-way#recycle' },
+      { label: 'Read the label', href: '/read-the-label' },
+      { label: 'Think first, buy later', href: '/think-first' },
+      { label: 'Refurbish', href: '/refurbish' },
+      { label: 'Recycle', href: '/recycle' },
       { label: 'Make it your own', href: '/make-it-your-own' },
+    ],
+  },
+  {
+    label: 'Sensibility',
+    href: '/sensibility',
+    items: [
+      { label: 'Sensibility in action', href: '/sensibility' },
+      { label: 'The education fund', href: '/sensibility#fund' },
     ],
   },
   {
     label: 'Our story',
     href: '/story',
     items: [
-      { label: 'Sensibility in action', href: '/story#sensibility' },
-      { label: 'The education fund', href: '/story#fund' },
+      { label: 'The Vaapsi story', href: '/story' },
+      { label: 'Work with us', href: '/story#work-with-us' },
+      { label: 'Help & contact', href: '/help' },
     ],
   },
 ]
 
-/** The header's links: the four groups, one or two words each, no menus. */
+/** The header's top-level links. Their children open as dropdowns. */
 export const primaryNav: readonly NavItem[] = navGroups.map(({ label, href }) => ({
   label,
   href,
@@ -105,6 +110,7 @@ export const footerNav: readonly { heading: string; items: readonly NavItem[] }[
     items: [
       { label: 'The Vaapsi way', href: '/the-vaapsi-way' },
       { label: 'Make it your own', href: '/make-it-your-own' },
+      { label: 'Sensibility', href: '/sensibility' },
       { label: 'Vaapsi Points', href: '/account/points' },
       { label: 'Our story', href: '/story' },
     ],
@@ -112,7 +118,7 @@ export const footerNav: readonly { heading: string; items: readonly NavItem[] }[
   {
     heading: 'Help',
     items: [
-      { label: 'Help & contact', href: '/help' },
+      { label: 'Contact us', href: '/help' },
       { label: 'Delivery & returns', href: '/delivery-returns' },
       { label: 'Size guide', href: '/size-guide' },
       { label: 'Track an order', href: '/orders' },
@@ -140,7 +146,8 @@ export const footerMeta = {
   country: 'India',
   currency: 'INR ₹',
   currencyNote: 'All prices in Indian rupees',
-  gstNote: 'Prices include GST where applicable. Tax invoice issued with every order.',
+  gstNote:
+    'New pieces include GST; pre-loved pieces have GST added at checkout. Tax invoice issued with every order.',
   gstNoteIsPlaceholder: true,
   paymentMarks: ['UPI', 'Razorpay', 'PayU', 'Net banking', 'Cards'],
   copyright: (year: number) => `© ${year} Vaapsi. A BTR Global brand.`,

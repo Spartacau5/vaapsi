@@ -118,17 +118,6 @@
 /* The ring "keeps rotating": a fine dash pattern travelling round the line.
  * One lap of dashes per 40 seconds. Stopped under reduced motion by the global
  * rule in globals.css. */
-.orbit {
-  stroke-dasharray: 2 14;
-  animation: orbit 40s linear infinite;
-}
-
-@keyframes orbit {
-  to {
-    stroke-dashoffset: -1024;
-  }
-}
-
 /* Icon stations are centred on their point. */
 .station {
   position: absolute;

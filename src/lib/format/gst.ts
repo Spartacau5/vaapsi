@@ -99,3 +99,22 @@ export function orderGst({
 
   return onGarments + gstComponent(deliveryInr, SERVICE)
 }
+
+/**
+ * GST on a pre-loved piece, **added on top** of the price (Kanu, Dec 9 call):
+ * every resale goes through Vaapsi, so we sell it with GST, and the buyer pays
+ * the price plus GST. 5% up to ₹2,500, 18% above.
+ *
+ * New stock is different: its prices stay GST-inclusive (user, Dec 9), so
+ * `orderGst` above extracts rather than adds.
+ */
+export const PRE_LOVED_GST_THRESHOLD: Paise = 250_000
+
+export function preLovedGstRate(priceInr: Paise): number {
+  return priceInr > PRE_LOVED_GST_THRESHOLD ? 0.18 : 0.05
+}
+
+/** GST added to one pre-loved price. Rounded to the paisa. */
+export function preLovedGst(priceInr: Paise): Paise {
+  return Math.round(priceInr * preLovedGstRate(priceInr))
+}

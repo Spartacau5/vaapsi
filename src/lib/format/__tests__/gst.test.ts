@@ -1,4 +1,4 @@
-import { apparelGstRate, gstComponent, orderGst } from '../gst'
+import { apparelGstRate, gstComponent, orderGst, preLovedGst, preLovedGstRate } from '../gst'
 
 /**
  * GST on an order.
@@ -88,5 +88,14 @@ describe('the rest of the order', () => {
 
   it('does not go negative on a discount larger than the order', () => {
     expect(orderGst({ lineInr: [90_000], discountInr: 500_000 })).toBe(0)
+  })
+})
+
+describe('preLovedGst (added on top, Kanu Dec 9)', () => {
+  it('is 5% up to ₹2,500 and 18% above', () => {
+    expect(preLovedGstRate(250_000)).toBe(0.05)
+    expect(preLovedGstRate(250_100)).toBe(0.18)
+    expect(preLovedGst(200_000)).toBe(10_000)
+    expect(preLovedGst(300_000)).toBe(54_000)
   })
 })

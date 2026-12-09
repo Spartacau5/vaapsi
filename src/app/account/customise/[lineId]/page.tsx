@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 }
 
 /**
- * Make it your own: the request for one delivered purchase.
+ * Make it your own: show us the work on one delivered purchase.
  *
  * Reached only from Your purchases, and only for a piece that qualifies:
  * delivered, bought new (pre-loved pieces earn no points for it), and not
@@ -59,7 +59,7 @@ export default async function CustomisePage({ params }: { params: { lineId: stri
           <p className="mt-4 text-base leading-relaxed text-ink-muted">{copy.lede}</p>
 
           <div className="mt-10">
-            <MakeItYoursRequest lineId={line.id} />
+            <MakeItYoursRequest lineId={line.id} pieceName={line.product.title} />
           </div>
         </div>
 

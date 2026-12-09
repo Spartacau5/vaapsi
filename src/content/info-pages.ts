@@ -99,20 +99,19 @@ export const infoPages = {
         id: 'returns',
         title: 'Returning a new piece',
         body: [
-          'Start a return from your purchases. We collect from your door and refund to your original payment method once the piece is checked.',
+          'Within 14 days of delivery, if it has a manufacturing defect or was damaged in delivery. We cannot take returns for fit or a change of mind, so please check the size guide before you buy.',
+          'Go to Your purchases and choose "Report a problem" on the piece. Tell us what is wrong and add photos. We reply within 2 working days; if we can take it back, we collect from your door and refund your original payment method once it reaches us.',
         ],
       },
       {
         title: 'Returning a pre-loved piece',
         body: [
-          'Pre-loved pieces are sold as described and photographed, and covered by buyer protection. If what arrives is not what the listing said, tell us within [48] hours for a full refund.',
+          'Pre-loved pieces are sold as described and photographed, and covered by buyer protection. If what arrives is not what the listing said, or it was damaged in delivery, report it from Your purchases within 48 hours for a full refund.',
         ],
       },
       {
         title: 'Pieces you have made your own',
-        body: [
-          'Once a piece has been customised through Make it your own, it can no longer be returned.',
-        ],
+        body: ['Once a piece has earned Make it your own points, it can no longer be returned.'],
       },
     ],
     actions: [{ label: 'Your purchases', href: '/account/purchases' }],

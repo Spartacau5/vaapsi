@@ -49,6 +49,18 @@ describe('RecycleRequest', () => {
     expect(screen.getByRole('img', { name: 'Earn 8 Vaapsi Points' })).toBeInTheDocument()
   })
 
+  it('stops adding once the pickup is worth 30 points (Kanu, Dec 9)', async () => {
+    const user = userEvent.setup()
+    render(<RecycleRequest />)
+    const jacket = screen.getByRole('button', { name: 'More: Jacket or coat' })
+    for (let i = 0; i < 6; i++) await user.click(jacket) // 6 × 5 = 30
+    expect(jacket).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'More: T-shirt or top' })).toBeDisabled()
+    // Taking one away frees the buttons again.
+    await user.click(screen.getByRole('button', { name: 'Fewer: Jacket or coat' }))
+    expect(jacket).toBeEnabled()
+  })
+
   it('books the pickup with points pending, and says when', async () => {
     const user = userEvent.setup()
     render(<RecycleRequest />)

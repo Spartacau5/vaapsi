@@ -17,7 +17,7 @@ import type { ResaleAssessment } from '@/lib/types'
 expect.extend(toHaveNoViolations)
 
 /**
- * Pre-loved selling rules (Kanu, Dec 3; 15% fee and 50/50 shipping, Dec 6):
+ * Pre-loved selling rules (Kanu, Dec 3; 10% fee from Dec 9, 50/50 shipping):
  * the fee and shipping in the payout, bank or points, three confirmations
  * before listing, and buyer protection on the product page.
  */
@@ -50,13 +50,13 @@ function renderPrice(overrides: Partial<React.ComponentProps<typeof PriceStep>> 
 }
 
 describe('resalePayout', () => {
-  it('takes the 15% fee and the seller’s half of shipping', () => {
-    expect(RESALE_COMMISSION_PERCENT).toBe(15)
-    // ₹2,000: fee ₹300, half of ₹120 shipping ₹60, so ₹1,640.
+  it('takes the 10% fee and the seller’s half of shipping', () => {
+    expect(RESALE_COMMISSION_PERCENT).toBe(10)
+    // ₹2,000: fee ₹200, half of ₹120 shipping ₹60, so ₹1,740.
     expect(resalePayout(200_000)).toEqual({
-      feeInr: 30_000,
+      feeInr: 20_000,
       shippingInr: RESALE_SHIPPING_INR / 2,
-      payoutInr: 164_000,
+      payoutInr: 174_000,
     })
   })
 
@@ -68,9 +68,9 @@ describe('resalePayout', () => {
 describe('PriceStep', () => {
   it('breaks the payout down: price, fee, half of shipping, what you receive', () => {
     renderPrice()
-    expect(screen.getByText(copy.breakdown.fee(15))).toBeInTheDocument()
+    expect(screen.getByText(copy.breakdown.fee(10))).toBeInTheDocument()
     expect(screen.getByText(copy.breakdown.shipping)).toBeInTheDocument()
-    expect(screen.getByText(formatInr(164_000))).toBeInTheDocument()
+    expect(screen.getByText(formatInr(174_000))).toBeInTheDocument()
   })
 
   it('keeps List off until all three confirmations are ticked', async () => {
@@ -88,19 +88,25 @@ describe('PriceStep', () => {
     expect(props.onSubmit).toHaveBeenCalled()
   })
 
-  it('offers payment to the bank or as Vaapsi Points', async () => {
+  it('offers payment to the bank, as Vaapsi Points, or half of each', async () => {
     const user = userEvent.setup()
     const props = renderPrice()
     await user.click(screen.getByRole('radio', { name: /As Vaapsi Points/ }))
     expect(props.onPayoutMethod).toHaveBeenCalledWith('points')
+    await user.click(screen.getByRole('radio', { name: /Half and half/ }))
+    expect(props.onPayoutMethod).toHaveBeenCalledWith('split')
   })
 })
 
 describe('SellingRules', () => {
-  it('states the fee, shipping split and payout before anything else', () => {
+  it('folds the fee, shipping split and payout behind one button', async () => {
+    const user = userEvent.setup()
     render(<SellingRules />)
-    for (const item of accountCopy.sell.rules.items(15, 7)) {
-      expect(screen.getByText(item)).toBeInTheDocument()
+    const first = screen.getByText(accountCopy.sell.rules.items(10, 7)[0]!)
+    expect(first).not.toBeVisible()
+    await user.click(screen.getByText(accountCopy.sell.rules.heading))
+    for (const item of accountCopy.sell.rules.items(10, 7)) {
+      expect(screen.getByText(item)).toBeVisible()
     }
   })
 })

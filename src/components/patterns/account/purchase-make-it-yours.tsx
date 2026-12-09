@@ -2,36 +2,39 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Sparkles } from 'lucide-react'
+import { ArrowRight, Check, Sparkles } from 'lucide-react'
 import { ideas, makeItYourOwn } from '@/content/customise'
 import { useMakeItYoursStore } from '@/lib/store/make-it-yours'
+import { usePieceClaimsStore } from '@/lib/store/piece-claims'
 
 /**
- * "Make it your own" on a delivered purchase: the way into the request, or,
- * once sent from this device, "Finding your maker".
+ * "Make it your own" on a delivered purchase: the way in, or, once the piece
+ * has earned its points (here or for a repair), a quiet note saying so. One
+ * claim per piece (Kanu, Dec 9).
  *
- * Green like the product page's card, so the two read as one feature, and set
- * apart from Sell above it, which is the card's main action.
- *
- * Server-rendered as the link; swaps to the sent state after mount, so a
- * shopper with no requests never sees a flash.
+ * Server-rendered as the link; swaps after mount, so a shopper with no claims
+ * never sees a flash.
  */
 export function PurchaseMakeItYours({ lineId }: { lineId: string }) {
-  const requests = useMakeItYoursStore((s) => s.requests)
+  const claims = usePieceClaimsStore((s) => s.claims)
+  const submissions = useMakeItYoursStore((s) => s.submissions)
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
-  const request = mounted ? requests[lineId] : undefined
+  const claim = mounted ? claims[lineId] : undefined
   const copy = makeItYourOwn.purchases
 
-  if (request !== undefined) {
-    const idea = ideas.find((i) => i.id === request.idea)?.label ?? ''
+  if (claim !== undefined) {
+    const submission = submissions[lineId]
+    const idea = ideas.find((i) => i.id === submission?.idea)?.label ?? ''
     return (
       <div className="rounded-lg bg-brand p-3 text-brand-ink">
         <p className="flex items-center gap-2 text-sm font-semibold">
-          <Sparkles className="size-4 shrink-0" strokeWidth={1.75} aria-hidden />
-          {copy.requested}
+          <Check className="size-4 shrink-0" strokeWidth={2} aria-hidden />
+          {claim.kind === 'customise' ? copy.earned : copy.claimedByRepair}
         </p>
-        <p className="mt-1 text-xs text-brand-ink-muted">{copy.requestedNote(idea)}</p>
+        {claim.kind === 'customise' && idea !== '' && (
+          <p className="mt-1 text-xs text-brand-ink-muted">{copy.earnedNote(idea)}</p>
+        )}
       </div>
     )
   }

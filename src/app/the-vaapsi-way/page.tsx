@@ -13,14 +13,11 @@ const copy = vaapsiWayPage
 export const metadata: Metadata = { title: copy.kicker, description: copy.lede }
 
 /**
- * The Vaapsi way: the five ways, one page.
+ * The Vaapsi way: the five ways at a glance, each leading to its own page.
  *
- * It replaced four near-identical pillar pages (Read the label, Think first,
- * Refurbish, Recycle) during the nav consolidation; their addresses redirect
- * to the sections here (`#read-the-label` and so on, see next.config.mjs).
- * Pre-loved keeps its own page, since it is a shop, so its section here is a
- * short one that sends you there. The flows (refurbish upload, recycling
- * pickup) are still pages of their own, reached from each section's button.
+ * The ways have their own pages again (user, Dec 9), so the branding team's
+ * banner-per-page can work; this is the overview the menu's "The Vaapsi way"
+ * opens on: picture, title, one paragraph, a door.
  *
  * Order follows the hero ring.
  */
@@ -70,10 +67,12 @@ function WaySection({ id, flip }: { id: PillarId; flip: boolean }) {
   const pillar = pillars[id]
   const page = pillar.page
   const isPreLoved = id === 'pre-loved'
-  const actions = isPreLoved ? copy.preLovedActions : page.actions
-  // Pre-loved's own page carries the story; here it is one paragraph and a door.
-  const body = isPreLoved ? [] : page.body
-  const steps = isPreLoved ? [] : page.steps
+  const actions = isPreLoved
+    ? copy.preLovedActions
+    : [{ label: copy.more(page.navLabel), href: page.href }]
+  // Each way's own page carries the story; here it is one paragraph and a door.
+  const body: readonly string[] = []
+  const steps: readonly { title: string; body: string }[] = []
 
   return (
     <section

@@ -12,6 +12,7 @@ import {
   ChevronDown,
   Gem,
   ImagePlus,
+  Info,
   Layers,
   Plus,
   Shapes,
@@ -1284,7 +1285,7 @@ export function PriceStep({
         <legend className="text-lg font-semibold text-ink">
           {accountCopy.sell.price.payoutHeading}
         </legend>
-        <div className="mt-3 grid gap-3 tablet:grid-cols-2">
+        <div className="mt-3 grid gap-3 tablet:grid-cols-3">
           {accountCopy.sell.price.payoutOptions.map((option) => (
             <label
               key={option.id}
@@ -1557,21 +1558,24 @@ export function SellerTerms({ className }: { className?: string }) {
   )
 }
 
-/** "How selling works", at the top of the sell page (Kanu, Dec 3). */
+/**
+ * "How selling works": folded into a button at the top right of the sell page
+ * (Kanu, Dec 9). The flow comes first; the rules are one tap away for anyone
+ * who wants them, rather than a block to read before starting.
+ */
 export function SellingRules() {
   const rules = accountCopy.sell.rules
   return (
-    <section
-      aria-labelledby="selling-rules-heading"
-      className="rounded-xl border border-line bg-surface p-5"
-    >
-      <h2
-        id="selling-rules-heading"
-        className="text-sm font-semibold uppercase tracking-[0.14em] text-ink"
-      >
+    <details className="group/rules self-end rounded-xl open:w-full open:border open:border-line open:bg-surface open:p-5">
+      <summary className="ml-auto flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-full border border-line-strong px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-ink group-open/rules:ml-0 group-open/rules:border-0 group-open/rules:px-0 group-open/rules:py-0 [&::-webkit-details-marker]:hidden">
+        <Info className="size-4 text-ink-muted" aria-hidden />
         {rules.heading}
-      </h2>
-      <ul className="mt-3 grid gap-2 text-sm text-ink-muted tablet:grid-cols-2">
+        <ChevronDown
+          className="size-4 transition-transform duration-base group-open/rules:rotate-180"
+          aria-hidden
+        />
+      </summary>
+      <ul className="mt-4 grid gap-2 text-sm text-ink-muted tablet:grid-cols-2">
         {rules.items(RESALE_COMMISSION_PERCENT, RESALE_PAYOUT_DAYS).map((item) => (
           <li key={item} className="flex gap-2">
             <Check className="mt-0.5 size-4 shrink-0 text-positive" aria-hidden />
@@ -1580,6 +1584,6 @@ export function SellingRules() {
         ))}
       </ul>
       <SellerTerms className="mt-4" />
-    </section>
+    </details>
   )
 }

@@ -122,7 +122,38 @@ export const account: Account = {
   ],
 }
 
+/** Hours before the demo opened. Lets the return windows be seen working. */
+const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString()
+
 export const orders: readonly Order[] = [
+  {
+    id: 'ord_2712_0102',
+    reference: 'VP-2712-0102',
+    // Delivered three days ago: inside the 14-day window for new pieces.
+    placedAt: hoursAgo(24 * 6),
+    deliveredAt: hoursAgo(24 * 3),
+    status: 'delivered',
+    lines: [
+      line('orl_7', 'denim-shirt-dress', {
+        colorName: 'Mid indigo',
+        sizeLabel: 'S',
+        pricePaidInr: rupees(2_500),
+      }),
+    ],
+    totalPaidInr: rupees(2_500),
+    deliveredTo: 'Home · New Delhi',
+  },
+  {
+    id: 'ord_2712_0157',
+    reference: 'VP-2712-0157',
+    // A pre-loved piece that arrived yesterday: inside its 48-hour window.
+    placedAt: hoursAgo(24 * 5),
+    deliveredAt: hoursAgo(20),
+    status: 'delivered',
+    lines: [line('orl_8', 'narmada-jumpsuit')],
+    totalPaidInr: bySlug('narmada-jumpsuit').priceInr,
+    deliveredTo: 'Home · New Delhi',
+  },
   {
     id: 'ord_2607_0041',
     reference: 'VP-2607-0041',

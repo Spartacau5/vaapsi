@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Ruler } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ConfirmOrder } from './confirm-order'
@@ -20,7 +21,12 @@ import type { DeliveryOption } from '@/content/checkout'
 import { CARD_QUALITY } from '@/lib/image'
 import { formatArrival } from '@/lib/format/arrival'
 import { formatInr } from '@/lib/format/currency'
-import { orderGst } from '@/lib/format/gst'
+import { orderGst, preLovedGst } from '@/lib/format/gst'
+import { returnsCopy } from '@/content/returns'
+import { FundDonation, type DonationMode } from './fund-donation'
+import { PromoCode } from './promo-code'
+import type { PromoResult } from '@/lib/promo'
+import { RESALE_SHIPPING_INR, RESALE_SHIPPING_SELLER_SHARE } from '@/content/account'
 import { useCartStore } from '@/lib/store/cart'
 
 /**
@@ -75,6 +81,11 @@ export function CheckoutView() {
   // Vaapsi Points to spend on this order, from the circle's shared pool.
   const pool = usePool()
   const [pointsWanted, setPointsWanted] = useState(0)
+  // Promo code: one per order (lib/promo is a placeholder for the backend).
+  const [promo, setPromo] = useState<Extract<PromoResult, { ok: true }> | null>(null)
+  // A gift to the education fund: points by default, rupees with none to give.
+  const [donateMode, setDonateMode] = useState<DonationMode>('points')
+  const [donateAmount, setDonateAmount] = useState(0)
 
   /*
     One clock for the page, captured once on first render. A state initialiser
@@ -88,8 +99,30 @@ export function CheckoutView() {
   const activeLines = lines.filter((line) => line.status === 'active')
   const subtotalInr = activeLines.reduce((sum, line) => sum + line.priceAtAddInr, 0)
 
-  // The tier discount applies to the garments.
-  const discount = Math.floor((subtotalInr * delivery.discountPercent) / 100)
+  /*
+    New stock and pre-loved are priced differently (Kanu, Dec 9):
+    - New: GST is inside the price; our delivery tiers and their discount apply.
+    - Pre-loved: GST is added on top (5% up to ₹2,500, 18% above), and each
+      piece ships from its seller, the buyer paying half of that shipping.
+  */
+  const newLines = activeLines.filter((line) => line.product.listingType === 'new')
+  const preLovedLines = activeLines.filter((line) => line.product.listingType !== 'new')
+  const newSubtotalInr = newLines.reduce((sum, line) => sum + line.priceAtAddInr, 0)
+  const preLovedShippingInr =
+    preLovedLines.length * Math.round(RESALE_SHIPPING_INR * (1 - RESALE_SHIPPING_SELLER_SHARE))
+  const preLovedGstInr = preLovedLines.reduce(
+    (sum, line) => sum + preLovedGst(line.priceAtAddInr),
+    0,
+  )
+  // Our delivery is for our own stock; a bag of only pre-loved has none.
+  const deliveryFeeInr = newLines.length > 0 ? delivery.feeInr : 0
+
+  // The tier discount applies to new garments: it rewards waiting for our stock.
+  const tierDiscount = Math.floor((newSubtotalInr * delivery.discountPercent) / 100)
+  // A promo code, on what is left of the new garments.
+  const promoInr =
+    promo === null ? 0 : Math.floor(((newSubtotalInr - tierDiscount) * promo.percentOff) / 100)
+  const discount = tierDiscount + promoInr
 
   // Points: one per rupee, in blocks of 50, never more than the garments cost
   // after the tier discount, nor more than the circle has.
@@ -101,14 +134,27 @@ export function CheckoutView() {
   const pointsUsed = Math.min(pointsWanted, pointsMax)
   const pointsInr = pointsUsed * PAISE_PER_POINT
 
-  const total = subtotalInr - discount - pointsInr + delivery.feeInr
+  // The gift: points come out of what is left in the pool; rupees are added.
+  const pointsLeft = Math.max(0, pool.total - pointsUsed)
+  const giveIn: DonationMode = donateMode === 'points' && pointsLeft > 0 ? 'points' : 'rupees'
+  const donatePoints = giveIn === 'points' ? Math.min(donateAmount, pointsLeft) : 0
+  const donateInr = giveIn === 'rupees' ? donateAmount * PAISE_PER_POINT : 0
 
-  // Contained in the prices above, not added to them. See the note on the
-  // arithmetic — this figure is why the total does not change.
+  const total =
+    subtotalInr -
+    discount -
+    pointsInr +
+    deliveryFeeInr +
+    preLovedShippingInr +
+    preLovedGstInr +
+    donateInr
+
+  // New stock: contained in the prices above, not added to them. See the note
+  // on the arithmetic — this figure is why the total does not change.
   const gst = orderGst({
-    lineInr: activeLines.map((line) => line.priceAtAddInr),
-    discountInr: discount + pointsInr,
-    deliveryInr: delivery.feeInr,
+    lineInr: newLines.map((line) => line.priceAtAddInr),
+    discountInr: Math.min(newSubtotalInr, discount + pointsInr),
+    deliveryInr: deliveryFeeInr,
   })
 
   // Nothing is made to order any more: "Make it your own" happens after
@@ -202,12 +248,28 @@ export function CheckoutView() {
                 />
               </Stack>
 
+              {/* The education fund (Kanu, Dec 9): optional, after the money. */}
+              <div className="border-t border-line pt-6">
+                <FundDonation
+                  pointsAvailable={pointsLeft}
+                  mode={giveIn}
+                  onMode={setDonateMode}
+                  amount={giveIn === 'points' ? donatePoints : donateAmount}
+                  onAmount={setDonateAmount}
+                />
+              </div>
+
               <Stack gap={3} className="border-t border-line pt-6">
                 <Eyebrow as="h2">{checkout.payment.heading}</Eyebrow>
                 <MockPayment onValidityChange={setPaymentReady} onMethodChange={setPaymentMethod} />
               </Stack>
 
               <div className="border-t border-line pt-6">
+                {/* Returns are for defects, not fit (Kanu, Dec 9). */}
+                <p className="mb-4 flex items-start gap-2 rounded-lg bg-surface px-3 py-2.5 text-sm text-ink-muted">
+                  <Ruler className="mt-0.5 size-4 shrink-0" aria-hidden />
+                  {returnsCopy.sizeWarningCheckout}
+                </p>
                 <ConfirmOrder
                   lines={activeLines}
                   subtotalInr={subtotalInr}
@@ -221,6 +283,7 @@ export function CheckoutView() {
                   onPlaced={() => {
                     const ref = reference()
                     if (pointsUsed > 0) pool.spend(pointsUsed, 'redeem', `Order ${ref}`)
+                    if (donatePoints > 0) pool.spend(donatePoints, 'donate', `Order ${ref}`)
                     setPlaced(ref)
                     clear()
                   }}
@@ -278,6 +341,8 @@ export function CheckoutView() {
                 ))}
               </Stack>
 
+              <PromoCode applied={promo} onApply={setPromo} />
+
               <Rule />
 
               <Stack gap={2}>
@@ -290,10 +355,18 @@ export function CheckoutView() {
                   Green, and the same green as the tier that produced it, so
                   the two are visibly the same fact. See `--positive`.
                 */}
-                {discount > 0 && (
+                {tierDiscount > 0 && (
                   <SummaryRow
                     label={`${checkout.summary.discount} (${delivery.discountPercent}%)`}
-                    value={`− ${formatInr(discount)}`}
+                    value={`− ${formatInr(tierDiscount)}`}
+                    positive
+                  />
+                )}
+
+                {promo !== null && promoInr > 0 && (
+                  <SummaryRow
+                    label={checkout.promo.summary(promo.code)}
+                    value={`− ${formatInr(promoInr)}`}
                     positive
                   />
                 )}
@@ -315,10 +388,19 @@ export function CheckoutView() {
                   charge that now exists. The tier is named once, on the row that
                   says what it saved.
                 */}
-                <SummaryRow
-                  label={checkout.summary.deliveryLabel}
-                  value={formatInr(delivery.feeInr)}
-                />
+                {newLines.length > 0 && (
+                  <SummaryRow
+                    label={checkout.summary.deliveryLabel}
+                    value={formatInr(deliveryFeeInr)}
+                  />
+                )}
+
+                {preLovedLines.length > 0 && (
+                  <SummaryRow
+                    label={checkout.summary.preLovedShipping(preLovedLines.length)}
+                    value={formatInr(preLovedShippingInr)}
+                  />
+                )}
 
                 {/*
                   GST. Inside the total rather than added to it, hence the
@@ -326,10 +408,37 @@ export function CheckoutView() {
                   tax row as a further charge and expects the total to be higher
                   than the arithmetic above it.
                 */}
-                <SummaryRow
-                  label={`${checkout.summary.gst} (${checkout.summary.gstIncluded})`}
-                  value={formatInr(gst)}
-                />
+                {newLines.length > 0 && (
+                  <SummaryRow
+                    label={`${checkout.summary.gst} (${checkout.summary.gstIncluded})`}
+                    value={formatInr(gst)}
+                  />
+                )}
+
+                {/* Pre-loved: added on top, so it is a charge, and says so. */}
+                {preLovedLines.length > 0 && (
+                  <div>
+                    <SummaryRow
+                      label={checkout.summary.preLovedGst}
+                      value={`+ ${formatInr(preLovedGstInr)}`}
+                    />
+                    <Type size="xs" tone="subtle">
+                      {checkout.summary.preLovedGstNote}
+                    </Type>
+                  </div>
+                )}
+                {donateInr > 0 && (
+                  <SummaryRow
+                    label={loyalty.checkoutDonate.summaryRupees}
+                    value={formatInr(donateInr)}
+                  />
+                )}
+                {donatePoints > 0 && (
+                  <SummaryRow
+                    label={loyalty.checkoutDonate.summaryPoints(donatePoints)}
+                    value={`${donatePoints} pts`}
+                  />
+                )}
               </Stack>
 
               <Rule />

@@ -224,6 +224,11 @@ export const accountCopy = {
           note: () =>
             'One point for every rupee, in your circle once the buyer receives it. Spend them on Vaapsi pieces.',
         },
+        {
+          id: 'split',
+          label: 'Half and half',
+          note: () => 'Half to your bank account, half as Vaapsi Points.',
+        },
       ],
       checksHeading: 'Before you list it, please confirm',
       checks: [
@@ -249,7 +254,7 @@ export const accountCopy = {
       items: (percent: number, days: number) => [
         `Vaapsi keeps a ${percent}% facilitation fee when it sells.`,
         'Shipping is split 50/50 with the buyer. We email you a prepaid label.',
-        `You are paid about ${days} days after the buyer receives it, to your bank or as Vaapsi Points.`,
+        `You are paid about ${days} days after the buyer receives it: to your bank, as Vaapsi Points, or half of each.`,
         'Buyers are protected: you confirm the piece is undamaged, washed and free of anything harmful.',
       ],
       termsSummary: 'Seller terms and buyer protection',
@@ -257,7 +262,7 @@ export const accountCopy = {
         'List only Vaapsi pieces you bought from us and have received.',
         'Describe the piece honestly and declare every flaw. Declared flaws never lower the price more than undeclared ones found later.',
         'Keep the piece until it sells, then post it within 3 days using the prepaid label.',
-        'If it arrives damaged, dirty or not as described, the buyer gets a full refund and the piece comes back to you; no payout is made.',
+        'If the buyer reports it damaged, dirty or not as described within 48 hours, they get a full refund and the piece comes back to you; no payout is made.',
         'Pre-loved pieces earn no refurbish or Make it your own points.',
         'Draft terms, to be confirmed.',
       ],
@@ -310,10 +315,10 @@ export const accountCopy = {
 } as const
 
 /**
- * Our facilitation fee on a resale, as a percentage. Kanu, Dec 3: 10–15%,
- * number to be set; 15 for now (user, Dec 6).
+ * Our facilitation fee on a resale, as a percentage. Kanu, Dec 3: 10–15%;
+ * 10 to make selling attractive (Kanu, Dec 9 call).
  */
-export const RESALE_COMMISSION_PERCENT = 15
+export const RESALE_COMMISSION_PERCENT = 10
 
 /**
  * Shipping on a pre-loved sale, in paise, split equally between buyer and
@@ -325,7 +330,8 @@ export const RESALE_SHIPPING_SELLER_SHARE = 0.5
 /** Days after the buyer receives it before a bank payout lands. */
 export const RESALE_PAYOUT_DAYS = 7
 
-export type PayoutMethod = 'bank' | 'points'
+/** Bank, points, or half of each (Kanu, Dec 9). */
+export type PayoutMethod = 'bank' | 'points' | 'split'
 
 /** What the seller receives: price, less the fee, less their half of shipping. */
 export function resalePayout(askingInr: number): {

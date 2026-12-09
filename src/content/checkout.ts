@@ -387,6 +387,16 @@ export const checkout = {
     continueAction: 'Keep shopping',
   },
 
+  /** Promo code (user, Dec 9): UI only; the rules are the backend's (lib/promo). */
+  promo: {
+    toggle: 'Have a promo code?',
+    label: 'Promo code',
+    placeholder: 'Enter code',
+    apply: 'Apply',
+    remove: (code: string) => `Remove code ${code}`,
+    summary: (code: string) => `Promo code ${code}`,
+  },
+
   summary: {
     heading: 'Your order',
     /** The line items. A checkout that does not show what is being bought is
@@ -422,6 +432,12 @@ export const checkout = {
      */
     gst: 'GST',
     gstIncluded: 'included',
+    /** Pre-loved (Kanu, Dec 9): GST is added on top, 5% up to ₹2,500, 18% above. */
+    preLovedGst: 'GST on pre-loved',
+    preLovedGstNote: '5% up to ₹2,500, 18% above. Added to the price.',
+    /** The buyer's half of each pre-loved piece's shipping, seller pays the rest. */
+    preLovedShipping: (count: number) =>
+      count === 1 ? 'Pre-loved shipping (your half)' : `Pre-loved shipping × ${count} (your half)`,
 
     total: 'Total',
   },

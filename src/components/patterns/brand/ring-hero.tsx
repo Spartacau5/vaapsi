@@ -33,13 +33,14 @@ import styles from './ring-hero.module.css'
  * Each icon sits just past her fingertip in its pose (`station` in the
  * content). The ring is the one ellipse through those five points, fitted
  * once: centre (741, 455), radii 463 × 411, tilted -2.5°, in the art's own
- * 1670 × 941 units. If a pose is reshot, refit and update RING below.
+ * 1670 × 941 units, then drawn at RING_SCALE so the icons meet her finger.
+ * If a pose is reshot, refit and update RING below.
  *
  * ## Motion
  *
  * Auto-advance pauses while the pointer or focus is on the ring, while the
- * hero is off screen and under reduced motion. The dash pattern travelling
- * round the ring is CSS, stopped by the global reduced-motion rule.
+ * hero is off screen and under reduced motion. The ring itself is a still,
+ * solid line.
  *
  * ## Loading (HERO_ART)
  *
@@ -51,6 +52,26 @@ import styles from './ring-hero.module.css'
  */
 
 const RING = { cx: 741, cy: 455, rx: 463, ry: 411, tilt: -2.5 } as const
+
+/**
+ * The ring drawn smaller than the fitted one (branding team, Dec 9: "bring the
+ * circle closer so her finger touches the icon"). Ring and stations shrink
+ * together about the ring's centre, so every icon stays on the line and moves
+ * in towards her fingertip.
+ */
+const RING_SCALE = 0.875
+
+/** A station's position on the scaled ring, in % of the art. */
+function onRing({ x, y }: { x: number; y: number }) {
+  const ax = (x / 100) * ART_W
+  const ay = (y / 100) * ART_H
+  return {
+    left: ((RING.cx + (ax - RING.cx) * RING_SCALE) / ART_W) * 100,
+    top: ((RING.cy + (ay - RING.cy) * RING_SCALE) / ART_H) * 100,
+  }
+}
+const ART_W = 1670
+const ART_H = 941
 
 export function RingHero() {
   const reduce = useReducedMotion()
@@ -127,28 +148,17 @@ export function RingHero() {
           overflow="visible"
         >
           <g transform={`rotate(${RING.tilt} ${RING.cx} ${RING.cy})`}>
+            {/* One solid line (branding team, Dec 9), no travelling dashes. */}
             <ellipse
               cx={RING.cx}
               cy={RING.cy}
-              rx={RING.rx}
-              ry={RING.ry}
+              rx={RING.rx * RING_SCALE}
+              ry={RING.ry * RING_SCALE}
               fill="none"
               stroke="currentColor"
-              strokeOpacity={0.55}
-              strokeWidth={1.4}
+              strokeOpacity={0.9}
+              strokeWidth={2}
               vectorEffect="non-scaling-stroke"
-            />
-            <ellipse
-              cx={RING.cx}
-              cy={RING.cy}
-              rx={RING.rx}
-              ry={RING.ry}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={3}
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-              className={styles.orbit}
             />
           </g>
         </svg>
@@ -193,8 +203,8 @@ export function RingHero() {
       <div className={cn(styles.copy, 'px-gutter text-brand-ink desktop:px-0')}>
         <div className="mx-auto flex max-w-md flex-col items-center text-center desktop:mx-0 desktop:items-start desktop:text-left">
           {/* The logo lives in the bar above, so the headline leads here. */}
-          <p className="enter text-xs font-semibold uppercase tracking-[0.2em]">{hero.tagline}</p>
-          <h1 className="mt-3 font-display text-[clamp(1.75rem,3vw,3.25rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.01em]">
+          {/* "Sense in style" moved to the splash, under the logo (Dec 9). */}
+          <h1 className="font-display text-[clamp(1.75rem,3vw,3.25rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.01em]">
             {hero.headline.map((line, i) => (
               <span key={line} className="enter block" style={enterAt(i + 1)}>
                 {line}
@@ -244,11 +254,9 @@ function Station({
   const pillar = pillars[id]
   // Labels sit outside the ring: left of the icon on the left-hand stations.
   const leftSide = pillar.station.x < 44
+  const pos = onRing(pillar.station)
   return (
-    <li
-      className={styles.station}
-      style={{ left: `${pillar.station.x}%`, top: `${pillar.station.y}%` }}
-    >
+    <li className={styles.station} style={{ left: `${pos.left}%`, top: `${pos.top}%` }}>
       <a
         href={`#${id}`}
         onPointerEnter={() => onPoint(id)}

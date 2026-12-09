@@ -153,42 +153,86 @@ export const loyalty = {
     using: (points: number) => `Using ${points}`,
     summaryLabel: (points: number) => `Vaapsi Points (${points})`,
   },
+
+  /**
+   * Give to the education fund at checkout (Kanu, Dec 9): points by default;
+   * rupees when there are no points to give. Any amount, in steps of 10.
+   */
+  checkoutDonate: {
+    heading: 'Give to the education fund',
+    lede: 'Every Vaapsi order can help a student. Our partner NGOs run education programmes in 20 schools, reaching 1,000 students.',
+    learnMore: 'See where it goes',
+    points: 'Points',
+    rupees: 'Rupees',
+    modeLabel: 'Give in',
+    amountLabel: (mode: 'points' | 'rupees') =>
+      mode === 'points' ? 'Points to give' : 'Rupees to give',
+    fewer: 'Give 10 less',
+    more: 'Give 10 more',
+    available: (points: number) => `${points} points available`,
+    noPoints: 'No points yet, so you can give in rupees.',
+    summaryPoints: (points: number) => `Points to the education fund (${points})`,
+    summaryRupees: 'Gift to the education fund',
+    thanks: (what: string) => `Thank you. ${what} goes to the education fund.`,
+  },
 } as const
 
+/** Where the fund is reported. */
+export const FUND_HREF = '/sensibility#fund'
+export const DONATE_STEP = 10
+
 /**
- * The education fund, as reported on Our story (/story#fund).
+ * The education fund (Kanu, Dec 9 call). Vaapsi's flagship programme: points
+ * customers give are paid in tranches to partner NGOs who deliver the work,
+ * mostly education, plus circularity and waste. Every partner and payment is
+ * listed openly. Deliberately no "laptops" or "fees" line items: Kanu felt
+ * those invite "who is checking?" questions; the NGO delivers, we report.
  *
- * ⚠️ ILLUSTRATIVE. Made-up figures for the demo, shown as such on the page,
- * until the fund exists and its real numbers are reported.
+ * Real figures from Kanu: 1,000 students in 20 schools across India, 20
+ * programmes with our first partner. `pointsDonated` and `donors` are still
+ * illustrative until the fund is running.
  */
 export const FUND = {
   pointsDonated: 128_450,
-  studentsSupported: 64,
   donors: 2_310,
-  allocations: [
-    { label: 'School and college fees', share: 52 },
-    { label: 'Books and uniforms', share: 23 },
-    { label: 'Laptops and internet', share: 17 },
-    { label: 'Exam and application fees', share: 8 },
+  students: 1_000,
+  schools: 20,
+  programmes: 20,
+  focus: [
+    { label: 'Education in schools', note: 'Programmes run in classrooms by our partners.' },
+    { label: 'Material circularity', note: 'Teaching how things can be kept in use.' },
+    { label: 'Waste management', note: 'Campaigns that take plastic and waste back.' },
   ],
-  updates: [
-    { when: 'Nov 2026', what: 'Term fees for 18 students in Classes 9–12' },
-    { when: 'Sep 2026', what: '24 laptops for first-year college students' },
-    { when: 'Jul 2026', what: 'Books and uniforms for 40 students' },
+  partners: [
+    {
+      name: 'SDC Foundation',
+      fullName: 'Social Development for Communities',
+      place: 'Dehradun, Uttarakhand',
+      url: 'https://www.sdcuk.in/',
+      about:
+        'A non-profit working on climate resilience, waste and the circular economy across Uttarakhand and the Himalaya. Its campaigns, such as Plastic Wapsi Abhiyaan, have run in government schools.',
+      programmes: 20,
+    },
   ],
 } as const
 
 export const fundCopy = {
   eyebrow: 'Sensibility in action',
   title: 'The education fund',
-  lede: 'Points that Vaapsi customers give go to the education of meritorious students and students from economically weaker sections. Here is where they have gone.',
+  lede: 'Points that Vaapsi customers give fund education delivered by our NGO partners: in schools, and on circularity and waste. Every partner, and every payment we make to them, is listed here.',
   donated: 'Points given',
-  students: 'Students supported',
+  students: 'Students reached',
+  schools: 'Schools',
   donors: 'People who gave',
-  allocationsHeading: 'Where it goes',
-  updatesHeading: 'Lately',
+  focusHeading: 'What it funds',
+  partnersHeading: 'Our partners',
+  partnerProgrammes: (n: number) => `${n} programmes with Vaapsi`,
+  partnerVisit: (name: string) => `Visit ${name}`,
+  paymentsHeading: 'Payments to partners',
+  paymentsNote:
+    'Each payment from the fund will be listed here, with the partner and what it paid for.',
   yours: (points: number) => `Including ${points} from you. Thank you.`,
   give: 'Give your points',
   illustrative:
-    'Illustrative figures for the demo. Real numbers will be reported here once the fund is running.',
+    'Students and schools are real figures. Points given and people who gave are illustrative until the fund is running.',
 } as const

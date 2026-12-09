@@ -2,16 +2,17 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { FUND, fundCopy } from '@/content/loyalty'
 import { usePointsStore } from '@/lib/store/points'
 
 /**
- * The education fund's dashboard, on Our story (/story#fund; Kanu, Dec 3): how
- * many points have been given, how many students they reached, where they went
- * and what happened lately.
+ * The education fund's dashboard (Kanu, Dec 3 and Dec 9): points given,
+ * students and schools reached, what it funds, the partner NGOs who deliver
+ * it, and (once there are any) the payments made to them.
  *
- * ⚠️ Illustrative figures (FUND in content/loyalty.ts), and the page says so.
+ * Students and schools are real; points and donors are illustrative (FUND in
+ * content/loyalty.ts), and the page says which is which.
  * What this visitor gave from this device (their "donate" entries) is added to
  * the total, so giving shows up here at once.
  */
@@ -47,10 +48,11 @@ export function EducationFund() {
           {fundCopy.lede}
         </p>
 
-        {/* ---- The three numbers */}
-        <dl className="mt-10 grid gap-6 tablet:grid-cols-3">
+        {/* ---- The numbers */}
+        <dl className="mt-10 grid grid-cols-2 gap-4 desktop:grid-cols-4">
+          <Stat label={fundCopy.students} value={fmt(FUND.students)} />
+          <Stat label={fundCopy.schools} value={fmt(FUND.schools)} />
           <Stat label={fundCopy.donated} value={fmt(FUND.pointsDonated + mine)} />
-          <Stat label={fundCopy.students} value={fmt(FUND.studentsSupported)} />
           <Stat label={fundCopy.donors} value={fmt(FUND.donors + (mine > 0 ? 1 : 0))} />
         </dl>
         {mine > 0 && (
@@ -60,51 +62,64 @@ export function EducationFund() {
         )}
 
         <div className="mt-12 grid gap-12 desktop:grid-cols-2">
-          {/* ---- Where it goes: one bar per use, labelled with its share */}
+          {/* ---- What it funds */}
           <div>
             <h3 className="text-sm font-semibold uppercase tracking-[0.14em]">
-              {fundCopy.allocationsHeading}
+              {fundCopy.focusHeading}
             </h3>
             <ul className="mt-5 space-y-4">
-              {FUND.allocations.map((a) => (
-                <li key={a.label}>
-                  <div className="flex items-baseline justify-between gap-4 text-sm">
-                    <span>{a.label}</span>
-                    <span className="font-semibold tabular-nums">{a.share}%</span>
-                  </div>
-                  <div
+              {FUND.focus.map((f) => (
+                <li key={f.label} className="flex gap-3">
+                  <span
                     aria-hidden
-                    className="mt-1.5 h-2 overflow-hidden rounded-full bg-brand-ink/15"
-                  >
-                    <div
-                      className="h-full rounded-full bg-terracotta"
-                      style={{ width: `${a.share}%` }}
-                    />
+                    className="mt-1.5 size-2.5 shrink-0 rounded-full bg-terracotta"
+                  />
+                  <span>
+                    <span className="block text-sm font-semibold">{f.label}</span>
+                    <span className="block text-sm text-brand-ink-muted">{f.note}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+
+            <h3 className="mt-10 text-sm font-semibold uppercase tracking-[0.14em]">
+              {fundCopy.paymentsHeading}
+            </h3>
+            <p className="mt-3 text-sm text-brand-ink-muted">{fundCopy.paymentsNote}</p>
+          </div>
+
+          {/* ---- Partners, openly */}
+          <div>
+            <h3 className="text-sm font-semibold uppercase tracking-[0.14em]">
+              {fundCopy.partnersHeading}
+            </h3>
+            <ul className="mt-5 space-y-4">
+              {FUND.partners.map((p) => (
+                <li key={p.name} className="rounded-xl bg-brand-ink/10 p-5">
+                  <p className="font-display text-xl font-extrabold uppercase leading-none">
+                    {p.name}
+                  </p>
+                  <p className="mt-1 text-xs text-brand-ink-muted">
+                    {p.fullName} · {p.place}
+                  </p>
+                  <p className="mt-3 text-sm leading-relaxed">{p.about}</p>
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                    <span className="rounded-full bg-terracotta px-3 py-1 text-xs font-semibold text-terracotta-ink">
+                      {fundCopy.partnerProgrammes(p.programmes)}
+                    </span>
+                    <a
+                      href={p.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline"
+                    >
+                      {fundCopy.partnerVisit(p.name)}
+                      <ArrowUpRight className="size-4" aria-hidden />
+                    </a>
                   </div>
                 </li>
               ))}
             </ul>
-          </div>
-
-          {/* ---- Lately */}
-          <div>
-            <h3 className="text-sm font-semibold uppercase tracking-[0.14em]">
-              {fundCopy.updatesHeading}
-            </h3>
-            <ol className="mt-5 space-y-4 border-l border-brand-ink/25 pl-5">
-              {FUND.updates.map((u) => (
-                <li key={u.when} className="relative">
-                  <span
-                    aria-hidden
-                    className="absolute -left-[1.6rem] top-1.5 size-2.5 rounded-full bg-terracotta"
-                  />
-                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand-ink-muted">
-                    {u.when}
-                  </p>
-                  <p className="mt-0.5 text-sm">{u.what}</p>
-                </li>
-              ))}
-            </ol>
           </div>
         </div>
 

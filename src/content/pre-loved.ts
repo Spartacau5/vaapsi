@@ -151,10 +151,10 @@ export const preLoved = {
     heading: 'Buyer protection',
     items: [
       'The seller has confirmed it is undamaged beyond what is listed, will arrive washed and clean, and has nothing harmful added.',
-      'Not as described? Send it back for a full refund.',
+      'Not as described, or damaged in delivery? Tell us within 48 hours for a full refund.',
     ],
     shipping: (half: string) => `Shipping ${half}: your half. The seller pays the other half.`,
-    gst: 'You pay the price, plus GST where it applies.',
+    gst: 'You pay the price plus GST: 5% up to ₹2,500, 18% above.',
   },
 
   /**

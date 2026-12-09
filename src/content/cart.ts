@@ -37,7 +37,7 @@ export const cart = {
      * invoices depends on the merchant-of-record model (PRD Q6) — so the note
      * says what it can stand behind and no more.
      */
-    gstNote: 'Prices include GST where applicable.',
+    gstNote: 'New pieces include GST. Pre-loved pieces have GST added at checkout.',
     total: 'Total',
     excludedNote: (n: number) =>
       `${n === 1 ? 'One piece is' : `${n} pieces are`} unavailable and not included.`,

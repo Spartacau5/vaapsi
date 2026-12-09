@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { axe, toHaveNoViolations } from 'jest-axe'
 import { RefurbishUpload } from '../brand/refurbish-upload'
 import { POINTS, refurbishUploadCopy as copy } from '@/content/brand'
+import { usePieceClaimsStore } from '@/lib/store/piece-claims'
 import { usePointsStore } from '@/lib/store/points'
 
 expect.extend(toHaveNoViolations)
@@ -21,7 +22,10 @@ beforeAll(() => {
 })
 
 beforeEach(() => {
-  act(() => usePointsStore.setState({ entries: [] }))
+  act(() => {
+    usePointsStore.setState({ entries: [] })
+    usePieceClaimsStore.setState({ claims: {} })
+  })
 })
 
 describe('RefurbishUpload', () => {
@@ -63,6 +67,13 @@ describe('RefurbishUpload', () => {
       expect.objectContaining({ reason: 'refurbish', points: POINTS.refurbishUpload }),
     ])
     expect(screen.getByRole('status')).toHaveTextContent(`${POINTS.refurbishUpload} points added`)
+  })
+
+  it('claims the piece, and will not offer it again once it has earned points', async () => {
+    act(() => usePieceClaimsStore.getState().claim('orl_1', 'customise', 100))
+    render(<RefurbishUpload lines={lines} />)
+    expect(screen.getByRole('radio', { name: /Denim shirt/ })).toBeDisabled()
+    expect(screen.getByText(copy.alreadyEarned)).toBeInTheDocument()
   })
 
   it('has no accessibility violations', async () => {

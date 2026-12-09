@@ -1,12 +1,16 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, Scissors, Sparkles, Type as TypeIcon } from 'lucide-react'
-import { LookCycle } from '@/components/patterns/product/look-cycle'
-import { MakeItYoursTerms } from '@/components/patterns/product/make-it-yours-card'
-import { ideas, LOOK_IDEAS, makeItYourOwn, type IdeaId } from '@/content/customise'
+import { ArrowRight, ImagePlus, Scissors, Sparkles, Type as TypeIcon } from 'lucide-react'
+import { PointsBadge } from '@/components/patterns/points-badge'
+import {
+  ideas,
+  MAKE_IT_YOURS_POINTS,
+  makeItYourOwn,
+  SWATCH_IDEAS,
+  type IdeaId,
+} from '@/content/customise'
 import { getProduct } from '@/lib/data'
-import { styledLooksFor } from '@/lib/data/styled-looks'
 
 const copy = makeItYourOwn.page
 
@@ -20,11 +24,11 @@ export const metadata: Metadata = {
  *
  * The product page carries only a teaser (see `MakeItYoursTeaser`); this is
  * where "how do I even do this?" is answered. Opened from a teaser it carries
- * `?piece=<slug>` and leads with that piece made over, so the picture that
- * caught the shopper's eye is the first thing they see again.
+ * `?piece=<slug>`, so "back to the piece" goes to the right place.
  *
- * Order: the promise (with this piece made over, when its pictures exist),
- * how it works, the techniques, the points, where to start, the terms.
+ * Order: the promise, how it works, what others made, ideas, the points and
+ * where to start. No terms (Kanu, Dec 9): just the rule, 100 points once per
+ * piece.
  */
 const ICONS: Partial<Record<IdeaId, typeof Sparkles>> = {
   initials: TypeIcon,
@@ -41,8 +45,7 @@ export default async function MakeItYourOwnPage({
     typeof searchParams.piece === 'string' ? await getProduct(searchParams.piece) : null
   // Only new stock: pre-loved pieces earn nothing for this.
   const piece = product !== null && product.listingType === 'new' ? product : null
-  const looks = piece === null ? [] : styledLooksFor(piece.slug)
-  const techniques = LOOK_IDEAS.map((id) => ideas.find((idea) => idea.id === id)!).filter(
+  const techniques = SWATCH_IDEAS.map((id) => ideas.find((idea) => idea.id === id)!).filter(
     (idea) => idea.image !== undefined,
   )
 
@@ -64,32 +67,28 @@ export default async function MakeItYourOwnPage({
             </p>
           </div>
 
-          {/* This piece made over, or the techniques themselves. */}
+          {/* The techniques themselves. */}
           <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-brand-ink/10">
-            {looks.length > 0 ? (
-              <LookCycle
-                looks={looks}
-                sizes="(min-width: 1024px) 26rem, 100vw"
-                className="absolute inset-0"
-              />
-            ) : (
-              <div className="grid h-full grid-cols-2 grid-rows-2 gap-1">
-                {techniques.map((idea, i) => (
-                  <div key={idea.id} className={i === 0 ? 'relative row-span-2' : 'relative'}>
-                    <Image
-                      src={idea.image!}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1024px) 13rem, 50vw"
-                      className="object-cover"
-                    />
-                    <span className="absolute bottom-2 left-2 rounded-full bg-background/90 px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-ink">
-                      {idea.label}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
+            <div className="grid h-full grid-cols-2 grid-rows-2 gap-1">
+              {techniques.map((idea, i) => (
+                <div key={idea.id} className={i === 0 ? 'relative row-span-2' : 'relative'}>
+                  <Image
+                    src={idea.image!}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1024px) 13rem, 50vw"
+                    className="object-cover"
+                  />
+                  <span className="absolute bottom-2 left-2 rounded-full bg-background/90 px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-ink">
+                    {idea.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <PointsBadge
+              points={MAKE_IT_YOURS_POINTS}
+              className="absolute -right-2 -top-2 desktop:right-4 desktop:top-4"
+            />
           </div>
         </div>
       </section>
@@ -119,6 +118,40 @@ export default async function MakeItYourOwnPage({
             </li>
           ))}
         </ol>
+      </section>
+
+      {/* ---- What others made. Fed by submissions once there is a backend. */}
+      <section
+        aria-labelledby="gallery-heading"
+        className="mx-auto max-w-container px-gutter pb-section-tight"
+      >
+        <h2
+          id="gallery-heading"
+          className="font-display text-[clamp(1.5rem,3vw,2.25rem)] font-extrabold uppercase leading-none text-ink"
+        >
+          {copy.galleryHeading}
+        </h2>
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-muted">{copy.galleryLede}</p>
+        <ul className="mt-8 grid grid-cols-2 gap-4 tablet:grid-cols-4">
+          {[0, 1, 2, 3].map((n) => (
+            <li
+              key={n}
+              className="flex aspect-[4/5] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line-strong bg-surface p-4 text-center"
+            >
+              <ImagePlus className="size-6 text-ink-subtle" strokeWidth={1.25} aria-hidden />
+              {n === 0 ? (
+                <>
+                  <span className="text-sm font-semibold text-ink">{copy.galleryEmpty}</span>
+                  <span className="text-xs leading-snug text-ink-muted">
+                    {copy.galleryEmptyNote}
+                  </span>
+                </>
+              ) : (
+                <span className="sr-only">{copy.galleryEmpty}</span>
+              )}
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* ---- What you can do */}
@@ -163,13 +196,16 @@ export default async function MakeItYourOwnPage({
       </section>
 
       {/* ---- Points, and where to start */}
-      <section className="mx-auto max-w-container px-gutter pb-section-tight">
+      <section className="mx-auto max-w-container px-gutter pb-section">
         <div className="grid gap-4 desktop:grid-cols-2">
           <div className="rounded-2xl bg-brand p-6 text-brand-ink desktop:p-8">
             <h2 className="font-display text-2xl font-extrabold uppercase leading-none">
               {copy.pointsTitle}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-brand-ink-muted">{copy.pointsBody}</p>
+            <p className="mt-4 text-xs font-semibold uppercase tracking-[0.12em]">
+              {makeItYourOwn.rule}
+            </p>
           </div>
           <div className="flex flex-col rounded-2xl border border-line p-6 desktop:p-8">
             <h2 className="font-display text-2xl font-extrabold uppercase leading-none text-ink">
@@ -193,20 +229,6 @@ export default async function MakeItYourOwnPage({
             </div>
           </div>
         </div>
-      </section>
-
-      {/* ---- Terms, in full */}
-      <section
-        aria-labelledby="terms-heading"
-        className="mx-auto max-w-container px-gutter pb-section"
-      >
-        <h2
-          id="terms-heading"
-          className="text-sm font-semibold uppercase tracking-[0.14em] text-ink"
-        >
-          {copy.termsHeading}
-        </h2>
-        <MakeItYoursTerms tone="natural" folded={false} className="mt-4 max-w-2xl" />
       </section>
     </>
   )

@@ -335,7 +335,7 @@ function Donate({
       </div>
 
       <Link
-        href="/story#fund"
+        href="/sensibility#fund"
         className="inline-flex items-center gap-1 text-sm font-semibold text-ink underline underline-offset-4"
       >
         {copy.reportLink}
