@@ -254,6 +254,11 @@ function Station({
   const pillar = pillars[id]
   // Labels sit outside the ring: left of the icon on the left-hand stations.
   const leftSide = pillar.station.x < 44
+  // ...and off the line, which leaves each icon on a slant: above it where the
+  // ring falls away beside the label (the top half), below it where it rises
+  // (the bottom half), centred on the right where it runs straight down. No
+  // backing, so the ring stays one unbroken line (user, Dec 9).
+  const lift = pillar.station.x > 70 ? 'middle' : pillar.station.y < 50 ? 'above' : 'below'
   const pos = onRing(pillar.station)
   return (
     <li className={styles.station} style={{ left: `${pos.left}%`, top: `${pos.top}%` }}>
@@ -281,14 +286,14 @@ function Station({
             // Visible from tablet; on a phone the caption under the headline
             // names the active pillar and the label is for screen readers.
             'sr-only whitespace-nowrap text-[0.7rem] font-bold uppercase leading-tight tracking-[0.04em] text-brand-ink tablet:not-sr-only desktop:text-[0.78rem]',
-            // A soft backing, so where the ring runs under a label it never
-            // cuts through the letters.
-            'tablet:rounded-md tablet:bg-brand/75 tablet:px-2 tablet:py-1 tablet:backdrop-blur-sm',
             // `not-sr-only` resets white-space, so nowrap is restated after it.
-            'tablet:absolute tablet:top-1/2 tablet:-translate-y-1/2 tablet:whitespace-nowrap',
+            'tablet:absolute tablet:whitespace-nowrap',
+            lift === 'middle' && 'tablet:top-1/2 tablet:-translate-y-1/2',
+            lift === 'above' && 'tablet:bottom-[62%]',
+            lift === 'below' && 'tablet:top-[62%]',
             leftSide
-              ? 'text-right tablet:right-full tablet:mr-2'
-              : 'text-left tablet:left-full tablet:ml-2',
+              ? 'text-right tablet:right-full tablet:mr-1.5'
+              : 'text-left tablet:left-full tablet:ml-1.5',
           )}
         >
           {pillar.ring[0]}
