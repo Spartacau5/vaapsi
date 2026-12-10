@@ -216,7 +216,7 @@ export function RingHero() {
               (Kanu, Dec 3). Not a live region: on auto-advance it would
               announce every four seconds. */}
           <p
-            className="enter mt-4 text-sm font-semibold uppercase tracking-caps desktop:mt-6"
+            className="enter mt-4 text-[1.2rem] font-semibold uppercase leading-tight tracking-caps desktop:mt-6 desktop:text-sm"
             style={enterAt(hero.headline.length + 1)}
           >
             {current.ring.join(' ')}

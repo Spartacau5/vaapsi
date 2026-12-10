@@ -41,13 +41,15 @@ export function PointsRedeem({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-4 rounded-xl border border-line p-4">
-      <PointsBadge points={available} prefix="" size="sm" />
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-ink">{copy.available(available)}</p>
-        <p className="text-xs text-ink-muted">{loyalty.balance.spendNote}</p>
+    <div className="flex flex-col gap-4 rounded-xl border border-line p-4 tablet:flex-row tablet:items-center">
+      <div className="flex min-w-0 flex-1 items-center gap-4">
+        <PointsBadge points={available} prefix="" size="sm" />
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-ink">{copy.available(available)}</p>
+          <p className="text-xs text-ink-muted">{loyalty.balance.spendNote}</p>
+        </div>
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-t border-line pt-4 tablet:border-0 tablet:pt-0">
         <Step
           label={copy.fewer}
           disabled={value <= 0}

@@ -51,6 +51,7 @@ export type Pillar = {
   teaser: string
   /** The campaign section on the home page. `id` is its anchor. */
   section: {
+    /** Lines; "|" is an extra break on phones (see BannerHeading). */
     heading: readonly string[]
     body: readonly string[]
     image: string
@@ -89,7 +90,7 @@ export const pillars: Record<PillarId, Pillar> = {
     station: { x: 50.4, y: 5.6 },
     teaser: 'Every garment carries a passport. Scan it and know your denim well.',
     section: {
-      heading: ['Know your', 'denim well.'],
+      heading: ['Know|your', 'denim|well.'],
       body: [
         'Each Vaapsi garment is made using 100% cotton with at least 20% recycled material, and comes with its unique Digital Product Passport.',
         'Scan it to know everything about it, from origin of material to composition, product upcycling possibilities to care instructions, and handling at end of life.',
@@ -97,7 +98,7 @@ export const pillars: Record<PillarId, Pillar> = {
       ],
       image: '/brand/sections/read-the-label.jpg',
       wide: '/brand/sections/wide/read-the-label.jpg',
-      focus: '72%',
+      focus: '100%',
       imageAlt:
         'A model in a denim jacket and jeans stands beside a hanging tag printed with a QR code and the words Scan me',
       actions: [
@@ -145,14 +146,14 @@ export const pillars: Record<PillarId, Pillar> = {
     station: { x: 71.6, y: 39.5 },
     teaser: 'Browse all you want. Wait a month for delivery and take 10% off.',
     section: {
-      heading: ['Good fashion is', 'never in a hurry.'],
+      heading: ['Good|fashion is', 'never|in a hurry.'],
       body: [
         'We urge you to browse all you want, but buy only what you really really like. It’s the least you can do to reduce fashion’s burden on our planet.',
         'Hey, you even get rewarded for delaying your purchase. Need we say more?',
       ],
       image: '/brand/sections/think-first.jpg',
       wide: '/brand/sections/wide/think-first.jpg',
-      focus: '72%',
+      focus: '100%',
       imageAlt: 'A man in denim leans back against a wicker basket, one hand behind his head',
       // One way in (branding team, Dec 9): accessories and home will join
       // Men and Women, and a button each would crowd the section.
@@ -195,14 +196,14 @@ export const pillars: Record<PillarId, Pillar> = {
     station: { x: 66.2, y: 74.9 },
     teaser: 'Repair it, rework it, make it yours. Show us and earn Vaapsi Points.',
     section: {
-      heading: ['A little creativity', 'goes a long way.'],
+      heading: ['A little|creativity', 'goes a|long way.'],
       body: [
         'Extend the life of your Vaapsi garment to avoid purchasing new. Refurbish or repair with the help of your friendly neighbourhood tailor, or on your own.',
         'Share pics of your refurbished garment to earn Vaapsi Points.',
       ],
       image: '/brand/sections/refurbish.jpg',
       wide: '/brand/sections/wide/refurbish.jpg',
-      focus: '72%',
+      focus: '100%',
       imageAlt: 'Hands stitching a denim patch over a worn knee, in green thread',
       actions: [{ label: 'Upload', href: '/refurbish/upload' }],
     },
@@ -243,19 +244,19 @@ export const pillars: Record<PillarId, Pillar> = {
     station: { x: 21.7, y: 73.9 },
     teaser: 'Buy something that was once someone’s favourite. Sell yours on.',
     section: {
-      heading: ['Buy and sell', 'among peeps.'],
+      heading: ['Buy and|sell', 'among|peeps.'],
       body: [
         'It’s difficult to part with a Vaapsi garment before it reaches end-of-life. But in case you wish to, put it on sale here, while it’s still in good condition. Or buy something that was once someone’s favourite.',
         'Share the good feeling, here and now.',
       ],
       image: '/brand/sections/pre-loved.jpg',
       wide: '/brand/sections/wide/pre-loved.jpg',
-      focus: '66%',
+      focus: '20%',
       imageAlt: 'Two friends sitting on the floor, one handing a pair of jeans to the other',
       actions: [
         // One button (branding team, Dec 9); buying and selling are on the
         // pre-loved page itself.
-        { label: 'Go to the pre-loved store', href: '/pre-loved' },
+        { label: 'Pre-loved Store', href: '/pre-loved' },
       ],
     },
     page: {
@@ -279,14 +280,14 @@ export const pillars: Record<PillarId, Pillar> = {
     station: { x: 21.7, y: 23.6 },
     teaser: 'Worn out is not the end. Send it back and it becomes something new.',
     section: {
-      heading: ['Gift your clothes', 'a life after life.'],
+      heading: ['Gift your|clothes', 'a life|after life.'],
       body: [
         'Not all good things come to an end. Some continue spreading joy forever. Just return end-of-life clothes to us for recycling. Save it from going into the landfill.',
         'Earn Vaapsi points every time you do so.',
       ],
       image: '/brand/sections/recycle.jpg',
       wide: '/brand/sections/wide/recycle.jpg',
-      focus: '64%',
+      focus: '30%',
       imageAlt: 'A smiling man carries a basket piled with folded old clothes',
       actions: [{ label: 'Recycle', href: '/recycle/request' }],
     },
@@ -349,11 +350,11 @@ export const storyBands = {
   },
   story: {
     id: 'story',
-    heading: ['The Vaapsi', 'story'],
+    heading: ['The|Vaapsi', 'story'],
     sub: 'A return to what makes sense.',
     image: '/brand/sections/wide/story.jpg',
     imageAlt: 'The Vaapsi infinity mark, sculpted from stitched denim',
-    focus: '75%',
+    focus: '60%',
     tone: 'natural',
     href: '/story',
     cta: 'Read our story',
@@ -402,6 +403,7 @@ export const readTheLabelPage = {
 export const infoPages = {
   sensibility: {
     title: 'Sensibility in action.',
+    banner: ['Sensibility', 'in action.'],
     kicker: 'Sensibility',
     lede: 'Every step towards a brighter tomorrow.',
     body: [
@@ -410,6 +412,30 @@ export const infoPages = {
       'None of it asks you to give anything up. It asks you to choose a little more on purpose.',
     ],
     placeholder: true,
+    /**
+     * Responsible sourcing (user, Dec 10): where the cotton comes from. Only
+     * claims already made elsewhere on the site; suppliers and certificates
+     * are for Kanu to supply.
+     */
+    sourcing: {
+      heading: 'Responsible sourcing',
+      lede: 'What a piece is made of is the first choice we make about it.',
+      points: [
+        {
+          title: '100% cotton',
+          body: 'Every main material in a Vaapsi garment is cotton, which makes it easier to recycle when its life is over.',
+        },
+        {
+          title: 'At least 20% recycled',
+          body: 'Recycled cotton goes into every garment, so a little less is taken from the ground.',
+        },
+        {
+          title: 'On the record',
+          body: 'Each piece’s passport says where its materials came from. Scan the label to read it.',
+        },
+      ],
+      link: { label: 'See how to read the label', href: '/read-the-label' },
+    },
     /**
      * The balance (Kanu, Dec 9): sustainability is an equal balance of people,
      * planet and a business that pays its way. Kamal designs the final visual;
@@ -440,6 +466,8 @@ export const infoPages = {
   },
   story: {
     title: 'A return to what makes sense.',
+    /** The title as banner lines (see BannerHeading). */
+    banner: ['A return|to what', 'makes|sense.'],
     kicker: 'The Vaapsi story',
     lede: 'Vaapsi is more than a fashion brand. It is a movement towards a more conscious relationship with clothing.',
     body: [
@@ -458,6 +486,8 @@ export const infoPages = {
 export const POINTS = {
   refurbishUpload: 100,
   recycleMaxPerPickup: 30,
+  /** What one courier takes from one door (Kanu, Dec 9): the same load, in kilos. */
+  recycleMaxKg: 3,
   /** Points are spent in blocks of this size. */
   redeemStep: 50,
   /** Per item, by type. Vaapsi pieces with zips and buttons removed get the bonus. */
@@ -552,6 +582,24 @@ export const recycleRequestCopy = {
     `${pieces} ${pieces === 1 ? 'piece' : 'pieces'}, collected ${when}. ${points} Vaapsi Points will be credited once the bag reaches us.`,
   doneWhen: { window: 'within 15–30 days', 'next-order': 'with your next Vaapsi delivery' },
   doneBack: 'Back to Vaapsi',
+
+  /** On the order confirmation: hand the bag to the courier who brings the order. */
+  withOrder: {
+    title: 'Send your old clothes back with us',
+    body: (arrival: string, kg: number) =>
+      `The courier bringing this order (${arrival}) can take a bag of old clothes away, any brand, up to ${kg} kg.`,
+    bodyPreLoved:
+      'Your pre-loved piece comes straight from its seller, so we will collect old clothes separately, within 15–30 days.',
+    start: 'Add old clothes',
+    itemsHeading: 'What is in the bag?',
+    weight: (kg: number, max: number) => `About ${kg.toFixed(1)} of ${max} kg`,
+    weightNote: 'An estimate from the pieces you add. No need to weigh anything.',
+    full: (kg: number) => `That is the full ${kg} kg one courier can carry.`,
+    submit: 'Add to my delivery',
+    doneTitle: 'Bag added to your delivery',
+    doneBody: (pieces: number, points: number) =>
+      `Have ${pieces === 1 ? 'the piece' : `the ${pieces} pieces`} ready in a bag when your order arrives. ${points} Vaapsi Points are credited once it reaches us.`,
+  },
 
   /** On the checkout thank-you screen. */
   nudge: {

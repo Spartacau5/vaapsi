@@ -203,13 +203,11 @@ describe('DeliveryOptions', () => {
     expect(screen.getByRole('group', { name: checkout.delivery.waitHeading })).toBeInTheDocument()
   })
 
-  it('keeps both discount tiers inside the wait band, and neither outside it', () => {
+  it('keeps the one discount tier inside the wait band', () => {
     setup()
     const wait = screen.getByRole('group', { name: checkout.delivery.waitHeading })
-    // The grouping is the design: one dial with two positions.
-    expect(within(wait).getAllByRole('radio')).toHaveLength(2)
+    expect(within(wait).getAllByRole('radio')).toHaveLength(1)
     expect(within(wait).getByRole('radio', { name: /10% off/ })).toBeInTheDocument()
-    expect(within(wait).getByRole('radio', { name: /15% off/ })).toBeInTheDocument()
 
     const soon = screen.getByRole('group', { name: checkout.delivery.soonHeading })
     expect(within(soon).queryByRole('radio', { name: /10% off/ })).toBeNull()
@@ -249,9 +247,8 @@ describe('DeliveryOptions', () => {
 
   it('states each saving in rupees, not only as a percentage', () => {
     setup()
-    // 10% and 15% of ₹4,000.
+    // 10% of ₹4,000.
     expect(screen.getByText(checkout.delivery.saves('₹400'))).toBeInTheDocument()
-    expect(screen.getByText(checkout.delivery.saves('₹600'))).toBeInTheDocument()
   })
 
   it('starts on standard, so a discount is always opted into', () => {
@@ -265,9 +262,9 @@ describe('DeliveryOptions', () => {
     render(
       <DeliveryOptions subtotalInr={SUBTOTAL} selected="standard" onChange={onChange} now={NOW} />,
     )
-    await user.click(screen.getByRole('radio', { name: /15% off/ }))
+    await user.click(screen.getByRole('radio', { name: /10% off/ }))
     expect(onChange).toHaveBeenLastCalledWith(
-      expect.objectContaining({ id: 'save15', discountPercent: 15, feeInr: 9_900 }),
+      expect.objectContaining({ id: 'save10', discountPercent: 10, feeInr: 9_900 }),
     )
   })
 
@@ -281,11 +278,10 @@ describe('DeliveryOptions', () => {
 
   it('dates the long wait too, so a month is not left abstract', () => {
     setup()
-    // 28–32 and 38–42 calendar days from Mon 7 Sep 2026. Counted as calendar
+    // 28–32 calendar days from Mon 7 Sep 2026. Counted as calendar
     // days, not working days — "about 30 days" means a month, and 30 working
     // days would quietly be six weeks.
     expect(screen.getByText('Arrives Mon 5 – Fri 9 Oct')).toBeInTheDocument()
-    expect(screen.getByText('Arrives Thu 15 – Mon 19 Oct')).toBeInTheDocument()
   })
 
   it('floors a saving, so rounding never favours us over the shopper', () => {

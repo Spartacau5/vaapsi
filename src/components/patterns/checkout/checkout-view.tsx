@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Ruler } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { ConfirmOrder } from './confirm-order'
 import { DeliveryOptions } from './delivery-options'
 import { MockPayment } from './mock-payment'
@@ -12,8 +13,6 @@ import type { PaymentMethodId } from './mock-payment'
 import { useCart } from '../cart/use-cart'
 import { Col, Container, Grid, Row, Rule, Stack } from '@/components/primitives/layout'
 import { Eyebrow, Type } from '@/components/primitives/type'
-import { PointsBadge } from '../points-badge'
-import { POINTS, recycleRequestCopy } from '@/content/brand'
 import { checkout } from '@/content/checkout'
 import { loyalty, PAISE_PER_POINT, POINT_STEP } from '@/content/loyalty'
 import { spendable, usePool } from '@/lib/store/circle'
@@ -23,11 +22,12 @@ import { formatArrival } from '@/lib/format/arrival'
 import { formatInr } from '@/lib/format/currency'
 import { orderGst, preLovedGst } from '@/lib/format/gst'
 import { returnsCopy } from '@/content/returns'
-import { FundDonation, type DonationMode } from './fund-donation'
+import { FundDonation } from './fund-donation'
 import { PromoCode } from './promo-code'
 import type { PromoResult } from '@/lib/promo'
 import { RESALE_SHIPPING_INR, RESALE_SHIPPING_SELLER_SHARE } from '@/content/account'
 import { useCartStore } from '@/lib/store/cart'
+import { useLastOrderStore } from '@/lib/store/last-order'
 
 /**
  * The checkout page.
@@ -77,14 +77,16 @@ export function CheckoutView() {
   const [delivery, setDelivery] = useState<DeliveryOption>(checkout.delivery.options[0]!)
   const [paymentReady, setPaymentReady] = useState(false)
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId>('card')
-  const [placed, setPlaced] = useState<string | null>(null)
+  const router = useRouter()
+  const placeOrder = useLastOrderStore((state) => state.place)
+  // Paid, on the way to the confirmation: the bag is empty but not "empty".
+  const [placed, setPlaced] = useState(false)
   // Vaapsi Points to spend on this order, from the circle's shared pool.
   const pool = usePool()
   const [pointsWanted, setPointsWanted] = useState(0)
   // Promo code: one per order (lib/promo is a placeholder for the backend).
   const [promo, setPromo] = useState<Extract<PromoResult, { ok: true }> | null>(null)
-  // A gift to the education fund: points by default, rupees with none to give.
-  const [donateMode, setDonateMode] = useState<DonationMode>('points')
+  // A gift to the education fund, in points.
   const [donateAmount, setDonateAmount] = useState(0)
 
   /*
@@ -134,20 +136,12 @@ export function CheckoutView() {
   const pointsUsed = Math.min(pointsWanted, pointsMax)
   const pointsInr = pointsUsed * PAISE_PER_POINT
 
-  // The gift: points come out of what is left in the pool; rupees are added.
+  // The gift comes out of the points left in the pool.
   const pointsLeft = Math.max(0, pool.total - pointsUsed)
-  const giveIn: DonationMode = donateMode === 'points' && pointsLeft > 0 ? 'points' : 'rupees'
-  const donatePoints = giveIn === 'points' ? Math.min(donateAmount, pointsLeft) : 0
-  const donateInr = giveIn === 'rupees' ? donateAmount * PAISE_PER_POINT : 0
+  const donatePoints = Math.min(donateAmount, pointsLeft)
 
   const total =
-    subtotalInr -
-    discount -
-    pointsInr +
-    deliveryFeeInr +
-    preLovedShippingInr +
-    preLovedGstInr +
-    donateInr
+    subtotalInr - discount - pointsInr + deliveryFeeInr + preLovedShippingInr + preLovedGstInr
 
   // New stock: contained in the prices above, not added to them. See the note
   // on the arithmetic — this figure is why the total does not change.
@@ -167,7 +161,7 @@ export function CheckoutView() {
   const paymentLabel =
     checkout.payment.methods.find((entry) => entry.id === paymentMethod)?.label ?? ''
 
-  if (placed !== null) return <Placed reference={placed} />
+  if (placed) return <div className="min-h-[60svh]" aria-busy />
 
   if (!isLoading && lines.length === 0) return <EmptyBag />
 
@@ -252,9 +246,7 @@ export function CheckoutView() {
               <div className="border-t border-line pt-6">
                 <FundDonation
                   pointsAvailable={pointsLeft}
-                  mode={giveIn}
-                  onMode={setDonateMode}
-                  amount={giveIn === 'points' ? donatePoints : donateAmount}
+                  amount={donatePoints}
                   onAmount={setDonateAmount}
                 />
               </div>
@@ -284,8 +276,27 @@ export function CheckoutView() {
                     const ref = reference()
                     if (pointsUsed > 0) pool.spend(pointsUsed, 'redeem', `Order ${ref}`)
                     if (donatePoints > 0) pool.spend(donatePoints, 'donate', `Order ${ref}`)
-                    setPlaced(ref)
+                    placeOrder({
+                      reference: ref,
+                      items: activeLines.map((line) => ({
+                        id: line.id,
+                        title: line.product.title,
+                        detail:
+                          line.selection !== null
+                            ? `${line.selection.colorName} · ${line.selection.sizeLabel}`
+                            : `${line.product.color.name} · ${line.product.size.label}`,
+                        image: line.product.primaryImage.url,
+                        priceInr: line.priceAtAddInr,
+                        preLoved: line.product.listingType !== 'new',
+                      })),
+                      totalInr: total,
+                      paymentLabel,
+                      arrival: arrivalText,
+                      donatedPoints: donatePoints,
+                    })
+                    setPlaced(true)
                     clear()
+                    router.push('/checkout/confirmation')
                   }}
                 />
               </div>
@@ -427,12 +438,6 @@ export function CheckoutView() {
                     </Type>
                   </div>
                 )}
-                {donateInr > 0 && (
-                  <SummaryRow
-                    label={loyalty.checkoutDonate.summaryRupees}
-                    value={formatInr(donateInr)}
-                  />
-                )}
                 {donatePoints > 0 && (
                   <SummaryRow
                     label={loyalty.checkoutDonate.summaryPoints(donatePoints)}
@@ -472,61 +477,6 @@ export function CheckoutView() {
 /** A demo order reference. Not an order number — there is no order. */
 function reference(): string {
   return `VP-DEMO-${Math.floor(Math.random() * 9000 + 1000)}`
-}
-
-function Placed({ reference }: { reference: string }) {
-  return (
-    <Container>
-      <Stack gap={4} className="max-w-measure py-section">
-        <Eyebrow>{checkout.placed.eyebrow}</Eyebrow>
-        <Type as="h1" family="display" size="3xl" weight="heading">
-          {checkout.placed.title}
-        </Type>
-        <Type size="lg" tone="muted">
-          {checkout.placed.body}
-        </Type>
-        <Row gap={2} align="baseline">
-          <Type as="span" size="sm" tone="subtle">
-            {checkout.placed.reference}
-          </Type>
-          <Type as="span" size="sm" numeric weight="emphasis">
-            {reference}
-          </Type>
-        </Row>
-        <Link href="/shop" className="btn-primary mt-4 self-start">
-          {checkout.placed.continueAction}
-        </Link>
-
-        {/*
-          The recycling nudge (Kanu, Dec 3): the moment after paying is when
-          a shopper is thinking about their wardrobe, and the courier bringing
-          this order can take the old clothes away.
-        */}
-        <div className="mt-8 flex items-center gap-5 rounded-2xl bg-brand p-5 text-brand-ink tablet:p-6">
-          <PointsBadge
-            points={POINTS.recycleMaxPerPickup}
-            upTo
-            size="sm"
-            className="tablet:size-20"
-          />
-          <div className="min-w-0">
-            <h2 className="font-display text-xl font-extrabold uppercase leading-none">
-              {recycleRequestCopy.nudge.title}
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-brand-ink-muted">
-              {recycleRequestCopy.nudge.body}
-            </p>
-            <Link
-              href="/recycle/request?from=checkout"
-              className="mt-4 inline-flex h-10 items-center rounded-full bg-terracotta px-5 text-sm font-semibold uppercase tracking-[0.1em] text-terracotta-ink hover:bg-rust"
-            >
-              {recycleRequestCopy.nudge.action}
-            </Link>
-          </div>
-        </div>
-      </Stack>
-    </Container>
-  )
 }
 
 function EmptyBag() {

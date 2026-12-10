@@ -70,24 +70,27 @@ export function MobileNav() {
           <Stack gap={8}>
             {footerNav
               // The main groups above already cover Shop and Vaapsi.
-              .filter((group) => group.heading === 'Help')
+              .filter((group) => group.heading === 'Help' || group.heading === 'Policies')
               .map((group) => (
                 <div key={group.heading}>
                   <Eyebrow>{group.heading}</Eyebrow>
                   <Stack gap={2} as="ul" className="mt-3">
-                    {group.items.map((item) => (
-                      <li key={item.href}>
-                        <Link
-                          href={item.href}
-                          onClick={close}
-                          className="text-sm text-ink-muted transition-colors hover:text-ink"
-                        >
-                          <Type as="span" size="sm" tone="inherit">
-                            {item.label}
-                          </Type>
-                        </Link>
-                      </li>
-                    ))}
+                    {/* Contact us is Help & contact, above. */}
+                    {group.items
+                      .filter((item) => item.href !== '/help')
+                      .map((item) => (
+                        <li key={item.href}>
+                          <Link
+                            href={item.href}
+                            onClick={close}
+                            className="text-sm text-ink-muted transition-colors hover:text-ink"
+                          >
+                            <Type as="span" size="sm" tone="inherit">
+                              {item.label}
+                            </Type>
+                          </Link>
+                        </li>
+                      ))}
                   </Stack>
                 </div>
               ))}

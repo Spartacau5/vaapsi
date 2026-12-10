@@ -79,6 +79,13 @@ export function SiteFooter() {
           <Row gap={4} justify="between">
             <Type size="xs" tone="subtle">
               {footerMeta.copyright(year)}
+              {' · '}
+              <a
+                href={footerMeta.site.href}
+                className="underline-offset-2 transition-colors hover:text-ink hover:underline"
+              >
+                {footerMeta.site.label}
+              </a>
             </Type>
             <Row gap={4} as="ul">
               {(footerNav.find((group) => group.heading === 'Legal')?.items ?? []).map((item) => (

@@ -11,17 +11,19 @@ export type NavItem = {
 }
 
 /**
- * The site's structure (Kanu and the branding team, Dec 9): four places, the
+ * The site's structure (Kanu and the branding team, Dec 9; user, Dec 10): five places, the
  * same in the header, the phone menu and the footer.
  *
  * - **Shop**: new stock by who it is for, and Pre-loved (its own shop and flow,
  *   still never mixed into /shop's grid).
  * - **The Vaapsi way**: the ways, each on its own page, plus Make it your own.
  * - **Sensibility**: its own place, because it is the word Vaapsi uses instead
- *   of "sustainability" and should stand out. With the education fund.
- * - **Our story**: the story, working with us, and help & contact.
+ *   of "sustainability" and should stand out. With responsible sourcing and the
+ *   education fund.
+ * - **Our story**: the story and working with us.
+ * - **Help & contact**: a plain link.
  *
- * The header shows the four words, each opening its children on hover or
+ * The header shows the five words, each opening its children on hover or
  * focus; the phone menu lists the children under each.
  */
 export type NavGroup = NavItem & { items: readonly NavItem[] }
@@ -36,7 +38,6 @@ export const navGroups: readonly NavGroup[] = [
       { label: 'Men', href: '/shop/men' },
       { label: 'Accessories', href: '/shop/accessories' },
       { label: 'Pre-loved', href: '/pre-loved' },
-      { label: 'Sell a piece', href: '/sell' },
     ],
   },
   {
@@ -55,7 +56,8 @@ export const navGroups: readonly NavGroup[] = [
     href: '/sensibility',
     items: [
       { label: 'Sensibility in action', href: '/sensibility' },
-      { label: 'The education fund', href: '/sensibility#fund' },
+      { label: 'Responsible sourcing', href: '/sensibility#sourcing' },
+      { label: 'Education', href: '/sensibility#fund' },
     ],
   },
   {
@@ -64,9 +66,9 @@ export const navGroups: readonly NavGroup[] = [
     items: [
       { label: 'The Vaapsi story', href: '/story' },
       { label: 'Work with us', href: '/story#work-with-us' },
-      { label: 'Help & contact', href: '/help' },
     ],
   },
+  { label: 'Help & contact', href: '/help', items: [] },
 ]
 
 /** The header's top-level links. Their children open as dropdowns. */
@@ -92,7 +94,7 @@ export const navLabels = {
 } as const
 
 /**
- * Three groups and the legal row (which the footer renders on its own, in the
+ * Four groups and the legal row (which the footer renders on its own, in the
  * bottom bar). Was five groups and 23 links.
  */
 export const footerNav: readonly { heading: string; items: readonly NavItem[] }[] = [
@@ -109,9 +111,8 @@ export const footerNav: readonly { heading: string; items: readonly NavItem[] }[
     heading: 'Vaapsi',
     items: [
       { label: 'The Vaapsi way', href: '/the-vaapsi-way' },
-      { label: 'Make it your own', href: '/make-it-your-own' },
       { label: 'Sensibility', href: '/sensibility' },
-      { label: 'Vaapsi Points', href: '/account/points' },
+      { label: 'Loyalty', href: '/account/points' },
       { label: 'Our story', href: '/story' },
     ],
   },
@@ -119,16 +120,21 @@ export const footerNav: readonly { heading: string; items: readonly NavItem[] }[
     heading: 'Help',
     items: [
       { label: 'Contact us', href: '/help' },
-      { label: 'Delivery & returns', href: '/delivery-returns' },
       { label: 'Size guide', href: '/size-guide' },
       { label: 'Track an order', href: '/orders' },
+    ],
+  },
+  {
+    heading: 'Policies',
+    items: [
+      { label: 'Privacy policy', href: '/privacy' },
+      { label: 'Delivery & returns', href: '/delivery-returns' },
     ],
   },
   {
     heading: 'Legal',
     items: [
       { label: 'Terms', href: '/terms' },
-      { label: 'Privacy & cookies', href: '/privacy' },
       { label: 'Grievance officer', href: '/help#grievance' },
     ],
   },
@@ -150,5 +156,6 @@ export const footerMeta = {
     'New pieces include GST; pre-loved pieces have GST added at checkout. Tax invoice issued with every order.',
   gstNoteIsPlaceholder: true,
   paymentMarks: ['UPI', 'Razorpay', 'PayU', 'Net banking', 'Cards'],
-  copyright: (year: number) => `© ${year} Vaapsi. A BTR Global brand.`,
+  copyright: (year: number) => `© ${year} Vaapsi`,
+  site: { label: 'www.vaapsi.com', href: 'https://www.vaapsi.com' },
 } as const

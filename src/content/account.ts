@@ -257,6 +257,11 @@ export const accountCopy = {
         `You are paid about ${days} days after the buyer receives it: to your bank, as Vaapsi Points, or half of each.`,
         'Buyers are protected: you confirm the piece is undamaged, washed and free of anything harmful.',
       ],
+      /** The gate (user, Dec 10): all four ticked before photos open. */
+      gateLede: 'Read and tick each one to start adding photos.',
+      gateProgress: (done: number, total: number) => `${done} of ${total} ticked`,
+      agreed: 'You have agreed to how selling works',
+      locked: 'Tick all the points under “How selling works” to add photos.',
       termsSummary: 'Seller terms and buyer protection',
       terms: [
         'List only Vaapsi pieces you bought from us and have received.',

@@ -59,12 +59,12 @@ export const STARTING_CIRCLE = {
 } as const
 
 export const loyalty = {
-  menuLabel: 'Vaapsi Points',
+  menuLabel: 'Loyalty',
   menuNote: (points: number) => `${points} in your circle`,
 
   page: {
     eyebrow: 'Your account',
-    title: 'Vaapsi Points',
+    title: 'Loyalty',
     lede: 'Points for keeping clothes in use. Spend them on Vaapsi pieces, share them with your circle, or give them to a student.',
     back: 'Your account',
   },
@@ -155,24 +155,19 @@ export const loyalty = {
   },
 
   /**
-   * Give to the education fund at checkout (Kanu, Dec 9): points by default;
-   * rupees when there are no points to give. Any amount, in steps of 10.
+   * Give to the education fund at checkout (Kanu, Dec 9): any amount, in
+   * steps of 10. Points only for now (user, Dec 10).
    */
   checkoutDonate: {
     heading: 'Give to the education fund',
     lede: 'Every Vaapsi order can help a student. Our partner NGOs run education programmes in 20 schools, reaching 1,000 students.',
     learnMore: 'See where it goes',
-    points: 'Points',
-    rupees: 'Rupees',
-    modeLabel: 'Give in',
-    amountLabel: (mode: 'points' | 'rupees') =>
-      mode === 'points' ? 'Points to give' : 'Rupees to give',
+    amountLabel: 'Points to give',
     fewer: 'Give 10 less',
     more: 'Give 10 more',
     available: (points: number) => `${points} points available`,
-    noPoints: 'No points yet, so you can give in rupees.',
+    noPoints: 'No points to give yet. Earn some by repairing or recycling.',
     summaryPoints: (points: number) => `Points to the education fund (${points})`,
-    summaryRupees: 'Gift to the education fund',
     thanks: (what: string) => `Thank you. ${what} goes to the education fund.`,
   },
 } as const

@@ -1,8 +1,8 @@
 import { BrandButton } from './brand-button'
+import { BannerHeading } from './banner-heading'
 import { FullBleedFrame } from './full-bleed-frame'
 import type { Pillar } from '@/content/brand'
 import { cn } from '@/lib/utils'
-import { Reveal } from '@/components/patterns/reveal'
 
 /**
  * One green campaign section: a pillar, told on the brand's own ground.
@@ -35,44 +35,38 @@ export function BrandSection({
       image={section.wide}
       imageAlt={section.imageAlt}
       focus={section.focus}
-    >
-      <Reveal className="max-w-[22rem] desktop:ml-[2%]">
-        <h2
+      heading={
+        <BannerHeading
           id={headingId}
-          className="font-display text-[clamp(1.9rem,3.4vw,3.25rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.01em]"
-        >
-          {section.heading.map((line) => (
-            <span key={line} className="block">
-              {line}
-            </span>
-          ))}
-        </h2>
+          lines={section.heading}
+          className="text-[clamp(1.5rem,6.4vw,3rem)] leading-[0.98] desktop:text-[clamp(1.9rem,3.4vw,3.25rem)]"
+        />
+      }
+    >
+      <div className="space-y-4 text-[0.95rem] leading-relaxed text-brand-ink-muted desktop:mt-6">
+        {section.body.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+      </div>
 
-        <div className="mt-6 space-y-4 text-[0.95rem] leading-relaxed text-brand-ink-muted">
-          {section.body.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
+      {children !== undefined && <div className="mt-8">{children}</div>}
+
+      {showActions && section.actions.length > 0 && (
+        // Side by side, always. On a phone they share the row by label length,
+        // with padding and tracking eased so "Read the label" fits on one line.
+        <div className="mt-8 flex gap-3">
+          {section.actions.map((action, i) => (
+            <BrandButton
+              key={action.href}
+              href={action.href}
+              variant={i === 0 ? 'solid' : 'outline'}
+              className="min-w-0 flex-auto whitespace-nowrap px-4 text-[0.8rem] tracking-[0.08em] tablet:flex-none tablet:px-8 tablet:text-[0.95rem] tablet:tracking-[0.14em]"
+            >
+              {action.label}
+            </BrandButton>
           ))}
         </div>
-
-        {children !== undefined && <div className="mt-8">{children}</div>}
-
-        {showActions && section.actions.length > 0 && (
-          // Side by side, always. On a phone they share the row by label length,
-          // with padding and tracking eased so "Read the label" fits on one line.
-          <div className="mt-8 flex gap-3">
-            {section.actions.map((action, i) => (
-              <BrandButton
-                key={action.href}
-                href={action.href}
-                variant={i === 0 ? 'solid' : 'outline'}
-                className="min-w-0 flex-auto whitespace-nowrap px-4 text-[0.8rem] tracking-[0.08em] tablet:flex-none tablet:px-8 tablet:text-[0.95rem] tablet:tracking-[0.14em]"
-              >
-                {action.label}
-              </BrandButton>
-            ))}
-          </div>
-        )}
-      </Reveal>
+      )}
     </FullBleedFrame>
   )
 }

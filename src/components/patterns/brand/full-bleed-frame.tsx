@@ -1,4 +1,5 @@
 import { FadeImage } from '@/components/primitives/fade-image'
+import { Reveal } from '@/components/patterns/reveal'
 import { PHOTO_QUALITY } from '@/lib/image'
 import { cn } from '@/lib/utils'
 
@@ -11,8 +12,9 @@ import { cn } from '@/lib/utils'
  * (2400 × 1100, wall carried under the copy), so nothing is washed out to make
  * room for text.
  *
- * Phone and tablet: the photograph stacks above the copy, cropped around
- * `focus` so the model stays in frame.
+ * Phone and tablet: the photograph sits on top, cropped around `focus` so the
+ * model stays right of centre, with the heading set on the photo's clear left
+ * side (user, Dec 10). The rest of the copy follows below.
  */
 export function FullBleedFrame({
   id,
@@ -21,6 +23,7 @@ export function FullBleedFrame({
   imageAlt,
   focus,
   tone = 'brand',
+  heading,
   children,
 }: {
   id: string
@@ -31,6 +34,8 @@ export function FullBleedFrame({
   focus: string
   /** brand: Natural copy on green. natural: Forest copy on cream. */
   tone?: 'brand' | 'natural'
+  /** On the photo on a phone; above the copy on a wide screen. */
+  heading: React.ReactNode
   children: React.ReactNode
 }) {
   const brand = tone === 'brand'
@@ -43,7 +48,7 @@ export function FullBleedFrame({
         brand ? 'bg-brand text-brand-ink' : 'bg-natural text-brand-forest',
       )}
     >
-      <div className="relative aspect-[4/3] w-full tablet:aspect-[16/9] desktop:absolute desktop:inset-0 desktop:aspect-auto">
+      <div className="relative aspect-[16/10] w-full tablet:aspect-[16/9] desktop:absolute desktop:inset-0 desktop:aspect-auto">
         <FadeImage
           src={image}
           alt={imageAlt}
@@ -64,8 +69,15 @@ export function FullBleedFrame({
         />
       </div>
 
-      <div className="relative mx-auto max-w-container px-gutter pb-12 pt-2 desktop:flex desktop:min-h-[clamp(36rem,46vw,56rem)] desktop:items-center desktop:py-24">
-        {children}
+      {/* Not positioned below desktop, so the heading's box is placed against
+          the section, whose top is the photograph. */}
+      <div className="mx-auto max-w-container px-gutter pb-12 pt-6 desktop:relative desktop:flex desktop:min-h-[clamp(36rem,46vw,56rem)] desktop:items-center desktop:py-24">
+        <div className="max-w-[22rem] desktop:ml-[2%]">
+          <div className="absolute inset-x-0 top-0 px-gutter pt-[8vw] desktop:static desktop:p-0">
+            {heading}
+          </div>
+          <Reveal>{children}</Reveal>
+        </div>
       </div>
     </section>
   )

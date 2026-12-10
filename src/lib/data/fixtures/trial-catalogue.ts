@@ -251,7 +251,7 @@ export function applyTrialCatalogue(
             kind: 'primary' as const,
             aspectRatio: PORTRAIT_3_4,
           },
-          // Two close-ups cut from the same frame (scripts note in the header)
+          // Close-ups cut from the same frame (scripts note in the header)
           // until the January shoot brings back, side and detail shots.
           {
             id: `img_${piece.slug}_2`,
@@ -264,6 +264,14 @@ export function applyTrialCatalogue(
             id: `img_${piece.slug}_3`,
             url: `/products/${piece.slug}/3-detail.jpg`,
             alt: `Close-up of the ${piece.title.toLowerCase()}'s denim and stitching`,
+            kind: 'detail' as const,
+            aspectRatio: PORTRAIT_3_4,
+          },
+          // Placeholder, so the gallery's row of three is full (user, Dec 10).
+          {
+            id: `img_${piece.slug}_4`,
+            url: `/products/${piece.slug}/4-lower.jpg`,
+            alt: `The lower half of the ${piece.title.toLowerCase()}`,
             kind: 'detail' as const,
             aspectRatio: PORTRAIT_3_4,
           },

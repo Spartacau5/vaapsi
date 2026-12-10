@@ -138,7 +138,7 @@ export const infoPages = {
   },
   privacy: {
     kicker: 'Legal',
-    title: 'Privacy & cookies',
+    title: 'Privacy policy',
     lede: 'What we collect, why, and what you can ask us to do with it.',
     sections: [
       {

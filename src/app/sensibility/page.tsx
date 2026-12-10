@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { EducationFund } from '@/components/patterns/brand/education-fund'
 import { PillarPage } from '@/components/patterns/brand/pillar-page'
 import { infoPages, storyBands } from '@/content/brand'
@@ -12,8 +13,8 @@ export const metadata: Metadata = { title: page.kicker, description: page.lede }
  * Sensibility: its own page and its own place in the menu again (Kanu, Dec 9),
  * because it is the word Vaapsi uses instead of "sustainability", and it
  * should stand out. The banner, what it means, the balance of three (the
- * branding team designs the final visual; this diagram holds its place), and
- * the education fund (#fund).
+ * branding team designs the final visual; this diagram holds its place),
+ * responsible sourcing (#sourcing) and the education fund (#fund).
  */
 export default function SensibilityPage() {
   const b = page.balance
@@ -21,11 +22,13 @@ export default function SensibilityPage() {
     <>
       <PillarPage
         kicker={page.kicker}
-        title={page.title}
+        banner={page.banner}
         lede={page.lede}
         body={page.body}
         image={band.image}
         imageAlt={band.imageAlt}
+        focus={band.focus}
+        tone="natural"
       >
         <section aria-labelledby="balance-heading" className="mt-16">
           <h2
@@ -46,6 +49,30 @@ export default function SensibilityPage() {
               ))}
             </ul>
           </div>
+        </section>
+
+        <section id="sourcing" aria-labelledby="sourcing-heading" className="mt-16 scroll-mt-24">
+          <h2
+            id="sourcing-heading"
+            className="font-display text-[clamp(1.75rem,3vw,2.5rem)] font-extrabold uppercase leading-none text-ink"
+          >
+            {page.sourcing.heading}
+          </h2>
+          <p className="mt-3 max-w-xl text-ink-muted">{page.sourcing.lede}</p>
+          <ul className="mt-8 grid gap-6 tablet:grid-cols-3">
+            {page.sourcing.points.map((point) => (
+              <li key={point.title} className="border-t-2 border-ink pt-4">
+                <h3 className="text-lg font-semibold text-ink">{point.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">{point.body}</p>
+              </li>
+            ))}
+          </ul>
+          <Link
+            href={page.sourcing.link.href}
+            className="mt-6 inline-block text-sm font-semibold text-rust underline underline-offset-4"
+          >
+            {page.sourcing.link.label}
+          </Link>
         </section>
       </PillarPage>
       <EducationFund />

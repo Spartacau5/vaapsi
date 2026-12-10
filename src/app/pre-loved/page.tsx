@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
+import { ChevronDown } from 'lucide-react'
+import { BannerHeading } from '@/components/patterns/brand/banner-heading'
 import { BrandButton } from '@/components/patterns/brand/brand-button'
 import { PillarIcon } from '@/components/patterns/brand/pillar-icon'
 import { ConditionGrades } from '@/components/patterns/pre-loved/condition-grades'
@@ -38,7 +40,7 @@ export default function PreLovedPage({ searchParams }: { searchParams: RawSearch
   return (
     <>
       <section className="relative isolate overflow-hidden bg-brand text-brand-ink">
-        <div className="relative aspect-[16/9] w-full desktop:absolute desktop:inset-y-0 desktop:left-1/2 desktop:right-0 desktop:aspect-auto">
+        <div className="relative aspect-[16/10] w-full tablet:aspect-[16/9] desktop:absolute desktop:inset-y-0 desktop:left-1/2 desktop:right-0 desktop:aspect-auto desktop:w-auto">
           <Image
             src={pillar.section.image}
             alt={pillar.section.imageAlt}
@@ -46,14 +48,16 @@ export default function PreLovedPage({ searchParams }: { searchParams: RawSearch
             priority
             sizes="(min-width: 1024px) 50vw, 100vw"
             quality={PHOTO_QUALITY}
-            className="object-cover"
+            style={{ '--focus': pillar.section.focus } as React.CSSProperties}
+            className="object-cover [object-position:var(--focus)_center] desktop:[object-position:center]"
           />
           <div
             aria-hidden
             className="absolute inset-0 bg-gradient-to-t from-brand via-transparent desktop:bg-gradient-to-r desktop:from-brand desktop:via-brand/20"
           />
         </div>
-        <div className="relative mx-auto max-w-container px-gutter pb-14 pt-6 desktop:flex desktop:min-h-[30rem] desktop:items-center desktop:py-20">
+        {/* Not positioned on a phone, so the title lands on the photograph. */}
+        <div className="mx-auto max-w-container px-gutter pb-14 pt-6 desktop:relative desktop:flex desktop:min-h-[30rem] desktop:items-center desktop:py-20">
           <div className="max-w-lg">
             <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]">
               <span className="flex size-9 items-center justify-center rounded-full bg-terracotta text-terracotta-ink">
@@ -61,9 +65,13 @@ export default function PreLovedPage({ searchParams }: { searchParams: RawSearch
               </span>
               {preLoved.eyebrow}
             </p>
-            <h1 className="mt-5 font-display text-[clamp(2rem,4vw,3.5rem)] font-extrabold uppercase leading-[0.98]">
-              {preLoved.title}
-            </h1>
+            <div className="absolute inset-x-0 top-0 px-gutter pt-[8vw] desktop:static desktop:p-0">
+              <BannerHeading
+                as="h1"
+                lines={pillar.section.heading}
+                className="text-[clamp(1.5rem,6.4vw,3rem)] leading-[0.98] desktop:mt-5 desktop:text-[clamp(2rem,4vw,3.5rem)]"
+              />
+            </div>
             <p className="mt-5 text-base leading-relaxed text-brand-ink-muted">
               {preLoved.standfirst}
             </p>
@@ -119,12 +127,21 @@ export default function PreLovedPage({ searchParams }: { searchParams: RawSearch
                       {String(index + 1).padStart(2, '0')}
                     </Type>
                   </div>
-                  <Type as="h3" family="display" size="lg" weight="heading">
-                    {step.verb}
-                  </Type>
-                  <Type size="sm" tone="muted">
-                    {step.body}
-                  </Type>
+                  {/* Just the step; what it involves is a tap away (user, Dec 10). */}
+                  <details className="group/step">
+                    <summary className="flex cursor-pointer list-none items-start justify-between gap-2 [&::-webkit-details-marker]:hidden">
+                      <Type as="h3" family="display" size="lg" weight="heading">
+                        {step.verb}
+                      </Type>
+                      <ChevronDown
+                        className="mt-1 size-4 shrink-0 text-ink-muted transition-transform group-open/step:rotate-180"
+                        aria-hidden
+                      />
+                    </summary>
+                    <Type size="sm" tone="muted" className="mt-2">
+                      {step.body}
+                    </Type>
+                  </details>
                 </Stack>
               </Col>
             ))}

@@ -14,19 +14,11 @@ expect.extend(toHaveNoViolations)
 describe('FundDonation', () => {
   const copy = loyalty.checkoutDonate
 
-  it('gives points by default, in steps of 10, and links to the fund', async () => {
+  it('gives points, in steps of 10, and links to the fund', async () => {
     const user = userEvent.setup()
     const onAmount = jest.fn()
-    render(
-      <FundDonation
-        pointsAvailable={120}
-        mode="points"
-        onMode={jest.fn()}
-        amount={0}
-        onAmount={onAmount}
-      />,
-    )
-    expect(screen.getByRole('radio', { name: copy.points })).toHaveAttribute('aria-checked', 'true')
+    render(<FundDonation pointsAvailable={120} amount={0} onAmount={onAmount} />)
+    expect(screen.queryByRole('radio')).toBeNull()
     await user.click(screen.getByRole('button', { name: copy.more }))
     expect(onAmount).toHaveBeenCalledWith(10)
     expect(screen.getByRole('link', { name: new RegExp(copy.learnMore) })).toHaveAttribute(
@@ -35,48 +27,27 @@ describe('FundDonation', () => {
     )
   })
 
-  it('offers rupees when there are no points to give', () => {
-    render(
-      <FundDonation
-        pointsAvailable={0}
-        mode="rupees"
-        onMode={jest.fn()}
-        amount={0}
-        onAmount={jest.fn()}
-      />,
-    )
-    expect(screen.getByRole('radio', { name: copy.points })).toBeDisabled()
+  it('is off, and says why, when there are no points to give', () => {
+    render(<FundDonation pointsAvailable={0} amount={0} onAmount={jest.fn()} />)
+    expect(screen.getByLabelText(copy.amountLabel)).toBeDisabled()
+    expect(screen.getByRole('button', { name: copy.more })).toBeDisabled()
     expect(screen.getByText(copy.noPoints)).toBeInTheDocument()
   })
 
   it('never gives more points than there are', async () => {
     const user = userEvent.setup()
     const onAmount = jest.fn()
-    render(
-      <FundDonation
-        pointsAvailable={15}
-        mode="points"
-        onMode={jest.fn()}
-        amount={10}
-        onAmount={onAmount}
-      />,
-    )
+    render(<FundDonation pointsAvailable={15} amount={10} onAmount={onAmount} />)
     expect(screen.getByRole('button', { name: copy.more })).toBeDisabled()
-    await user.clear(screen.getByLabelText(copy.amountLabel('points')))
-    await user.type(screen.getByLabelText(copy.amountLabel('points')), '99')
+    await user.clear(screen.getByLabelText(copy.amountLabel))
+    await user.type(screen.getByLabelText(copy.amountLabel), '99')
     expect(onAmount).toHaveBeenLastCalledWith(15)
   })
 
   it('has no accessibility violations', async () => {
     const { container } = render(
       <main>
-        <FundDonation
-          pointsAvailable={50}
-          mode="points"
-          onMode={jest.fn()}
-          amount={0}
-          onAmount={jest.fn()}
-        />
+        <FundDonation pointsAvailable={50} amount={0} onAmount={jest.fn()} />
       </main>,
     )
     expect(await axe(container)).toHaveNoViolations()

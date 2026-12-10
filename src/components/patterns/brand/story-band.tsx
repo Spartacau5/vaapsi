@@ -1,6 +1,6 @@
 import { ArrowButton } from './brand-button'
+import { BannerHeading } from './banner-heading'
 import { FullBleedFrame } from './full-bleed-frame'
-import { Reveal } from '@/components/patterns/reveal'
 import { cn } from '@/lib/utils'
 
 /**
@@ -38,30 +38,25 @@ export function StoryBand({
       imageAlt={imageAlt}
       focus={focus}
       tone={tone}
-    >
-      <Reveal className="max-w-[22rem] desktop:ml-[2%]">
-        <h2
+      heading={
+        <BannerHeading
           id={headingId}
-          className="font-display text-[clamp(1.9rem,3.4vw,3.25rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.01em]"
-        >
-          {heading.map((line) => (
-            <span key={line} className="block">
-              {line}
-            </span>
-          ))}
-        </h2>
-        <p
-          className={cn(
-            'mt-4 text-base',
-            tone === 'brand' ? 'text-brand-ink-muted' : 'text-brand-forest',
-          )}
-        >
-          {sub}
-        </p>
-        <div className="mt-8">
-          <ArrowButton href={href} label={cta} tone={tone} />
-        </div>
-      </Reveal>
+          lines={heading}
+          className="text-[clamp(1.5rem,6.4vw,3rem)] leading-[0.98] desktop:text-[clamp(1.9rem,3.4vw,3.25rem)]"
+        />
+      }
+    >
+      <p
+        className={cn(
+          'text-base desktop:mt-4',
+          tone === 'brand' ? 'text-brand-ink-muted' : 'text-brand-forest',
+        )}
+      >
+        {sub}
+      </p>
+      <div className="mt-8">
+        <ArrowButton href={href} label={cta} tone={tone} />
+      </div>
     </FullBleedFrame>
   )
 }

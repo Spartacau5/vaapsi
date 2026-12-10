@@ -1,7 +1,9 @@
 import Image from 'next/image'
 import { BrandButton } from './brand-button'
+import { BannerHeading } from './banner-heading'
 import { PillarIcon } from './pillar-icon'
 import { PHOTO_QUALITY } from '@/lib/image'
+import { cn } from '@/lib/utils'
 import type { BrandAction, Pillar } from '@/content/brand'
 
 /**
@@ -10,51 +12,69 @@ import type { BrandAction, Pillar } from '@/content/brand'
  *
  * Branding team (Dec 9): the picture from the home section carries over as the
  * banner at the top of its page, whole and sharp, so the jump from home to the
- * page feels like one place. The words sit under it on green, never blurred
- * over it. Then the explanation on natural: body, numbered steps, children,
+ * page feels like one place. The title is set on the picture's clear left side
+ * (user, Dec 10); the kicker and lede sit under it on green. Then the explanation on natural: body, numbered steps, children,
  * actions.
  */
 export function PillarPage({
   kicker,
-  title,
+  banner,
   lede,
   body,
   steps = [],
   actions = [],
   image,
   imageAlt,
+  focus = '50%',
+  tone = 'brand',
   icon,
   children,
 }: {
   kicker: string
-  title: string
+  /** The title, as lines on the banner (see BannerHeading). */
+  banner: readonly string[]
   lede: string
   body: readonly string[]
   steps?: readonly { title: string; body: string }[]
   actions?: readonly BrandAction[]
-  image?: string
-  imageAlt?: string
+  image: string
+  imageAlt: string
+  /** CSS object-position x for narrow screens. */
+  focus?: string
+  /** The picture's ground: Natural words on green, Forest on cream. */
+  tone?: 'brand' | 'natural'
   icon?: Pillar['icon']
   children?: React.ReactNode
 }) {
   return (
     <>
-      {image !== undefined && (
-        <div className="relative aspect-[16/9] w-full bg-brand desktop:aspect-[2400/900]">
-          <Image
-            src={image}
-            alt={imageAlt ?? ''}
-            fill
-            priority
-            sizes="100vw"
-            quality={PHOTO_QUALITY}
-            className="object-cover"
+      <div className="relative aspect-[16/10] w-full bg-brand tablet:aspect-[16/9] desktop:aspect-[2400/900]">
+        <Image
+          src={image}
+          alt={imageAlt}
+          fill
+          priority
+          sizes="100vw"
+          quality={PHOTO_QUALITY}
+          style={{ '--focus': focus } as React.CSSProperties}
+          className="object-cover [object-position:var(--focus)_center]"
+        />
+        <div
+          className={cn(
+            'absolute inset-0 mx-auto max-w-container px-gutter pt-[8vw] desktop:flex desktop:items-center desktop:pt-0',
+            tone === 'brand' ? 'text-brand-ink' : 'text-brand-forest',
+          )}
+        >
+          <BannerHeading
+            as="h1"
+            lines={banner}
+            className="text-[clamp(1.5rem,6.4vw,3rem)] leading-[0.98] desktop:text-[clamp(2rem,4vw,3.75rem)]"
           />
         </div>
-      )}
+      </div>
 
       <section className="bg-brand text-brand-ink">
-        <div className="mx-auto max-w-container px-gutter py-12 desktop:py-16">
+        <div className="mx-auto max-w-container px-gutter py-8 desktop:py-12">
           <div className="max-w-2xl">
             <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]">
               {icon !== undefined && (
@@ -64,9 +84,6 @@ export function PillarPage({
               )}
               {kicker}
             </p>
-            <h1 className="mt-5 font-display text-[clamp(2rem,4vw,3.5rem)] font-extrabold uppercase leading-[0.98]">
-              {title}
-            </h1>
             <p className="mt-5 text-base leading-relaxed text-brand-ink-muted desktop:text-lg">
               {lede}
             </p>

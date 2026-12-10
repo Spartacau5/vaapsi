@@ -47,10 +47,8 @@ export const checkout = {
    *
    * Two groups, and the split is the whole design.
    *
-   * **Get it soon** — Standard, included. **Wait, and pay less** — two tiers of
-   * the same trade, banded together so they read as one choice with a dial
-   * rather than as two unrelated options competing with Standard. 10% for 30
-   * days, 15% for 40.
+   * **Get it soon** — Standard, included. **Wait, and pay less** — 10% for
+   * 30 days. (A 15% tier for 40 days was dropped: user, Dec 10.)
    *
    * ## Why the discount tiers are grouped
    *
@@ -152,14 +150,6 @@ export const checkout = {
         feeInr: 9_900,
         discountPercent: 10,
         lead: { minDays: 28, maxDays: 32, workingDays: false },
-      },
-      {
-        id: 'save15',
-        group: 'wait',
-        label: '15% off',
-        feeInr: 9_900,
-        discountPercent: 15,
-        lead: { minDays: 38, maxDays: 42, workingDays: false },
       },
     ],
   },
@@ -385,6 +375,22 @@ export const checkout = {
     body: 'This is a demo order, so nothing has actually been charged or dispatched.',
     reference: 'Reference',
     continueAction: 'Keep shopping',
+    purchasesAction: 'Your purchases',
+    nextHeading: 'What happens next',
+    steps: (arrival: string) => [
+      { title: 'We pack your order', body: 'In recycled card and paper tape. Keep the box.' },
+      {
+        title: `It arrives ${arrival}`,
+        body: 'We email a tracking link once it leaves. The courier calls before they come.',
+      },
+      {
+        title: 'Something wrong?',
+        body: 'Report a defect or damage from Your purchases: within 14 days for new pieces, 48 hours for pre-loved.',
+      },
+    ],
+    preLovedNote: 'Posted by its seller',
+    previewNote: 'Preview with a sample order. Nothing here is saved.',
+    noneTitle: 'No recent order',
   },
 
   /** Promo code (user, Dec 9): UI only; the rules are the backend's (lib/promo). */

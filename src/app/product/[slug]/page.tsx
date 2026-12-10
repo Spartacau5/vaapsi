@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Ruler } from 'lucide-react'
+import { ArrowLeft, Ruler } from 'lucide-react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { PassportImpact } from '@/components/patterns/passport/impact'
@@ -179,6 +179,15 @@ export default async function ProductPage({ params }: { params: Params }) {
           __html: JSON.stringify(productJsonLd({ product, passport, seller })),
         }}
       />
+
+      {/* Always in reach on a phone: under the header, above the page. */}
+      <Link
+        href={product.listingType === 'pre_loved' ? '/pre-loved#buy' : '/shop'}
+        className="fixed left-4 top-20 z-30 inline-flex h-10 items-center gap-1.5 rounded-full bg-background/90 pl-3 pr-4 text-sm font-semibold text-ink shadow-overlay active:scale-95 desktop:hidden"
+      >
+        <ArrowLeft className="size-4" aria-hidden />
+        {productPage.backToStore}
+      </Link>
 
       <div className="desktop:grid desktop:grid-cols-2 desktop:items-start">
         <Gallery images={images} sold={sold} productId={product.id} />

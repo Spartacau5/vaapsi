@@ -15,7 +15,13 @@ export const metadata: Metadata = { title: storyPage.navLabel, description: stor
 export default function StoryPage() {
   return (
     <>
-      <PillarPage {...story} image={storyBands.story.image} imageAlt={storyBands.story.imageAlt} />
+      <PillarPage
+        {...story}
+        image={storyBands.story.image}
+        imageAlt={storyBands.story.imageAlt}
+        focus={storyBands.story.focus}
+        tone="natural"
+      />
 
       <section
         id="work-with-us"

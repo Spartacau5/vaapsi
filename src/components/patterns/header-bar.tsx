@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { Menu, Search, ShoppingBag } from 'lucide-react'
 import { Logo } from './logo'
+import { LogoTagline } from './logo-tagline'
 import { ProfileMenu } from './account/profile-menu'
 import { PrimaryNav } from './primary-nav'
 import { CartBadge } from './cart/cart-badge'
@@ -49,14 +50,15 @@ export function HeaderBar({
   )
 
   return (
-    <div className="mx-auto flex h-16 max-w-[66rem] items-center gap-8 px-gutter desktop:h-20">
+    <div className="mx-auto flex h-16 max-w-[74rem] items-center gap-8 px-gutter desktop:h-20">
       {showLogo ? (
         <Link
           href="/"
           aria-label={navLabels.home}
-          className={cn('shrink-0 focus-visible:outline-offset-4', ink)}
+          className={cn('relative shrink-0 focus-visible:outline-offset-4', ink)}
         >
           <Logo decorative className="h-6 desktop:h-8" />
+          <LogoTagline />
         </Link>
       ) : (
         <span aria-hidden className="invisible shrink-0">

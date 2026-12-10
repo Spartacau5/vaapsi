@@ -349,3 +349,47 @@ html:not([data-splash='seen']) .enter-pop {
     opacity: 1;
   }
 }
+
+/* The two-handled price slider: two range inputs stacked on one track. Only
+   the handles take the pointer, so each can be grabbed past the other. */
+.range-dual {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+}
+.range-dual:focus-visible {
+  outline: none;
+}
+.range-dual::-webkit-slider-thumb {
+  appearance: none;
+  pointer-events: auto;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid hsl(var(--ink));
+  border-radius: 9999px;
+  background: hsl(var(--background));
+  cursor: grab;
+}
+.range-dual::-moz-range-thumb {
+  pointer-events: auto;
+  box-sizing: border-box;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid hsl(var(--ink));
+  border-radius: 9999px;
+  background: hsl(var(--background));
+  cursor: grab;
+}
+.range-dual:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid hsl(var(--accent));
+  outline-offset: 2px;
+}
+.range-dual:focus-visible::-moz-range-thumb {
+  outline: 2px solid hsl(var(--accent));
+  outline-offset: 2px;
+}

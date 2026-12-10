@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { Check } from 'lucide-react'
 import { Row, Stack } from '@/components/primitives/layout'
 import { Eyebrow, Type } from '@/components/primitives/type'
@@ -46,7 +47,7 @@ export type FilterControlsProps = {
   /**
    * Which half of the catalogue is being filtered.
    *
-   * `new` gets For / Type / Size / Material / Price. `pre_loved` gets Condition
+   * `new` gets For / Type / Size / Price. `pre_loved` gets Condition
    * as well, because a grade is the first question about a second-hand garment
    * and meaningless on unworn stock.
    */
@@ -162,44 +163,13 @@ export function FilterControls({
         </Stack>
       </FilterGroup>
 
-      {facets.materials.length > 1 && (
-        <FilterGroup label={shop.filters.groups.material}>
-          <Stack gap={2}>
-            {facets.materials.map((facet) => (
-              <CheckboxRow
-                key={facet.value}
-                label={facet.label}
-                count={facet.count}
-                checked={draft.materials.includes(facet.value)}
-                onChange={() =>
-                  onChange({ ...draft, materials: toggle(draft.materials, facet.value) })
-                }
-              />
-            ))}
-          </Stack>
-        </FilterGroup>
-      )}
-
-      <FilterGroup
-        label={shop.filters.groups.price}
-        hint={`${formatInr(facets.priceRangeInr.min, { paise: 'never' })} – ${formatInr(
-          facets.priceRangeInr.max,
-          { paise: 'never' },
-        )}`}
-      >
-        <Row gap={3} wrap={false}>
-          <PriceInput
-            label={shop.filters.priceMin}
-            value={draft.minRupees}
-            onChange={(minRupees) => onChange({ ...draft, minRupees })}
-          />
-          <PriceInput
-            label={shop.filters.priceMax}
-            value={draft.maxRupees}
-            onChange={(maxRupees) => onChange({ ...draft, maxRupees })}
-          />
-        </Row>
-      </FilterGroup>
+      <PriceFilter
+        min={facets.priceRangeInr.min}
+        max={facets.priceRangeInr.max}
+        from={draft.minRupees}
+        to={draft.maxRupees}
+        onChange={(minRupees, maxRupees) => onChange({ ...draft, minRupees, maxRupees })}
+      />
     </Stack>
   )
 }
@@ -278,41 +248,91 @@ function CheckboxRow({
   )
 }
 
-function PriceInput({
-  label,
-  value,
+const PRICE_STEP = 100
+
+/**
+ * Price, as a slider with a handle at each end (user, Dec 10; it was two boxes
+ * to type in). Two native range inputs share one track, so the keyboard and
+ * screen readers get both for free.
+ *
+ * Dragging only moves the handles; the filter is applied on release, since
+ * every change is a navigation on desktop and a count request in the sheet.
+ * A handle resting at its end of the track means "no limit".
+ */
+function PriceFilter({
+  min,
+  max,
+  from,
+  to,
   onChange,
 }: {
-  label: string
-  value: number | null
-  onChange: (value: number | null) => void
+  /** Paise: the cheapest and dearest piece there is. */
+  min: number
+  max: number
+  /** Rupees, or null for no limit. */
+  from: number | null
+  to: number | null
+  onChange: (from: number | null, to: number | null) => void
 }) {
+  const floor = Math.floor(min / 100 / PRICE_STEP) * PRICE_STEP
+  const ceiling = Math.ceil(max / 100 / PRICE_STEP) * PRICE_STEP
+  const clamp = (value: number) => Math.max(floor, Math.min(ceiling, value))
+  const [low, setLow] = useState(clamp(from ?? floor))
+  const [high, setHigh] = useState(clamp(to ?? ceiling))
+
+  // Follow the URL: Clear all, the back button, the sheet reopening.
+  useEffect(() => {
+    setLow(Math.max(floor, Math.min(ceiling, from ?? floor)))
+    setHigh(Math.max(floor, Math.min(ceiling, to ?? ceiling)))
+  }, [from, to, floor, ceiling])
+
+  if (ceiling <= floor) return null
+
+  const commit = () => {
+    const nextFrom = low <= floor ? null : low
+    const nextTo = high >= ceiling ? null : high
+    if (nextFrom !== from || nextTo !== to) onChange(nextFrom, nextTo)
+  }
+  const at = (value: number) => ((value - floor) / (ceiling - floor)) * 100
+  const money = (rupees: number) => formatInr(rupees * 100, { paise: 'never' })
+  const shared = {
+    min: floor,
+    max: ceiling,
+    step: PRICE_STEP,
+    onPointerUp: commit,
+    onKeyUp: commit,
+    onBlur: commit,
+    className: 'range-dual',
+  } as const
+
   return (
-    <label className="min-w-0 flex-1">
-      <Type as="span" size="xs" tone="subtle" className="block pb-1">
-        {label}
-      </Type>
-      <span className="flex items-center gap-1 border border-line px-2 py-1.5 focus-within:border-ink">
-        <Type as="span" size="sm" tone="subtle">
-          {shop.filters.priceUnit}
-        </Type>
-        <input
-          type="number"
-          inputMode="numeric"
-          min={0}
-          value={value ?? ''}
-          onChange={(event) => {
-            const raw = event.target.value
-            if (raw === '') {
-              onChange(null)
-              return
-            }
-            const parsed = Number.parseInt(raw, 10)
-            onChange(Number.isFinite(parsed) && parsed >= 0 ? parsed : null)
-          }}
-          className="w-full min-w-0 bg-transparent text-sm tabular-nums outline-none"
+    <FilterGroup label={shop.filters.groups.price} hint={`${money(low)} – ${money(high)}`}>
+      <div className="relative mx-0.5 h-8">
+        <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-line" />
+        <div
+          className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-ink"
+          style={{ left: `${at(low)}%`, right: `${100 - at(high)}%` }}
         />
-      </span>
-    </label>
+        <input
+          type="range"
+          {...shared}
+          aria-label={shop.filters.priceMin}
+          aria-valuetext={money(low)}
+          value={low}
+          onChange={(event) => setLow(Math.min(Number(event.target.value), high - PRICE_STEP))}
+          // With both handles at the top, the lower one must stay reachable.
+          style={{ zIndex: at(low) > 50 ? 2 : 1 }}
+        />
+        <input
+          type="range"
+          {...shared}
+          aria-label={shop.filters.priceMax}
+          aria-valuetext={money(high)}
+          value={high}
+          onChange={(event) => setHigh(Math.max(Number(event.target.value), low + PRICE_STEP))}
+          style={{ zIndex: 1 }}
+        />
+      </div>
+    </FilterGroup>
   )
 }

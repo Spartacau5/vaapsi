@@ -14,6 +14,7 @@ import {
   ImagePlus,
   Info,
   Layers,
+  Lock,
   Plus,
   Shapes,
   RotateCcw,
@@ -117,12 +118,15 @@ const secondary =
 export function SellFlow({
   line,
   shots,
+  locked = false,
   /** Runs the assessment. Passed in so this component stays presentational. */
   onAssess,
   onSubmit,
 }: {
   line: OrderLine
   shots: readonly ResaleShot[]
+  /** The selling rules are not all ticked yet: photos cannot be added. */
+  locked?: boolean
   onAssess: (input: {
     shotIds: readonly string[]
     declaredFlaws: readonly string[]
@@ -210,6 +214,7 @@ export function SellFlow({
           {step === 'photos' && (
             <PhotoStep
               shots={shots}
+              locked={locked}
               added={added}
               photos={photos}
               sampleImage={line.product.primaryImage.url}
@@ -365,6 +370,7 @@ function StepHeading({ title, lede }: { title: string; lede: string }) {
 
 function PhotoStep({
   shots,
+  locked,
   added,
   photos,
   sampleImage,
@@ -374,6 +380,7 @@ function PhotoStep({
   onContinue,
 }: {
   shots: readonly ResaleShot[]
+  locked: boolean
   added: readonly string[]
   photos: Readonly<Record<string, string>>
   sampleImage: string
@@ -388,7 +395,17 @@ function PhotoStep({
     <section>
       <StepHeading title={accountCopy.sell.photos.heading} lede={accountCopy.sell.photos.lede} />
 
-      <ul className="grid grid-cols-2 gap-4 tablet:grid-cols-3">
+      {locked && (
+        <p
+          id="photos-locked"
+          className="mb-5 flex items-start gap-2 rounded-lg bg-surface px-3 py-2.5 text-sm font-medium text-ink"
+        >
+          <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
+          {accountCopy.sell.rules.locked}
+        </p>
+      )}
+
+      <ul className={cn('grid grid-cols-2 gap-4 tablet:grid-cols-3', locked && 'opacity-50')}>
         {shots.map((shot) => {
           const isAdded = added.includes(shot.id)
           const photo = photos[shot.id]
@@ -424,7 +441,8 @@ function PhotoStep({
                 {/* The whole tile is the upload control when empty. */}
                 <label
                   className={cn(
-                    'absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-3 p-4 text-center focus-within:outline focus-within:outline-2 focus-within:-outline-offset-4 focus-within:outline-ink',
+                    'absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center focus-within:outline focus-within:outline-2 focus-within:-outline-offset-4 focus-within:outline-ink',
+                    locked ? 'cursor-not-allowed' : 'cursor-pointer',
                     isAdded &&
                       'opacity-0 transition-opacity focus-within:bg-ink/50 focus-within:opacity-100 group-hover:bg-ink/50 group-hover:opacity-100',
                   )}
@@ -456,6 +474,8 @@ function PhotoStep({
                     type="file"
                     accept="image/*"
                     capture="environment"
+                    disabled={locked}
+                    aria-describedby={locked ? 'photos-locked' : undefined}
                     className="sr-only"
                     onChange={async (event) => {
                       const file = event.target.files?.[0]
@@ -507,8 +527,9 @@ function PhotoStep({
               {!isAdded && (
                 <button
                   type="button"
+                  disabled={locked}
                   onClick={() => onToggle(shot.id)}
-                  className="mt-1 self-start text-xs text-ink-subtle underline underline-offset-2 hover:text-ink"
+                  className="mt-1 self-start text-xs text-ink-subtle underline underline-offset-2 hover:text-ink disabled:cursor-not-allowed"
                 >
                   {accountCopy.sell.photos.simulate}
                   <span className="sr-only">{`: ${shot.label}`}</span>
@@ -522,7 +543,12 @@ function PhotoStep({
       <p className="mt-6 text-xs text-ink-subtle">{accountCopy.sell.photos.simulateNote}</p>
 
       <div className="mt-8 flex flex-wrap items-center gap-4">
-        <button type="button" onClick={onContinue} disabled={!canContinue} className={primary}>
+        <button
+          type="button"
+          onClick={onContinue}
+          disabled={locked || !canContinue}
+          className={primary}
+        >
           Continue
           <ArrowRight className="size-4" aria-hidden />
         </button>
@@ -1559,31 +1585,84 @@ export function SellerTerms({ className }: { className?: string }) {
 }
 
 /**
- * "How selling works": folded into a button at the top right of the sell page
- * (Kanu, Dec 9). The flow comes first; the rules are one tap away for anyone
- * who wants them, rather than a block to read before starting.
+ * "How selling works", as a gate (user, Dec 10): four short rules, each with a
+ * checkbox the seller ticks, before the photo step unlocks. Open until then, so
+ * it cannot be missed; once all four are ticked it folds to one line that can
+ * be opened again. Unticking one locks the photos again.
  */
-export function SellingRules() {
+export function SellingRules({ onAgreedChange }: { onAgreedChange?: (agreed: boolean) => void }) {
   const rules = accountCopy.sell.rules
+  const items = rules.items(RESALE_COMMISSION_PERCENT, RESALE_PAYOUT_DAYS)
+  const [ticked, setTicked] = useState<readonly string[]>([])
+  const [open, setOpen] = useState(true)
+  const agreed = ticked.length === items.length
+
+  function toggle(item: string) {
+    const next = ticked.includes(item) ? ticked.filter((x) => x !== item) : [...ticked, item]
+    setTicked(next)
+    const nowAgreed = next.length === items.length
+    if (nowAgreed) setOpen(false)
+    if (nowAgreed !== agreed) onAgreedChange?.(nowAgreed)
+  }
+
   return (
-    <details className="group/rules self-end rounded-xl open:w-full open:border open:border-line open:bg-surface open:p-5">
-      <summary className="ml-auto flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-full border border-line-strong px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-ink group-open/rules:ml-0 group-open/rules:border-0 group-open/rules:px-0 group-open/rules:py-0 [&::-webkit-details-marker]:hidden">
-        <Info className="size-4 text-ink-muted" aria-hidden />
-        {rules.heading}
-        <ChevronDown
-          className="size-4 transition-transform duration-base group-open/rules:rotate-180"
-          aria-hidden
-        />
-      </summary>
-      <ul className="mt-4 grid gap-2 text-sm text-ink-muted tablet:grid-cols-2">
-        {rules.items(RESALE_COMMISSION_PERCENT, RESALE_PAYOUT_DAYS).map((item) => (
-          <li key={item} className="flex gap-2">
-            <Check className="mt-0.5 size-4 shrink-0 text-positive" aria-hidden />
-            {item}
-          </li>
-        ))}
-      </ul>
-      <SellerTerms className="mt-4" />
-    </details>
+    <section
+      aria-label={rules.heading}
+      className={cn(
+        'rounded-xl border p-5',
+        agreed ? 'border-line bg-background' : 'border-line-strong bg-surface',
+      )}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="selling-rules"
+        onClick={() => setOpen((o) => !o)}
+        className="flex w-full items-center gap-2 text-left text-sm font-semibold text-ink"
+      >
+        {agreed ? (
+          <Check className="size-4 shrink-0 text-positive" strokeWidth={2.5} aria-hidden />
+        ) : (
+          <Info className="size-4 shrink-0 text-ink-muted" aria-hidden />
+        )}
+        {agreed ? rules.agreed : rules.heading}
+        <span className="ml-auto flex items-center gap-2 text-xs font-medium text-ink-muted">
+          <span aria-live="polite">
+            {agreed ? '' : rules.gateProgress(ticked.length, items.length)}
+          </span>
+          <ChevronDown
+            className={cn('size-4 transition-transform', open && 'rotate-180')}
+            aria-hidden
+          />
+        </span>
+      </button>
+
+      <div id="selling-rules" hidden={!open}>
+        <p className="mt-2 text-sm text-ink-muted">{rules.gateLede}</p>
+        <ul className="mt-4 grid gap-2 tablet:grid-cols-2">
+          {items.map((item) => (
+            <li key={item}>
+              <label
+                className={cn(
+                  'flex h-full cursor-pointer gap-3 rounded-lg border bg-background p-3 text-sm transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2',
+                  ticked.includes(item)
+                    ? 'border-positive text-ink'
+                    : 'border-line text-ink-muted hover:border-ink',
+                )}
+              >
+                <input
+                  type="checkbox"
+                  checked={ticked.includes(item)}
+                  onChange={() => toggle(item)}
+                  className="mt-0.5 size-4 shrink-0 accent-[hsl(var(--positive))]"
+                />
+                {item}
+              </label>
+            </li>
+          ))}
+        </ul>
+        <SellerTerms className="mt-4" />
+      </div>
+    </section>
   )
 }

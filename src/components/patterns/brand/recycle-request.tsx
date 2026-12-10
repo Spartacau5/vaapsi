@@ -243,7 +243,7 @@ export function RecycleRequest({ fromCheckout = false }: { fromCheckout?: boolea
   )
 }
 
-function Stepper({
+export function Stepper({
   label,
   value,
   max = 20,

@@ -109,6 +109,7 @@ export const productCard = {
 } as const
 
 export const productPage = {
+  backToStore: 'Back to store',
   colorPicker: colorPickerCopy,
 
   /**

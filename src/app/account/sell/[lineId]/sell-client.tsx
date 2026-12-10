@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { SellFlow, SellingRules } from '@/components/patterns/account/sell-flow'
 import { Stack } from '@/components/primitives/layout'
 import { useListingsStore } from '@/lib/store/listings'
@@ -17,13 +18,15 @@ import type { OrderLine, ResaleAssessment, ResaleShot } from '@/lib/types'
  */
 export function SellClient({ line, shots }: { line: OrderLine; shots: readonly ResaleShot[] }) {
   const addListing = useListingsStore((state) => state.add)
+  const [agreed, setAgreed] = useState(false)
   return (
     <Stack gap={6}>
-      {/* The rules, before any photos (Kanu, Dec 3). */}
-      <SellingRules />
+      {/* The rules, ticked one by one before any photos (Kanu, Dec 3; user, Dec 10). */}
+      <SellingRules onAgreedChange={setAgreed} />
       <SellFlow
         line={line}
         shots={shots}
+        locked={!agreed}
         onAssess={async (input) => {
           const response = await fetch('/api/resale/assess', {
             method: 'POST',

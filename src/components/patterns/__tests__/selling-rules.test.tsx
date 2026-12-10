@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axe, toHaveNoViolations } from 'jest-axe'
-import { PriceStep, SellingRules } from '../account/sell-flow'
+import { PriceStep, SellFlow, SellingRules } from '../account/sell-flow'
 import { BuyerProtection } from '../pre-loved/buyer-protection'
 import {
   accountCopy,
@@ -10,7 +10,7 @@ import {
   resalePayout,
 } from '@/content/account'
 import { preLoved } from '@/content/pre-loved'
-import { assessResale, listResaleShots } from '@/lib/data'
+import { assessResale, getOrderLine, listResaleShots } from '@/lib/data'
 import { formatInr } from '@/lib/format/currency'
 import type { ResaleAssessment } from '@/lib/types'
 
@@ -99,15 +99,49 @@ describe('PriceStep', () => {
 })
 
 describe('SellingRules', () => {
-  it('folds the fee, shipping split and payout behind one button', async () => {
+  const items = accountCopy.sell.rules.items(10, 7)
+
+  it('agrees only once all four rules are ticked, then folds', async () => {
     const user = userEvent.setup()
-    render(<SellingRules />)
-    const first = screen.getByText(accountCopy.sell.rules.items(10, 7)[0]!)
-    expect(first).not.toBeVisible()
-    await user.click(screen.getByText(accountCopy.sell.rules.heading))
-    for (const item of accountCopy.sell.rules.items(10, 7)) {
-      expect(screen.getByText(item)).toBeVisible()
+    const onAgreedChange = jest.fn()
+    render(<SellingRules onAgreedChange={onAgreedChange} />)
+    expect(screen.getAllByRole('checkbox')).toHaveLength(4)
+
+    for (const item of items.slice(0, 3)) {
+      await user.click(screen.getByRole('checkbox', { name: item }))
     }
+    expect(onAgreedChange).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole('checkbox', { name: items[3] }))
+    expect(onAgreedChange).toHaveBeenLastCalledWith(true)
+    expect(screen.getByText(items[0]!)).not.toBeVisible()
+  })
+
+  it('locks again when a rule is unticked', async () => {
+    const user = userEvent.setup()
+    const onAgreedChange = jest.fn()
+    render(<SellingRules onAgreedChange={onAgreedChange} />)
+    for (const item of items) await user.click(screen.getByRole('checkbox', { name: item }))
+    await user.click(
+      screen.getByRole('button', { name: new RegExp(accountCopy.sell.rules.agreed) }),
+    )
+    await user.click(screen.getByRole('checkbox', { name: items[0] }))
+    expect(onAgreedChange).toHaveBeenLastCalledWith(false)
+  })
+})
+
+describe('SellFlow', () => {
+  it('keeps photo uploads off until the rules are agreed', async () => {
+    const shots = await listResaleShots()
+    const found = await getOrderLine('orl_1')
+    const props = { line: found!.line, shots, onAssess: jest.fn(), onSubmit: jest.fn() }
+    const { container, rerender } = render(<SellFlow {...props} locked />)
+    const uploads = () => [...container.querySelectorAll<HTMLInputElement>('input[type=file]')]
+    expect(uploads().every((input) => input.disabled)).toBe(true)
+    expect(screen.getByText(accountCopy.sell.rules.locked)).toBeInTheDocument()
+
+    rerender(<SellFlow {...props} locked={false} />)
+    expect(uploads().some((input) => input.disabled)).toBe(false)
   })
 })
 

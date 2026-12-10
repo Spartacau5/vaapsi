@@ -9,7 +9,7 @@ import { navGroups, navLabels } from '@/content/navigation'
 import { cn } from '@/lib/utils'
 
 /**
- * The header nav: Shop · The Vaapsi way · Sensibility · Our story.
+ * The header nav: Shop · The Vaapsi way · Sensibility · Our story · Help.
  *
  * Each word is a link to its page, and opens its children underneath on hover
  * or keyboard focus (user, Dec 9: proper dropdowns). Only one panel is open at
@@ -38,7 +38,7 @@ export function PrimaryNav({
 
   return (
     <nav aria-label={label} className={className}>
-      <ul className="flex items-center gap-x-7">
+      <ul className="min-[1200px]:gap-x-7 flex items-center gap-x-4">
         {navGroups.map((group) => {
           const active =
             isActive(group, pathname) || group.items.some((item) => isActive(item, pathname))
@@ -63,7 +63,7 @@ export function PrimaryNav({
                 href={group.href}
                 aria-current={isActive(group, pathname) ? 'page' : undefined}
                 className={cn(
-                  'flex items-center gap-1 py-2 text-sm uppercase tracking-[0.14em] underline-offset-8 transition-opacity hover:opacity-70',
+                  'min-[1200px]:text-sm min-[1200px]:tracking-[0.14em] flex items-center gap-1 whitespace-nowrap py-2 text-[0.8rem] uppercase tracking-[0.08em] underline-offset-8 transition-opacity hover:opacity-70',
                   tone === 'brand' ? 'text-brand-ink' : 'text-brand',
                   active && 'underline decoration-1',
                 )}

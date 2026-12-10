@@ -23,7 +23,9 @@ export default function Page() {
       {...pillar.page}
       actions={pillar.page.actions.filter((a) => !a.href.startsWith('/passport'))}
       icon={pillar.icon}
+      banner={pillar.section.heading}
       image={pillar.section.image}
+      focus={pillar.section.focus}
       imageAlt={pillar.section.imageAlt}
     >
       <section
