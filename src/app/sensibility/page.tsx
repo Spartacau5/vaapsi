@@ -23,6 +23,7 @@ export default function SensibilityPage() {
       <PillarPage
         kicker={page.kicker}
         banner={page.banner}
+        bannerSize={band.headingSize}
         lede={page.lede}
         body={page.body}
         image={band.image}

@@ -19,6 +19,7 @@ import type { BrandAction, Pillar } from '@/content/brand'
 export function PillarPage({
   kicker,
   banner,
+  bannerSize,
   lede,
   body,
   steps = [],
@@ -33,6 +34,8 @@ export function PillarPage({
   kicker: string
   /** The title, as lines on the banner (see BannerHeading). */
   banner: readonly string[]
+  /** See BannerHeading's `size`. */
+  bannerSize?: number
   lede: string
   body: readonly string[]
   steps?: readonly { title: string; body: string }[]
@@ -68,7 +71,8 @@ export function PillarPage({
           <BannerHeading
             as="h1"
             lines={banner}
-            className="text-[clamp(1.5rem,6.4vw,3rem)] leading-[0.98] desktop:text-[clamp(2rem,4vw,3.75rem)]"
+            size={bannerSize}
+            className="leading-[0.98] desktop:text-[clamp(2rem,4vw,3.75rem)]"
           />
         </div>
       </div>

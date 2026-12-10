@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils'
 export function StoryBand({
   id,
   heading,
+  headingSize,
   sub,
   image,
   imageAlt,
@@ -21,6 +22,8 @@ export function StoryBand({
 }: {
   id: string
   heading: readonly string[]
+  /** See BannerHeading's `size`. */
+  headingSize?: number
   sub: string
   image: string
   imageAlt: string
@@ -42,7 +45,8 @@ export function StoryBand({
         <BannerHeading
           id={headingId}
           lines={heading}
-          className="text-[clamp(1.5rem,6.4vw,3rem)] leading-[0.98] desktop:text-[clamp(1.9rem,3.4vw,3.25rem)]"
+          size={headingSize}
+          className="leading-[0.98] desktop:text-[clamp(1.9rem,3.4vw,3.25rem)]"
         />
       }
     >

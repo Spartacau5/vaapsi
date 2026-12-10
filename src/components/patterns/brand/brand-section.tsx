@@ -39,7 +39,8 @@ export function BrandSection({
         <BannerHeading
           id={headingId}
           lines={section.heading}
-          className="text-[clamp(1.5rem,6.4vw,3rem)] leading-[0.98] desktop:text-[clamp(1.9rem,3.4vw,3.25rem)]"
+          size={section.headingSize}
+          className="leading-[0.98] desktop:text-[clamp(1.9rem,3.4vw,3.25rem)]"
         />
       }
     >

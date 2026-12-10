@@ -13,6 +13,7 @@ export default function Page() {
       {...pillar.page}
       icon={pillar.icon}
       banner={pillar.section.heading}
+      bannerSize={pillar.section.headingSize}
       image={pillar.section.image}
       focus={pillar.section.focus}
       imageAlt={pillar.section.imageAlt}

@@ -69,7 +69,7 @@ export default function PreLovedPage({ searchParams }: { searchParams: RawSearch
               <BannerHeading
                 as="h1"
                 lines={pillar.section.heading}
-                className="text-[clamp(1.5rem,6.4vw,3rem)] leading-[0.98] desktop:mt-5 desktop:text-[clamp(2rem,4vw,3.5rem)]"
+                className="leading-[0.98] desktop:mt-5 desktop:text-[clamp(2rem,4vw,3.5rem)]"
               />
             </div>
             <p className="mt-5 text-base leading-relaxed text-brand-ink-muted">

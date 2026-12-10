@@ -53,6 +53,8 @@ export type Pillar = {
   section: {
     /** Lines; "|" is an extra break on phones (see BannerHeading). */
     heading: readonly string[]
+    /** Its size on phones, in vw, where the photo has room for more than the usual. */
+    headingSize?: number
     body: readonly string[]
     image: string
     imageAlt: string
@@ -91,6 +93,7 @@ export const pillars: Record<PillarId, Pillar> = {
     teaser: 'Every garment carries a passport. Scan it and know your denim well.',
     section: {
       heading: ['Know|your', 'denim|well.'],
+      headingSize: 9.8,
       body: [
         'Each Vaapsi garment is made using 100% cotton with at least 20% recycled material, and comes with its unique Digital Product Passport.',
         'Scan it to know everything about it, from origin of material to composition, product upcycling possibilities to care instructions, and handling at end of life.',
@@ -281,6 +284,7 @@ export const pillars: Record<PillarId, Pillar> = {
     teaser: 'Worn out is not the end. Send it back and it becomes something new.',
     section: {
       heading: ['Gift your|clothes', 'a life|after life.'],
+      headingSize: 8.4,
       body: [
         'Not all good things come to an end. Some continue spreading joy forever. Just return end-of-life clothes to us for recycling. Save it from going into the landfill.',
         'Earn Vaapsi points every time you do so.',
@@ -340,6 +344,7 @@ export const storyBands = {
   sensibility: {
     id: 'sensibility',
     heading: ['Sensibility', 'in action'],
+    headingSize: 10.2,
     sub: 'Every step towards a brighter tomorrow.',
     image: '/brand/sections/wide/sensibility.jpg',
     imageAlt: 'Frayed denim offcuts piled on a warm beige ground',
