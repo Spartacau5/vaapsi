@@ -56,6 +56,9 @@ export const colorPickerCopy = {
   label: 'Colour',
   sizeLabel: 'Size',
   sizeUnchosen: 'Choose a size',
+  pickSize: 'Pick a size first',
+  /** Headings over the two size rows of a unisex piece. */
+  fit: { women: "Women's sizes", men: "Men's sizes" },
   /** Spoken name for a swatch that cannot be picked. */
   soldOutOption: (name: string) => `${name} — sold out`,
   colorSoldOut: 'This colour is sold out. Pick another to see its sizes.',
@@ -86,6 +89,10 @@ export const productCard = {
    */
   addToCart: 'Add to cart',
   pickSize: 'Pick a size',
+  /** On the photograph of a piece listed under both women and men. */
+  unisex: 'Unisex',
+  /** Short headings over a unisex card's two size rows. */
+  fit: { women: 'Women', men: 'Men' },
   /** Names the inline controls for a screen reader, so they are not orphaned. */
   choiceGroup: (name: string) => `Choose a colour and size for ${name}`,
   /** The heart on the photograph. Favourites, never the cart. */

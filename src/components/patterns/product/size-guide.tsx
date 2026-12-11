@@ -42,18 +42,19 @@ import type { SizeChartId } from '@/content/size-guide'
  * `content/size-guide.ts` for the full warning.
  */
 export function SizeGuide({
-  chartId,
+  chartIds,
   /** The garment's own flat measurements, rendered on the server. */
   garmentPanel,
   /** Pre-loved garments run no ladder — see `oneOfOneNote`. */
   oneOfOne = false,
 }: {
-  chartId: SizeChartId
+  /** One chart, or two (women's and men's) on a unisex piece. */
+  chartIds: readonly SizeChartId[]
   garmentPanel?: React.ReactNode
   oneOfOne?: boolean
 }) {
   const [open, setOpen] = useState(false)
-  const chart = sizeCharts.find((candidate) => candidate.id === chartId) ?? sizeCharts[0]!
+  const charts = sizeCharts.filter((candidate) => chartIds.includes(candidate.id))
 
   const tabs: TabItem[] = [
     {
@@ -65,7 +66,12 @@ export function SizeGuide({
             {oneOfOne ? sizeGuide.oneOfOneNote : sizeGuide.standfirst}
           </Type>
 
-          <ChartTable chart={chart} />
+          {charts.map((chart) => (
+            <Stack key={chart.id} gap={2}>
+              {charts.length > 1 && <Eyebrow as="h3">{chart.label}</Eyebrow>}
+              <ChartTable chart={chart} />
+            </Stack>
+          ))}
 
           <Stack gap={2} className="border-t border-line pt-5">
             <Eyebrow as="h3">{sizeGuide.howToMeasure.title}</Eyebrow>

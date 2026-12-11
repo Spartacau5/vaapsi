@@ -1,4 +1,4 @@
-import type { ProductCategory } from '@/lib/types'
+import type { Product, ProductCategory } from '@/lib/types'
 
 /**
  * ============================================================================
@@ -111,6 +111,14 @@ export const sizeCharts: readonly SizeChart[] = [
  */
 export function chartForCategory(category: ProductCategory): SizeChartId {
   return category === 'bottoms' ? 'bottoms' : 'womenswear'
+}
+
+/** The charts a garment's guide shows: two for one sold in women's and men's sizes. */
+export function chartsFor(
+  product: Pick<Product, 'category' | 'colorVariants'>,
+): readonly SizeChartId[] {
+  const bothLadders = product.colorVariants.some((v) => v.sizes.some((size) => size.fit))
+  return bothLadders ? ['womenswear', 'menswear'] : [chartForCategory(product.category)]
 }
 
 export const sizeGuide = {

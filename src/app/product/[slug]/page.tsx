@@ -24,7 +24,7 @@ import type { TabItem } from '@/components/primitives/tabs'
 import { Eyebrow, Type } from '@/components/primitives/type'
 import { drawers } from '@/content/drawers'
 import { returnsCopy } from '@/content/returns'
-import { chartForCategory } from '@/content/size-guide'
+import { chartsFor } from '@/content/size-guide'
 import { PASSPORT_NAME, passportCopy } from '@/content/passport'
 import { conditionCopy, productPage } from '@/content/product'
 import {
@@ -36,6 +36,7 @@ import {
   listRelatedProducts,
 } from '@/lib/data'
 import { formatMonthYear } from '@/lib/format/date'
+import { isUnisexClothing } from '@/lib/format/size'
 import { orderGalleryImages } from '@/lib/format/images'
 import { productJsonLd, productMetadata } from '@/lib/seo'
 
@@ -190,7 +191,12 @@ export default async function ProductPage({ params }: { params: Params }) {
       </Link>
 
       <div className="desktop:grid desktop:grid-cols-2 desktop:items-start">
-        <Gallery images={images} sold={sold} productId={product.id} />
+        <Gallery
+          images={images}
+          sold={sold}
+          productId={product.id}
+          unisex={isUnisexClothing(product)}
+        />
 
         {/*
           Sticky, and top-aligned rather than centred.
@@ -272,6 +278,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               <Stack gap={3} className="border-t border-line pt-4">
                 {product.colorVariants.length > 0 ? (
                   <ColorPicker
+                    productId={product.id}
                     variants={product.colorVariants}
                     defaultColorSlug={product.color.slug}
                     priceInr={product.priceInr}
@@ -296,7 +303,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                 )}
 
                 <SizeGuide
-                  chartId={chartForCategory(product.category)}
+                  chartIds={chartsFor(product)}
                   garmentPanel={
                     <SizeAndMeasurements size={product.size} measurements={product.measurements} />
                   }
@@ -314,6 +321,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                 productId={product.id}
                 availability={product.availability}
                 oneOfOne={product.listingType === 'pre_loved'}
+                hasChoice={product.colorVariants.length > 0}
               />
 
               {/* The drawers. Everything that used to stack below the fold. */}

@@ -39,6 +39,15 @@ const ALPHA: readonly Size[] = ['XS', 'S', 'M', 'L', 'XL'].map((label) => ({
   system: 'IN' as const,
   normalized: label.toLowerCase(),
 }))
+/** A unisex piece carries both ladders; `fit` keeps a women's M and a men's M apart. */
+const WOMEN_AND_MEN: readonly Size[] = (['women', 'men'] as const).flatMap((group) =>
+  ALPHA.map((size) => ({
+    label: `${group === 'women' ? 'Women' : 'Men'}'s ${size.label}`,
+    system: size.system,
+    normalized: `${group}_${size.normalized}`,
+    fit: { group, label: size.label, normalized: size.normalized },
+  })),
+)
 const WAIST: readonly Size[] = ['28', '30', '32', '34', '36'].map((w) => ({
   label: `W${w}`,
   system: 'IN' as const,
@@ -66,6 +75,10 @@ type TrialPiece = {
    * piece, so picking another wash does not change the photograph yet.
    */
   moreWashes?: readonly Wash[]
+  /** The wash in the photograph, when it is not mid indigo. */
+  wash?: Wash
+  /** Overrides the base product's listing date, e.g. for a later addition. */
+  listedAt?: string
   /**
    * Sold out in every size: shows the shop's "Out of stock" card (greyed,
    * with a back-in-stock bell). The home rows leave sold-out pieces out.
@@ -194,10 +207,25 @@ const TRIAL: readonly TrialPiece[] = [
       'The classic trucker jacket in mid-indigo denim: two flap chest pockets, side pockets and metal buttons. One to keep for years.',
     moreWashes: ['black', 'lightWash'],
   },
+  // Dummy piece (user, Dec 10): placeholder copy, price and photographs, the
+  // last recoloured from the denim shirt's. Sold in women's and men's sizes.
+  {
+    replaces: 'kaveri-chore-jacket',
+    slug: 'denim-overshirt',
+    title: 'Denim overshirt',
+    category: 'tops',
+    subcategory: 'Overshirt',
+    gender: 'unisex',
+    priceRupees: 2_200,
+    sizes: WOMEN_AND_MEN,
+    wash: 'black',
+    listedAt: '2026-12-10T09:00:00.000Z',
+    alt: 'Washed black denim overshirt with one flap pocket and rolled cuffs, on a wooden hanger',
+    description:
+      "An easy overshirt in washed black denim, made for everyone and cut in both women's and men's sizes. Button it up, or layer it open.",
+    measurements: { chest: 112, shoulder: 46, length: 74, sleeveLength: 61 },
+  },
 ]
-
-/** Base `new` stock with no trial piece to stand in for. Hidden for the trial. */
-const RETIRED = new Set(['kaveri-chore-jacket'])
 
 /** Shot ratio of the brand team's hanger frames (1086 × 1448). */
 const PORTRAIT_3_4 = 3 / 4
@@ -214,70 +242,74 @@ export function applyTrialCatalogue(
 ): readonly Product[] {
   const MID_INDIGO = wash
   const bySlug = new Map(TRIAL.map((piece) => [piece.replaces, piece]))
-  return base
-    .filter((product) => !RETIRED.has(product.slug))
-    .map((product) => {
-      const piece = bySlug.get(product.slug)
-      if (piece === undefined) return product
-      const price = rupees(piece.priceRupees)
-      const stock = piece.outOfStock === true ? ('sold' as const) : ('available' as const)
-      const washes = [MID_INDIGO, ...(piece.moreWashes ?? []).map((key) => palette[key])]
-      return {
-        ...product,
-        slug: piece.slug,
-        title: piece.title,
-        description: piece.description,
-        category: piece.category,
-        subcategory: piece.subcategory,
-        gender: piece.gender,
-        color: MID_INDIGO,
-        composition: COMPOSITION,
-        colorVariants: washes.map((color) => ({
-          color,
-          sizes: piece.sizes,
-          availability: stock,
-          priceInr: null,
-          images: [],
-        })),
-        measurements: piece.measurements ?? product.measurements,
-        size: piece.sizes[Math.min(2, piece.sizes.length - 1)] ?? product.size,
-        priceInr: price,
+  return base.map((product) => {
+    const piece = bySlug.get(product.slug)
+    if (piece === undefined) return product
+    const price = rupees(piece.priceRupees)
+    const stock = piece.outOfStock === true ? ('sold' as const) : ('available' as const)
+    const shown = piece.wash === undefined ? MID_INDIGO : palette[piece.wash]
+    const washes = [shown, ...(piece.moreWashes ?? []).map((key) => palette[key])]
+    return {
+      ...product,
+      slug: piece.slug,
+      title: piece.title,
+      description: piece.description,
+      category: piece.category,
+      subcategory: piece.subcategory,
+      gender: piece.gender,
+      color: shown,
+      composition: COMPOSITION,
+      colorVariants: washes.map((color) => ({
+        color,
+        sizes: piece.sizes,
         availability: stock,
-        images: [
-          {
-            id: `img_${piece.slug}_1`,
-            url: `/products/${piece.slug}/1-primary.jpg`,
-            alt: piece.alt,
-            kind: 'primary' as const,
-            aspectRatio: PORTRAIT_3_4,
-          },
-          // Close-ups cut from the same frame (scripts note in the header)
-          // until the January shoot brings back, side and detail shots.
-          {
-            id: `img_${piece.slug}_2`,
-            url: `/products/${piece.slug}/2-upper.jpg`,
-            alt: `Closer view of the ${piece.title.toLowerCase()}`,
-            kind: 'detail' as const,
-            aspectRatio: PORTRAIT_3_4,
-          },
-          {
-            id: `img_${piece.slug}_3`,
-            url: `/products/${piece.slug}/3-detail.jpg`,
-            alt: `Close-up of the ${piece.title.toLowerCase()}'s denim and stitching`,
-            kind: 'detail' as const,
-            aspectRatio: PORTRAIT_3_4,
-          },
-          // Placeholder, so the gallery's row of three is full (user, Dec 10).
-          {
-            id: `img_${piece.slug}_4`,
-            url: `/products/${piece.slug}/4-lower.jpg`,
-            alt: `The lower half of the ${piece.title.toLowerCase()}`,
-            kind: 'detail' as const,
-            aspectRatio: PORTRAIT_3_4,
-          },
-        ],
-      }
-    })
+        priceInr: null,
+        images: [],
+      })),
+      measurements: piece.measurements ?? product.measurements,
+      // The plain ladder's middle: "M", not "Women's M".
+      size:
+        piece.sizes === WOMEN_AND_MEN
+          ? ALPHA[2]!
+          : (piece.sizes[Math.min(2, piece.sizes.length - 1)] ?? product.size),
+      listedAt: piece.listedAt ?? product.listedAt,
+      priceInr: price,
+      availability: stock,
+      images: [
+        {
+          id: `img_${piece.slug}_1`,
+          url: `/products/${piece.slug}/1-primary.jpg`,
+          alt: piece.alt,
+          kind: 'primary' as const,
+          aspectRatio: PORTRAIT_3_4,
+        },
+        // Close-ups cut from the same frame (scripts note in the header)
+        // until the January shoot brings back, side and detail shots.
+        {
+          id: `img_${piece.slug}_2`,
+          url: `/products/${piece.slug}/2-upper.jpg`,
+          alt: `Closer view of the ${piece.title.toLowerCase()}`,
+          kind: 'detail' as const,
+          aspectRatio: PORTRAIT_3_4,
+        },
+        {
+          id: `img_${piece.slug}_3`,
+          url: `/products/${piece.slug}/3-detail.jpg`,
+          alt: `Close-up of the ${piece.title.toLowerCase()}'s denim and stitching`,
+          kind: 'detail' as const,
+          aspectRatio: PORTRAIT_3_4,
+        },
+        // Placeholder, so the gallery's row of three is full (user, Dec 10).
+        {
+          id: `img_${piece.slug}_4`,
+          url: `/products/${piece.slug}/4-lower.jpg`,
+          alt: `The lower half of the ${piece.title.toLowerCase()}`,
+          kind: 'detail' as const,
+          aspectRatio: PORTRAIT_3_4,
+        },
+      ],
+    }
+  })
 }
 
 /** Old slug → trial slug, for fixtures that refer to a product by slug. */

@@ -1,4 +1,4 @@
-import type { Size, SizeSystem } from '@/lib/types'
+import type { Product, Size, SizeSystem } from '@/lib/types'
 
 /**
  * Size conversion across IN / UK / EU / US.
@@ -86,6 +86,21 @@ export function sizeSortIndex(normalized: string): number {
 }
 
 /**
+ * Sizes grouped for a picker: women's then men's on a unisex piece, otherwise
+ * one unnamed group.
+ */
+export function groupSizes(
+  sizes: readonly Size[],
+): readonly { group: 'women' | 'men' | null; sizes: readonly Size[] }[] {
+  return ([null, 'women', 'men'] as const)
+    .map((group) => ({
+      group,
+      sizes: sizes.filter((size) => (size.fit?.group ?? null) === group),
+    }))
+    .filter((entry) => entry.sizes.length > 0)
+}
+
+/**
  * The sizes a product is available in, as one short string for a grid card.
  *
  * New stock carries several sizes across its colourways, so a card that printed
@@ -115,7 +130,10 @@ export function sizeSortIndex(normalized: string): number {
 export function formatSizeRange(sizes: readonly Size[]): string {
   const seen = new Map<string, string>()
   for (const size of sizes) {
-    if (!seen.has(size.normalized)) seen.set(size.normalized, size.label)
+    // Women's and men's ladders collapse to one span: the card only has room
+    // for "XS–XL". The product page splits them.
+    const { normalized, label } = size.fit ?? size
+    if (!seen.has(normalized)) seen.set(normalized, label)
   }
   if (seen.size === 0) return ''
 
@@ -136,4 +154,18 @@ export function formatSizeRange(sizes: readonly Size[]): string {
   return contiguous
     ? `${first.label}–${last.label}`
     : ordered.map((entry) => entry.label).join(', ')
+}
+
+/**
+ * Worth a "Unisex" label: new clothing cut for anyone. Bags and belts are
+ * unisex too, but saying so on one tells nobody anything.
+ */
+export function isUnisexClothing(
+  product: Pick<Product, 'gender' | 'category' | 'listingType'>,
+): boolean {
+  return (
+    product.gender === 'unisex' &&
+    product.category !== 'accessories' &&
+    product.listingType === 'new'
+  )
 }

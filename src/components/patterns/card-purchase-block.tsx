@@ -8,6 +8,7 @@ import { Row, Stack } from '@/components/primitives/layout'
 import { Type } from '@/components/primitives/type'
 import { delivery } from '@/content/delivery'
 import { productCard } from '@/content/product'
+import { groupSizes } from '@/lib/format'
 import { useCartStore } from '@/lib/store/cart'
 import type { Availability, ColorVariant, Paise, Size } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -189,27 +190,39 @@ export function CardPurchaseBlock({
               </Type>
             </p>
           )}
-          <Row gap={1} align="center" wrap>
-            {selected.sizes.map((size: Size) => {
-              const isSelected = size.normalized === sizeNormalized
-              return (
-                <button
-                  key={size.normalized}
-                  type="button"
-                  onClick={() => pickSize(size.normalized)}
-                  aria-pressed={isSelected}
-                  className={cn(
-                    'ease min-w-[2.25rem] rounded-full border px-2.5 py-1 text-xs transition-colors duration-fast',
-                    isSelected
-                      ? 'border-ink bg-ink text-background'
-                      : 'border-line-strong text-ink hover:bg-surface',
-                  )}
-                >
-                  {size.label}
-                </button>
-              )
-            })}
-          </Row>
+          <Stack gap={2}>
+            {groupSizes(selected.sizes).map((entry) => (
+              <Stack key={entry.group ?? 'all'} gap={1}>
+                {entry.group !== null && (
+                  <Type as="p" size="xs" tone="subtle">
+                    {productCard.fit[entry.group]}
+                  </Type>
+                )}
+                <Row gap={1} align="center" wrap>
+                  {entry.sizes.map((size: Size) => {
+                    const isSelected = size.normalized === sizeNormalized
+                    return (
+                      <button
+                        key={size.normalized}
+                        type="button"
+                        onClick={() => pickSize(size.normalized)}
+                        aria-label={size.label}
+                        aria-pressed={isSelected}
+                        className={cn(
+                          'ease min-w-[2.25rem] rounded-full border px-2.5 py-1 text-xs transition-colors duration-fast',
+                          isSelected
+                            ? 'border-ink bg-ink text-background'
+                            : 'border-line-strong text-ink hover:bg-surface',
+                        )}
+                      >
+                        {size.fit?.label ?? size.label}
+                      </button>
+                    )
+                  })}
+                </Row>
+              </Stack>
+            ))}
+          </Stack>
         </div>
       )}
 

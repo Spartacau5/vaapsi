@@ -293,7 +293,9 @@ export const mockAdapter: DataAdapter = {
         product.colorVariants.length > 0
           ? product.colorVariants.flatMap((variant) => variant.sizes)
           : [product.size]
-      for (const size of new Map(offered.map((s) => [s.normalized, s])).values()) {
+      for (const size of new Map(
+        offered.map((s) => s.fit ?? s).map((s) => [s.normalized, s]),
+      ).values()) {
         const existing = sizes.get(size.normalized)
         sizes.set(size.normalized, {
           label: size.label,

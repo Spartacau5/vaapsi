@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { FadeImage } from '@/components/primitives/fade-image'
+import { UnisexLabel } from '../unisex-label'
 import { Lightbox } from './lightbox'
 import { ChevronLeft, ChevronRight, Heart } from 'lucide-react'
 import { Type } from '@/components/primitives/type'
@@ -49,10 +50,13 @@ export function Gallery({
   images,
   sold,
   productId,
+  unisex = false,
 }: {
   images: readonly ProductImage[]
   sold: boolean
   productId: string
+  /** Labels the photograph "Unisex". */
+  unisex?: boolean
 }) {
   const [index, setIndex] = useState(0)
   // The full-screen viewer, opened by a tap on the photograph.
@@ -132,6 +136,8 @@ export function Gallery({
            frame with arrows. Both are the same aspect box, so switching
            breakpoints does not reflow the column. */}
       <div className="group/gallery relative bg-surface">
+        {/* Bottom left: on a phone the back button floats over the top left. */}
+        {unisex && <UnisexLabel className="bottom-4 left-4 desktop:bottom-auto desktop:top-4" />}
         <WishlistButton productId={productId} />
 
         {/* Touch: swipeable */}

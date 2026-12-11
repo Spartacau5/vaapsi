@@ -4,6 +4,7 @@ import { Stack } from '@/components/primitives/layout'
 import { Type } from '@/components/primitives/type'
 import { delivery } from '@/content/delivery'
 import { useCartStore } from '@/lib/store/cart'
+import { useSelectionStore } from '@/lib/store/selection'
 import { useUiStore } from '@/lib/store/ui'
 import type { Availability } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -24,10 +25,10 @@ import { cn } from '@/lib/utils'
  * - `sold` — gone, and the page says the record stays. A sold garment still has
  *   a passport worth reading, which is why this page remains worth being on.
  *
- * Adding writes a product ID and a timestamp to the persisted cart store and
- * nothing else — no price, no availability. Both are resolved fresh on every
- * cart read, which is why a garment that sells while it sits in someone's bag is
- * handled honestly rather than discovered at checkout.
+ * Adding writes the product, and the colour and size where there is a choice,
+ * to the persisted cart store: no price, no availability. Both are resolved
+ * fresh on every cart read, so a garment that sells while it sits in someone's
+ * bag is handled honestly rather than discovered at checkout.
  *
  * The only feedback is the header badge moving. No toast, no flying image, no
  * modal. The button changing to "In your bag" and the count ticking up is the
@@ -37,15 +38,42 @@ export function AddToBag({
   productId,
   availability,
   oneOfOne = true,
+  hasChoice = false,
 }: {
   productId: string
   availability: Availability
   /** Pre-loved is one of one; new stock has sizes and restocks. */
   oneOfOne?: boolean
+  /** The page has a colour and size picker, and a size must be chosen first. */
+  hasChoice?: boolean
 }) {
   const add = useCartStore((state) => state.add)
-  const inBag = useCartStore((state) => state.items.some((item) => item.productId === productId))
+  const picked = useSelectionStore((state) =>
+    hasChoice ? (state.byProduct[productId] ?? null) : null,
+  )
+  const needSize = useSelectionStore((state) => state.needSize)
+  const inBag = useCartStore((state) =>
+    state.items.some(
+      (item) =>
+        item.productId === productId &&
+        (!hasChoice ||
+          ((item.colorSlug ?? null) === (picked?.colorSlug ?? null) &&
+            (item.sizeNormalized ?? null) === (picked?.sizeNormalized ?? null))),
+    ),
+  )
   const openCart = useUiStore((state) => state.openCart)
+
+  function addToBag() {
+    if (!hasChoice) {
+      add(productId)
+      return
+    }
+    if (picked === null || picked.sizeNormalized === null) {
+      needSize(productId)
+      return
+    }
+    add(productId, { colorSlug: picked.colorSlug, sizeNormalized: picked.sizeNormalized })
+  }
 
   if (availability === 'sold') {
     return (
@@ -81,7 +109,7 @@ export function AddToBag({
     <Stack gap={2}>
       <button
         type="button"
-        onClick={() => add(productId)}
+        onClick={addToBag}
         disabled={inBag}
         className={cn(
           'btn btn-block',

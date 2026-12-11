@@ -56,6 +56,12 @@ export type Size = {
   system: SizeSystem
   /** Canonical handle, e.g. `xs`, `s`, `m`, `l`, `xl`, `w28`, `eu38`. */
   normalized: string
+  /**
+   * Only on unisex pieces sold in both ladders. `label` and `normalized` then
+   * name the ladder ("Women's M", `women_m`) so the bag can tell them apart;
+   * these are the size within it ("M", `m`).
+   */
+  fit?: { group: 'women' | 'men'; label: string; normalized: string }
 }
 
 /**

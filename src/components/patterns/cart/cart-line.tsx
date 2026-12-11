@@ -97,11 +97,11 @@ export function CartLine({
 
           <Row gap={2} align="baseline" className="pt-0.5 text-ink-subtle">
             <Type as="span" size="xs" tone="inherit">
-              {line.product.size.label}
+              {line.selection?.sizeLabel ?? line.product.size.label}
             </Type>
             <span aria-hidden>·</span>
             <Type as="span" size="xs" tone="inherit">
-              {line.product.color.name}
+              {line.selection?.colorName ?? line.product.color.name}
             </Type>
             {condition !== null && (
               <>

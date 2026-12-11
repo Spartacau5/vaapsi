@@ -1,11 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ColorSwatch } from '../color-swatch'
 import { Row, Stack } from '@/components/primitives/layout'
 import { Type } from '@/components/primitives/type'
 import { productPage } from '@/content/product'
 import { formatInr } from '@/lib/format/currency'
+import { groupSizes } from '@/lib/format/size'
+import { useSelectionStore } from '@/lib/store/selection'
 import type { ColorVariant, Size } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
@@ -36,22 +38,25 @@ import { cn } from '@/lib/utils'
  * do not include the current selection clears the size rather than silently
  * keeping an impossible pair.
  *
- * ## A note on the bag
+ * ## Unisex pieces
  *
- * The selection here is **local component state and goes no further.** The
- * persisted cart stores a product ID and nothing else (`lib/store/cart`), so
- * there is nowhere to record which colour and size was chosen. Adding a variant
- * ref to `CartItemRef` is the missing piece before new stock can actually be
- * sold; until then this component is an honest picker over an inventory the cart
- * cannot yet express, and the button below it says so.
+ * Sold in both ladders, so the sizes come as two labelled rows, women's and
+ * men's. See `Size.fit`.
+ *
+ * ## The bag
+ *
+ * With a `productId`, the choice is shared with the page's "Add to bag" button
+ * through `lib/store/selection`.
  */
 export function ColorPicker({
+  productId,
   variants,
   /** The colourway a shopper lands on. Defaults to the first available one. */
   defaultColorSlug,
   /** Product-level price, used when a colourway does not override it. */
   priceInr,
 }: {
+  productId?: string
   variants: readonly ColorVariant[]
   defaultColorSlug?: string
   priceInr: number
@@ -64,9 +69,21 @@ export function ColorPicker({
     ) ?? firstSelectable
 
   const [selectedSlug, setSelectedSlug] = useState(initial.color.slug)
-  const [selectedSize, setSelectedSize] = useState<Size | null>(null)
+  const [selectedSize, setSelectedSize] = useState<Size | null>(
+    // One size only (a bag): nothing to choose, so it is already chosen.
+    initial.sizes.length === 1 ? initial.sizes[0]! : null,
+  )
 
   const selected = variants.find((variant) => variant.color.slug === selectedSlug) ?? initial
+
+  const choose = useSelectionStore((state) => state.choose)
+  const askSize = useSelectionStore(
+    (state) => productId !== undefined && state.askSize === productId && selectedSize === null,
+  )
+  const sizeNormalized = selectedSize?.normalized ?? null
+  useEffect(() => {
+    if (productId !== undefined) choose(productId, { colorSlug: selectedSlug, sizeNormalized })
+  }, [choose, productId, selectedSlug, sizeNormalized])
 
   function pick(variant: ColorVariant) {
     setSelectedSlug(variant.color.slug)
@@ -150,33 +167,53 @@ export function ColorPicker({
           </Type>
         </Row>
 
+        {askSize && (
+          <p role="status">
+            <Type as="span" size="xs" tone="accent">
+              {productPage.colorPicker.pickSize}
+            </Type>
+          </p>
+        )}
+
         {selected.sizes.length === 0 ? (
           <Type size="xs" tone="muted">
             {productPage.colorPicker.colorSoldOut}
           </Type>
         ) : (
           <div role="group" aria-label={productPage.colorPicker.sizeLabel}>
-            <Row gap={2} align="center" wrap>
-              {selected.sizes.map((size) => {
-                const isSelected = selectedSize?.normalized === size.normalized
-                return (
-                  <button
-                    key={size.normalized}
-                    type="button"
-                    onClick={() => setSelectedSize(size)}
-                    aria-pressed={isSelected}
-                    className={cn(
-                      'ease h-10 min-w-[3rem] rounded-full border px-4 text-sm transition-colors duration-fast',
-                      isSelected
-                        ? 'border-ink bg-ink text-background'
-                        : 'border-line-strong text-ink hover:bg-surface',
-                    )}
-                  >
-                    {size.label}
-                  </button>
-                )
-              })}
-            </Row>
+            <Stack gap={4}>
+              {groupSizes(selected.sizes).map((entry) => (
+                <Stack key={entry.group ?? 'all'} gap={2}>
+                  {entry.group !== null && (
+                    <Type as="p" size="sm">
+                      {productPage.colorPicker.fit[entry.group]}
+                    </Type>
+                  )}
+                  <Row gap={2} align="center" wrap>
+                    {entry.sizes.map((size) => {
+                      const isSelected = selectedSize?.normalized === size.normalized
+                      return (
+                        <button
+                          key={size.normalized}
+                          type="button"
+                          onClick={() => setSelectedSize(size)}
+                          aria-label={size.label}
+                          aria-pressed={isSelected}
+                          className={cn(
+                            'ease h-10 min-w-[3rem] rounded-full border px-4 text-sm transition-colors duration-fast',
+                            isSelected
+                              ? 'border-ink bg-ink text-background'
+                              : 'border-line-strong text-ink hover:bg-surface',
+                          )}
+                        >
+                          {size.fit?.label ?? size.label}
+                        </button>
+                      )
+                    })}
+                  </Row>
+                </Stack>
+              ))}
+            </Stack>
           </div>
         )}
       </Stack>

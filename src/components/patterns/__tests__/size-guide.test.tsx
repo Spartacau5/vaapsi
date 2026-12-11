@@ -25,14 +25,14 @@ async function open(user: ReturnType<typeof userEvent.setup>) {
 
 describe('SizeGuide', () => {
   it('is closed until asked for', () => {
-    render(<SizeGuide chartId="bottoms" />)
+    render(<SizeGuide chartIds={['bottoms']} />)
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(screen.getByRole('button', { name: sizeGuide.trigger })).toBeInTheDocument()
   })
 
   it('renders the chart as a table with a header row per column', async () => {
     const user = userEvent.setup()
-    render(<SizeGuide chartId="bottoms" />)
+    render(<SizeGuide chartIds={['bottoms']} />)
     const dialog = await open(user)
 
     const table = within(dialog).getByRole('table')
@@ -47,7 +47,7 @@ describe('SizeGuide', () => {
 
   it('shows the chart the category calls for, not every chart on the site', async () => {
     const user = userEvent.setup()
-    render(<SizeGuide chartId={chartForCategory('bottoms')} />)
+    render(<SizeGuide chartIds={[chartForCategory('bottoms')]} />)
     const dialog = await open(user)
     // The waist ladder, not the bust/neck ones.
     expect(within(dialog).getByRole('columnheader', { name: 'Inseam' })).toBeInTheDocument()
@@ -56,7 +56,7 @@ describe('SizeGuide', () => {
 
   it('separates body measurements from this garment measured flat', async () => {
     const user = userEvent.setup()
-    render(<SizeGuide chartId="bottoms" garmentPanel={<p>Flat measurements here</p>} />)
+    render(<SizeGuide chartIds={['bottoms']} garmentPanel={<p>Flat measurements here</p>} />)
     const dialog = await open(user)
 
     expect(within(dialog).getByRole('tab', { name: sizeGuide.tabs.body })).toBeInTheDocument()
@@ -70,14 +70,14 @@ describe('SizeGuide', () => {
 
   it('offers no garment tab when there are no flat measurements to show', async () => {
     const user = userEvent.setup()
-    render(<SizeGuide chartId="bottoms" />)
+    render(<SizeGuide chartIds={['bottoms']} />)
     const dialog = await open(user)
     expect(within(dialog).queryByRole('tab', { name: sizeGuide.tabs.garment })).toBeNull()
   })
 
   it('says where the numbers come from and that they are provisional', async () => {
     const user = userEvent.setup()
-    render(<SizeGuide chartId="bottoms" />)
+    render(<SizeGuide chartIds={['bottoms']} />)
     const dialog = await open(user)
     // Presenting another retailer's chart as measured Vaapsi spec would be the
     // actual problem. The provenance note is what makes it honest.
@@ -87,7 +87,7 @@ describe('SizeGuide', () => {
 
   it('tells a pre-loved shopper the ladder is only a reference', async () => {
     const user = userEvent.setup()
-    render(<SizeGuide chartId="bottoms" oneOfOne />)
+    render(<SizeGuide chartIds={['bottoms']} oneOfOne />)
     const dialog = await open(user)
     expect(within(dialog).getByText(sizeGuide.oneOfOneNote)).toBeInTheDocument()
   })
@@ -95,7 +95,7 @@ describe('SizeGuide', () => {
   it('has no accessibility violations when open', async () => {
     const user = userEvent.setup()
     const { container } = render(
-      <SizeGuide chartId="bottoms" garmentPanel={<p>Flat measurements</p>} />,
+      <SizeGuide chartIds={['bottoms']} garmentPanel={<p>Flat measurements</p>} />,
     )
     await open(user)
     expect(await axe(container)).toHaveNoViolations()
