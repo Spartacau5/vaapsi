@@ -36,7 +36,7 @@ import {
   listRelatedProducts,
 } from '@/lib/data'
 import { formatMonthYear } from '@/lib/format/date'
-import { isUnisexClothing } from '@/lib/format/size'
+import { hasUnisexLabel } from '@/lib/format/size'
 import { orderGalleryImages } from '@/lib/format/images'
 import { productJsonLd, productMetadata } from '@/lib/seo'
 
@@ -195,7 +195,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           images={images}
           sold={sold}
           productId={product.id}
-          unisex={isUnisexClothing(product)}
+          unisex={hasUnisexLabel(product)}
         />
 
         {/*

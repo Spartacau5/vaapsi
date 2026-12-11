@@ -157,15 +157,9 @@ export function formatSizeRange(sizes: readonly Size[]): string {
 }
 
 /**
- * Worth a "Unisex" label: new clothing cut for anyone. Bags and belts are
- * unisex too, but saying so on one tells nobody anything.
+ * Wears the "Unisex" label: only a piece sold in both women's and men's sizes.
+ * Other pieces listed under both (the jeans, the bag) stay unlabelled (user, Dec 10).
  */
-export function isUnisexClothing(
-  product: Pick<Product, 'gender' | 'category' | 'listingType'>,
-): boolean {
-  return (
-    product.gender === 'unisex' &&
-    product.category !== 'accessories' &&
-    product.listingType === 'new'
-  )
+export function hasUnisexLabel(product: Pick<Product, 'colorVariants'>): boolean {
+  return product.colorVariants.some((variant) => variant.sizes.some((size) => size.fit))
 }

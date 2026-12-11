@@ -42,13 +42,13 @@ it('is listed under both women and men', async () => {
   }
 })
 
-it('says "Unisex" on the photograph, and only on unisex clothing', async () => {
+it('says "Unisex" on the photograph, and not on the jeans', async () => {
   const { items } = await listProducts({ limit: 100 })
   const card = (slug: string) => items.find((item) => item.slug === slug)!
   const { unmount } = render(<ProductCard product={card('denim-overshirt')} />)
   expect(screen.getByText(productCard.unisex)).toBeInTheDocument()
   unmount()
-  render(<ProductCard product={card('denim-jacket')} />)
+  render(<ProductCard product={card('easyfit-jeans')} />)
   expect(screen.queryByText(productCard.unisex)).not.toBeInTheDocument()
 })
 

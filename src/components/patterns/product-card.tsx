@@ -10,7 +10,7 @@ import { Type } from '@/components/primitives/type'
 import { conditionCopy, productCard, productPage } from '@/content/product'
 import { CARD_QUALITY } from '@/lib/image'
 import type { ProductImage, ProductSummary } from '@/lib/types'
-import { formatSizeRange, isUnisexClothing } from '@/lib/format'
+import { formatSizeRange, hasUnisexLabel } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 /**
@@ -161,7 +161,7 @@ export function ProductCard({
         )}
 
         {/* Bottom corner, clear of the green knob and the heart. */}
-        {isUnisexClothing(product) && <UnisexLabel className="bottom-2.5 left-2.5" />}
+        {hasUnisexLabel(product) && <UnisexLabel className="bottom-2.5 left-2.5" />}
       </div>
 
       {/* On the photograph, above the stretched link. Outside the box above so
