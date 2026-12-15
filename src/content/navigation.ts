@@ -49,6 +49,7 @@ export const navGroups: readonly NavGroup[] = [
       { label: 'Refurbish', href: '/refurbish' },
       { label: 'Recycle', href: '/recycle' },
       { label: 'Make it your own', href: '/make-it-your-own' },
+      { label: 'Loyalty', href: '/account/points' },
     ],
   },
   {

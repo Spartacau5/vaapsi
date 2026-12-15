@@ -43,7 +43,7 @@ export const accountCopy = {
         note: 'Track an order, or sell a piece',
       },
       {
-        label: 'Vaapsi Points',
+        label: 'Loyalty',
         href: '/account/points',
         note: 'Spend, share with your circle, or give',
       },
