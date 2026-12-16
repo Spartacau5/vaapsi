@@ -312,7 +312,7 @@ export const pillars: Record<PillarId, Pillar> = {
         },
         {
           title: 'Tell us what is in the bag',
-          body: 'Pick the type and number of each. You see your points as you go, up to 30 a pickup.',
+          body: 'Pick the type and number of each. You see your points as you go: up to 30 a pickup, and you can book as many pickups as you like.',
         },
         {
           title: 'We collect it',
@@ -576,7 +576,8 @@ export const recycleRequestCopy = {
   addressHeading: '4. Where should we pick it up?',
 
   pointsHeading: 'Your points',
-  pointsNote: (max: number) => `Up to ${max} points a pickup. Credited when the bag reaches us.`,
+  pointsNote: (max: number) =>
+    `Up to ${max} points a pickup, and every new pickup earns again. Credited when the bag reaches us.`,
   pointsCapped: (max: number) =>
     `That is a full pickup (${max} points), as much as one courier can carry. Book another pickup for the rest.`,
   pointsLive: (points: number) => `${points} points so far`,

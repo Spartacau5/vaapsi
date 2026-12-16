@@ -16,7 +16,9 @@ export type NavItem = {
  *
  * - **Shop**: new stock by who it is for, and Pre-loved (its own shop and flow,
  *   still never mixed into /shop's grid).
- * - **The Vaapsi way**: the ways, each on its own page, plus Make it your own.
+ * - **The Vaapsi way**: the ways, each on its own page, plus Loyalty. Not Make
+ *   it your own: it and Refurbish are either/or, so the menu shows Refurbish
+ *   and Make it your own is offered on each product page (Kanu, Dec 16).
  * - **Sensibility**: its own place, because it is the word Vaapsi uses instead
  *   of "sustainability" and should stand out. With responsible sourcing and the
  *   education fund.
@@ -48,7 +50,6 @@ export const navGroups: readonly NavGroup[] = [
       { label: 'Think first, buy later', href: '/think-first' },
       { label: 'Refurbish', href: '/refurbish' },
       { label: 'Recycle', href: '/recycle' },
-      { label: 'Make it your own', href: '/make-it-your-own' },
       { label: 'Loyalty', href: '/account/points' },
     ],
   },

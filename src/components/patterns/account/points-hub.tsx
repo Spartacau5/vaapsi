@@ -45,7 +45,7 @@ export function PointsHub() {
       {/* ---- Earn */}
       <section aria-labelledby="earn-heading">
         <Heading id="earn-heading">{loyalty.earn.heading}</Heading>
-        <ul className="mt-4 grid gap-3 tablet:grid-cols-3">
+        <ul className="mt-4 grid gap-3 tablet:grid-cols-2">
           {loyalty.earn.items.map((item) => (
             <li key={item.href}>
               <Link
@@ -55,8 +55,11 @@ export function PointsHub() {
                 <span>
                   <span className="block text-sm font-semibold text-ink">{item.label}</span>
                   <span className="mt-0.5 block text-xs font-semibold text-rust">
-                    {item.points} points
+                    {item.points}
                   </span>
+                  {item.note !== null && (
+                    <span className="mt-1 block text-xs text-ink-muted">{item.note}</span>
+                  )}
                 </span>
                 <ArrowRight
                   className="size-4 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5"

@@ -158,28 +158,6 @@ function WaySection({ id, flip }: { id: PillarId; flip: boolean }) {
               ))}
             </div>
           )}
-
-          {/* Refurbish's neighbour: the made-for-you version. */}
-          {id === 'refurbish' && (
-            <Link
-              href="/make-it-your-own"
-              className="group mt-8 flex items-center justify-between gap-4 rounded-xl bg-brand p-4 text-brand-ink"
-            >
-              <span>
-                <span className="block text-sm font-semibold">{copy.makeItYours.title}</span>
-                <span className="mt-0.5 block text-xs text-brand-ink-muted">
-                  {copy.makeItYours.body}
-                </span>
-              </span>
-              <span className="flex shrink-0 items-center gap-1 text-xs font-semibold">
-                {copy.makeItYours.action}
-                <ArrowRight
-                  className="size-4 transition-transform group-hover:translate-x-0.5"
-                  aria-hidden
-                />
-              </span>
-            </Link>
-          )}
         </div>
       </div>
     </section>

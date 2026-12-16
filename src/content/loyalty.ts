@@ -79,10 +79,20 @@ export const loyalty = {
 
   earn: {
     heading: 'Earn',
+    /**
+     * Pieces you already own, so repair and not Make it your own: the two are
+     * either/or, and Make it your own is offered while browsing, on the
+     * product page (Kanu, Dec 16).
+     */
     items: [
-      { label: 'Show us a repair', points: '100', href: '/refurbish/upload' },
-      { label: 'Make it your own', points: 'Up to 100', href: '/make-it-your-own' },
-      { label: 'Recycle a bag of clothes', points: 'Up to 30', href: '/recycle/request' },
+      { label: 'Show us a repair', points: '100 points', note: null, href: '/refurbish/upload' },
+      {
+        label: 'Recycle a bag of clothes',
+        points: 'Up to 30 points a pickup',
+        // So 30 reads as one pickup's worth, not a lifetime cap (Kanu, Dec 16).
+        note: 'Book a new pickup whenever you have another bag.',
+        href: '/recycle/request',
+      },
     ],
   },
 
