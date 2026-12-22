@@ -154,11 +154,14 @@ export function EducationFund() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-brand-ink/10 p-5">
+    // The figure sits at the bottom, so a label that wraps never misaligns it.
+    <div className="flex flex-col rounded-xl bg-brand-ink/10 p-4 tablet:p-5">
       <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink-muted">
         {label}
       </dt>
-      <dd className="mt-2 font-display text-4xl font-extrabold tabular-nums">{value}</dd>
+      <dd className="mt-auto pt-2 font-display text-[1.375rem] font-extrabold tabular-nums leading-tight tablet:text-3xl desktop:text-4xl">
+        {value}
+      </dd>
     </div>
   )
 }

@@ -153,14 +153,22 @@ export const loyalty = {
   },
 
   /** Checkout. */
+  /**
+   * Spending points at checkout. Said as money off the order, because that is
+   * what it is (user, Dec 22): one point takes ₹1 off this order's total.
+   */
   checkout: {
-    heading: 'Vaapsi Points',
-    available: (points: number) => `${points} points in your circle`,
+    heading: 'Pay with Vaapsi Points',
+    available: (points: number) => `Use your ${points} points to pay less`,
+    /** How much this order can take off, in rupees, at most. */
+    upTo: (rupees: string) => `Save up to ${rupees} on this order.`,
+    rule: (step: number) => `Each point takes ₹1 off your total. Used in blocks of ${step}.`,
     none: 'Earn points by repairing, recycling or making a piece your own.',
-    tooFew: (step: number) => `Points are used in blocks of ${step}.`,
-    fewer: 'Use 50 fewer points',
-    more: 'Use 50 more points',
-    using: (points: number) => `Using ${points}`,
+    tooFew: (step: number) => `You need at least ${step} points to take money off an order.`,
+    fewer: 'Use 50 fewer points (₹50 less off)',
+    more: 'Use 50 more points (₹50 more off)',
+    using: (points: number) => (points > 0 ? `₹${points} off` : 'Not used'),
+    usingPoints: (points: number) => `${points} points`,
     summaryLabel: (points: number) => `Vaapsi Points (${points})`,
   },
 

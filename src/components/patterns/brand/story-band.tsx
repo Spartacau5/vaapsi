@@ -1,66 +1,119 @@
-import { ArrowButton } from './brand-button'
-import { BannerHeading } from './banner-heading'
-import { FullBleedFrame } from './full-bleed-frame'
+import Image from 'next/image'
+import Link from 'next/link'
+import { Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 /**
- * A story band: "Sensibility in action", "The Vaapsi story". Same full-bleed
- * frame as the pillar sections, on whichever ground the photograph has (green
- * or cream). The arrow opens a page; these never expand in place.
+ * A story band on home: "Sensibility in action", "The Vaapsi story" (mobile
+ * layouts, Dec 21). A photograph and a Natural panel: an optional eyebrow, the
+ * heading, a terracotta rule, then the sub and the link line in terracotta
+ * with a round "+" that opens the page. Stacked on phones (photograph first
+ * or last, per band), side by side from desktop.
  */
 export function StoryBand({
   id,
+  eyebrow,
   heading,
-  headingSize,
   sub,
   image,
   imageAlt,
-  focus,
-  tone,
+  imageFirst,
   href,
   cta,
+  fullScreen = false,
 }: {
   id: string
-  heading: readonly string[]
-  /** See BannerHeading's `size`. */
-  headingSize?: number
-  sub: string
+  eyebrow?: string
+  heading: string
+  sub?: string
   image: string
   imageAlt: string
-  focus: string
-  tone: 'brand' | 'natural'
+  imageFirst: boolean
   href: string
   cta: string
+  /** Fill the screen under the site header: the opening frame of a page. */
+  fullScreen?: boolean
 }) {
   const headingId = `${id}-heading`
   return (
-    <FullBleedFrame
+    <section
       id={id}
-      labelledBy={headingId}
-      image={image}
-      imageAlt={imageAlt}
-      focus={focus}
-      tone={tone}
-      heading={
-        <BannerHeading
-          id={headingId}
-          lines={heading}
-          size={headingSize}
-          className="leading-[0.98] desktop:text-[clamp(1.9rem,3.4vw,3.25rem)]"
-        />
-      }
+      aria-labelledby={headingId}
+      className={cn(
+        'flex scroll-mt-20 flex-col bg-natural text-brand-forest desktop:grid desktop:min-h-[min(100svh,56rem)] desktop:grid-cols-2',
+        fullScreen && 'min-h-[calc(100svh-7rem)] desktop:min-h-[min(calc(100svh-5rem),56rem)]',
+      )}
     >
-      <p
+      <div
         className={cn(
-          'text-base desktop:mt-4',
-          tone === 'brand' ? 'text-brand-ink-muted' : 'text-brand-forest',
+          'relative desktop:aspect-auto',
+          fullScreen ? 'min-h-64 flex-1' : 'aspect-[4/5]',
+          imageFirst ? 'order-first' : 'order-last',
         )}
       >
-        {sub}
-      </p>
-      <div className="mt-8">
-        <ArrowButton href={href} label={cta} tone={tone} />
+        <Image
+          src={image}
+          alt={imageAlt}
+          fill
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          className="object-cover"
+        />
       </div>
-    </FullBleedFrame>
+      <div className="flex flex-col justify-center px-gutter py-12 desktop:px-16">
+        <div className="mx-auto w-full max-w-lg">
+          {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+          <h2
+            id={headingId}
+            className="font-display text-[clamp(1.75rem,4.2vw,3.25rem)] font-extrabold uppercase leading-[1.02]"
+          >
+            {heading}
+          </h2>
+          <hr className="my-5 border-t border-terracotta" />
+          <Link href={href} className="group flex items-center justify-between gap-6">
+            <span>
+              {sub && (
+                <span className="block text-[clamp(1.5rem,3vw,2.25rem)] uppercase leading-tight">
+                  {sub}
+                </span>
+              )}
+              <span className="block text-lg text-rust desktop:text-xl">{cta}</span>
+            </span>
+            <PlusDisc />
+          </Link>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** The small terracotta caps line above a heading. */
+export function Eyebrow({
+  children,
+  className,
+}: {
+  children: React.ReactNode
+  className?: string
+}) {
+  return (
+    <p
+      className={cn(
+        'mb-2 text-xs font-bold uppercase tracking-[0.06em] text-rust desktop:text-sm',
+        className,
+      )}
+    >
+      {children}
+    </p>
+  )
+}
+
+/** The round terracotta "+", as on the hero. Decorative: its link has the words. */
+export function PlusDisc() {
+  return (
+    <span
+      aria-hidden
+      className="flex size-11 shrink-0 items-center justify-center rounded-full bg-terracotta text-terracotta-ink shadow-overlay transition-[background-color,transform] group-hover:bg-rust group-active:scale-[0.95]"
+    >
+      <Plus className="size-5" strokeWidth={1.75} />
+    </span>
   )
 }

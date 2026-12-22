@@ -1,5 +1,5 @@
 import { axe, toHaveNoViolations } from 'jest-axe'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import PreLovedPage from '../pre-loved/page'
 import { preLoved } from '@/content/pre-loved'
 import { navGroups } from '@/content/navigation'
@@ -70,23 +70,11 @@ describe('PreLovedPage', () => {
     expect(screen.getByRole('link', { name: preLoved.cta.sell })).toHaveAttribute('href', '/sell')
   })
 
-  it('numbers the selling steps in order, as an ordered list', async () => {
+  it('keeps the top to a lead-in and two buttons', async () => {
     await renderPage()
-    // An <ol>, because the order carries meaning — this is a sequence.
-    const ordered = document.querySelector('ol')
-    expect(ordered).not.toBeNull()
-    expect(within(ordered as HTMLElement).getAllByRole('listitem')).toHaveLength(
-      preLoved.how.steps.length,
-    )
+    // The selling steps live on /sell now (Abhishek, Dec 21), not here.
     for (const step of preLoved.how.steps) {
-      expect(screen.getByRole('heading', { name: step.verb })).toBeInTheDocument()
-    }
-  })
-
-  it('gives a reason beside everything it declines', async () => {
-    await renderPage()
-    for (const clause of preLoved.accepts.no) {
-      expect(screen.getByText(clause)).toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: step.verb })).toBeNull()
     }
   })
 

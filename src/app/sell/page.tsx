@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import { ChevronDown } from 'lucide-react'
 import { SellablePieces, type SellablePiece } from '@/components/patterns/pre-loved/sellable-pieces'
 import { preLoved } from '@/content/pre-loved'
 import { listOrders } from '@/lib/data'
@@ -51,12 +51,30 @@ export default async function SellPage() {
         <SellablePieces pieces={pieces} />
       </div>
 
-      <Link
-        href="/pre-loved"
-        className="mt-6 inline-block text-sm text-ink-muted underline underline-offset-4 hover:text-ink"
-      >
-        {copy.howLink}
-      </Link>
+      {/* How selling works, here where a seller needs it (moved from the
+          pre-loved page, Abhishek, Dec 21). One line each, the detail a tap away. */}
+      <details className="group/how mt-10 border-t border-line pt-5">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
+          <h2 className="font-display text-lg font-extrabold uppercase text-ink">{copy.howLink}</h2>
+          <ChevronDown
+            className="size-4 shrink-0 text-ink-muted transition-transform group-open/how:rotate-180"
+            aria-hidden
+          />
+        </summary>
+        <ol className="mt-5 space-y-4">
+          {preLoved.how.steps.map((step, index) => (
+            <li key={step.verb} className="flex gap-4">
+              <span className="font-display text-xl font-extrabold text-rust">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <div>
+                <h3 className="font-semibold text-ink">{step.verb}</h3>
+                <p className="mt-1 text-sm text-ink-muted">{step.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </details>
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { SPLASH_SCRIPT, Splash } from '@/components/patterns/brand/splash'
+import { ShopBar } from '@/components/patterns/shop-bar'
 import { SiteFooter } from '@/components/patterns/site-footer'
 import { SiteHeader } from '@/components/patterns/site-header'
 import { SkipLink } from '@/components/patterns/skip-link'
@@ -79,6 +80,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               {children}
             </main>
             <SiteFooter />
+            <ShopBar />
             {/*
             The studio panel. Gated on `?studio=1`, dynamically imported, and
             wrapped in Suspense because `useSearchParams` opts its subtree into

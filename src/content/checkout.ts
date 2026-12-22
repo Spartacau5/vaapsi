@@ -86,10 +86,15 @@ export const checkout = {
    */
   delivery: {
     heading: 'Delivery',
-    soonHeading: 'Get it soon',
-    waitHeading: 'Wait longer, pay less',
-    /** Sits under the discount group and states the trade in one line. */
-    waitNote: 'We hold your order and send it with others going the same way.',
+    /**
+     * Abhishek's copy (Dec 17): the choice is a type of person, not a speed,
+     * so waiting reads as a choice rather than "pay less, wait longer". The
+     * "Exclusive" and "Group" explanations were dropped on the call (Dec 21):
+     * the discount is for choosing to wait, not because orders travel together.
+     */
+    chooseHeading: 'Choose your type.',
+    /** "0% off" / "10% off" on each box. */
+    off: (percent: number) => `${percent}% off`,
 
     /** Shown on the selected discount tier. */
     applied: 'Applied',
@@ -103,6 +108,8 @@ export const checkout = {
 
     /** Prefixes the estimated date wherever one is shown. */
     arrives: (window: string) => `Arrives ${window}`,
+    /** The delivery box: "Arrives in" over "6–8 days", the dates under it. */
+    arrivesInLabel: 'Arrives in',
     /** The summary column's own arrival line. */
     arrivingLabel: 'Arriving',
 
@@ -137,7 +144,7 @@ export const checkout = {
       {
         id: 'standard',
         group: 'soon',
-        label: 'Standard',
+        label: 'Impatient',
         /** Integer paise added to the order. */
         feeInr: 9_900,
         discountPercent: 0,
@@ -146,7 +153,7 @@ export const checkout = {
       {
         id: 'save10',
         group: 'wait',
-        label: '10% off',
+        label: 'I’m patient',
         feeInr: 9_900,
         discountPercent: 10,
         lead: { minDays: 28, maxDays: 32, workingDays: false },

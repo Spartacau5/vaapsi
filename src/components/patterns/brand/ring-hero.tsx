@@ -3,11 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { Menu, Plus } from 'lucide-react'
 import { HeaderBar } from '../header-bar'
 import { PillarIcon } from './pillar-icon'
 import { hero, pillars, RING_ORDER, type PillarId } from '@/content/brand'
 import { useReducedMotion } from '@/lib/hooks/use-reduced-motion'
 import { cn } from '@/lib/utils'
+import { navLabels } from '@/content/navigation'
+import { useUiStore } from '@/lib/store/ui'
 import styles from './ring-hero.module.css'
 
 /**
@@ -19,63 +22,38 @@ import styles from './ring-hero.module.css'
  * that pillar's section further down the page (green scrolls, see
  * content/brand.ts). The Shop button is an action, so it opens /shop.
  *
- * ## Layers, back to front
+ * It opens on the headline and Shop. Once she points, the copy becomes that
+ * pillar's headline, subhead and a "+" that scrolls to its section. The icons
+ * stay clickable as well as the "+": which one people reach for is for the
+ * soft launch to tell (call, Dec 21).
  *
- * 1. The backdrop: the campaign wall with her removed (built from the brand
- *    team's frames), so the five cutouts can crossfade without ghosting.
- * 2. The ring: drawn *behind* her, so where it crosses her legs it passes
- *    behind them. That occlusion is the 3D: she is inside the hoop.
- * 3. The five cutouts, aligned on her legs, crossfading.
- * 4. The icon stations, always in front, so the body never hides a control.
+ * ## The art
  *
- * ## Geometry
- *
- * Each icon sits just past her fingertip in its pose (`station` in the
- * content). The ring is the one ellipse through those five points, fitted
- * once: centre (741, 455), radii 463 × 411, tilted -2.5°, in the art's own
- * 1670 × 941 units, then drawn at RING_SCALE so the icons meet her finger.
- * If a pose is reshot, refit and update RING below.
+ * Full frames from the brand team, one per pose, with the hoop and its five
+ * circles drawn in (see FrameStage): a tall set for phones and tablets and a
+ * wide set for desktop. Our icons and labels sit over the drawn circles.
  *
  * ## Motion
  *
- * Auto-advance pauses while the pointer or focus is on the ring, while the
- * hero is off screen and under reduced motion. The ring itself is a still,
- * solid line.
+ * Auto-advance pauses while the pointer or focus is on an icon, while the
+ * hero is off screen and under reduced motion.
  *
- * ## Loading (HERO_ART)
+ * ## Loading
  *
- * The backdrop and cutouts are served as-is (`unoptimized`). They are already
- * compressed at the art's native 1670 px, so the image optimizer can only
- * upscale them in a srcset, and encoding them cold took 5 s or more per file:
- * on a first visit she arrived seconds after the splash lifted. As static
- * files they come straight from the CDN, the first pose preloaded.
+ * The frames are served as-is (`unoptimized`): they are already compressed
+ * WebP at their native size, and the image optimizer encoding them cold made
+ * her arrive seconds after the splash lifted. The opener is preloaded; the
+ * five poses follow once it has landed (or on the first hover).
  */
 
-const RING = { cx: 741, cy: 455, rx: 463, ry: 411, tilt: -2.5 } as const
-
-/**
- * The ring drawn smaller than the fitted one (branding team, Dec 9: "bring the
- * circle closer so her finger touches the icon"). Ring and stations shrink
- * together about the ring's centre, so every icon stays on the line and moves
- * in towards her fingertip.
- */
-const RING_SCALE = 0.875
-
-/** A station's position on the scaled ring, in % of the art. */
-function onRing({ x, y }: { x: number; y: number }) {
-  const ax = (x / 100) * ART_W
-  const ay = (y / 100) * ART_H
-  return {
-    left: ((RING.cx + (ax - RING.cx) * RING_SCALE) / ART_W) * 100,
-    top: ((RING.cy + (ay - RING.cy) * RING_SCALE) / ART_H) * 100,
-  }
-}
-const ART_W = 1670
-const ART_H = 941
+/** Fired on window when the hero leaves its opening frame. */
+export const HERO_STARTED = 'vaapsi:hero-started'
 
 export function RingHero() {
   const reduce = useReducedMotion()
   const [active, setActive] = useState<PillarId>(RING_ORDER[0] ?? 'read-the-label')
+  // The opening frame: the headline and Shop, before she starts pointing.
+  const [started, setStarted] = useState(false)
   const [held, setHeld] = useState(false)
   const [visible, setVisible] = useState(true)
   const root = useRef<HTMLElement>(null)
@@ -84,13 +62,25 @@ export function RingHero() {
   useEffect(() => {
     if (reduce || held || !visible) return
     const timer = window.setInterval(() => {
+      // The first tick only leaves the opening frame; she points at the
+      // pose she is already in, then moves round from there.
+      if (!started) {
+        setStarted(true)
+        return
+      }
       setActive((current) => {
         const i = RING_ORDER.indexOf(current)
         return RING_ORDER[(i + 1) % RING_ORDER.length] ?? current
       })
     }, hero.cycleSeconds * 1000)
     return () => window.clearInterval(timer)
-  }, [reduce, held, visible])
+  }, [reduce, held, visible, started])
+
+  // Tell the page the opening frame is over: the phone's Shop bar takes over
+  // from the Shop button here (see ShopBar).
+  useEffect(() => {
+    if (started) window.dispatchEvent(new Event(HERO_STARTED))
+  }, [started])
 
   // Only cycle while on screen.
   useEffect(() => {
@@ -113,6 +103,7 @@ export function RingHero() {
   }, [loadRest])
 
   const point = useCallback((id: PillarId) => {
+    setStarted(true)
     setActive(id)
     setHeld(true)
     setRestLoaded(true)
@@ -126,85 +117,42 @@ export function RingHero() {
       aria-label={hero.ringLabel}
       className={cn(styles.hero, 'relative h-[100svh] min-h-[38rem] overflow-hidden bg-brand')}
     >
-      {/* 1. Backdrop: full bleed, so wide screens never show an edge.
-          Unoptimized, like the cutouts below: see HERO_ART. */}
-      <Image
-        src="/brand/hero/backdrop.jpg"
-        alt=""
-        fill
-        priority
-        unoptimized
-        className="object-cover"
+      <HeroBar />
+      <MobileMenuButton />
+
+      <FrameStage
+        art={MOBILE}
+        className="desktop:hidden"
+        frame={started ? RING_ORDER.indexOf(active) + 1 : 0}
+        active={started ? active : null}
+        restLoaded={restLoaded}
+        onFirstLoad={loadRest}
+        onPoint={point}
+      />
+      <FrameStage
+        art={DESKTOP}
+        className="hidden desktop:block"
+        frame={started ? RING_ORDER.indexOf(active) + 1 : 0}
+        active={started ? active : null}
+        restLoaded={restLoaded}
+        onFirstLoad={loadRest}
+        onPoint={point}
+        onHold={setHeld}
       />
 
-      <HeroBar />
-
-      <div className={styles.stage}>
-        {/* 2. The ring, behind her. */}
-        <svg
-          viewBox="0 0 1670 941"
-          className="absolute inset-0 size-full text-brand-ink"
-          aria-hidden
-          overflow="visible"
-        >
-          <g transform={`rotate(${RING.tilt} ${RING.cx} ${RING.cy})`}>
-            {/* One solid line (branding team, Dec 9), no travelling dashes. */}
-            <ellipse
-              cx={RING.cx}
-              cy={RING.cy}
-              rx={RING.rx * RING_SCALE}
-              ry={RING.ry * RING_SCALE}
-              fill="none"
-              stroke="currentColor"
-              strokeOpacity={0.9}
-              strokeWidth={2}
-              vectorEffect="non-scaling-stroke"
-            />
-          </g>
-        </svg>
-
-        {/* 3. Her, one pose per pillar, crossfading. The first pose is
-            preloaded with the page; the other four follow as soon as it has
-            landed (or on the first hover), so they never compete with it. */}
-        {RING_ORDER.map((id, i) =>
-          i > 0 && !restLoaded && id !== active ? null : (
-            <Image
-              key={id}
-              src={pillars[id].pose}
-              alt={id === active ? hero.imageAlt : ''}
-              aria-hidden={id === active ? undefined : true}
-              fill
-              priority={i === 0}
-              unoptimized
-              onLoad={i === 0 ? loadRest : undefined}
-              className={cn(
-                'pointer-events-none select-none object-contain transition-opacity duration-slow',
-                id === active ? 'opacity-100' : 'opacity-0',
-              )}
-            />
-          ),
-        )}
-
-        {/* 4. The icon stations, in front. */}
-        <ul
-          className="absolute inset-0"
-          onPointerLeave={() => setHeld(false)}
-          onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHeld(false)
-          }}
-        >
-          {RING_ORDER.map((id, i) => (
-            <Station key={id} id={id} index={i} active={id === active} onPoint={point} />
-          ))}
-        </ul>
-      </div>
-
-      {/* The copy. */}
+      {/* The copy. Opens on the headline and Shop; once she points, the
+          headline gives way to that pillar's own, its two-line subhead and a
+          "+" that scrolls down to its section (Abhishek's mobile layouts,
+          Dec 21). The h1 stays in the document for screen readers. */}
       <div className={cn(styles.copy, 'px-gutter text-brand-ink desktop:px-0')}>
-        <div className="mx-auto flex max-w-md flex-col items-center text-center desktop:mx-0 desktop:items-start desktop:text-left">
+        <div className="mx-auto flex min-h-[12.5rem] max-w-md flex-col items-center text-center desktop:mx-0 desktop:min-h-0 desktop:items-start desktop:text-left">
           {/* The logo lives in the bar above, so the headline leads here. */}
-          {/* "Sense in style" moved to the splash, under the logo (Dec 9). */}
-          <h1 className="font-display text-[clamp(1.75rem,3vw,3.25rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.01em]">
+          <h1
+            className={cn(
+              'font-display text-[clamp(1.75rem,3vw,3.25rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.01em]',
+              started && 'sr-only',
+            )}
+          >
             {hero.headline.map((line, i) => (
               <span key={line} className="enter block" style={enterAt(i + 1)}>
                 {line}
@@ -212,20 +160,48 @@ export function RingHero() {
             ))}
           </h1>
 
-          {/* What she is pointing at: the pillar's name only, no narration
-              (Kanu, Dec 3). Not a live region: on auto-advance it would
-              announce every four seconds. */}
-          <p
-            className="enter mt-4 text-[1.2rem] font-semibold uppercase leading-tight tracking-caps desktop:mt-6 desktop:text-sm"
-            style={enterAt(hero.headline.length + 1)}
-          >
-            {current.ring.join(' ')}
-          </p>
+          {/* Not a live region: on auto-advance it would announce every few
+              seconds. */}
+          {started && (
+            <div
+              key={active}
+              className={cn(styles.swap, 'flex flex-col items-center desktop:items-start')}
+            >
+              <p
+                aria-hidden
+                className="font-display text-[clamp(1.75rem,3vw,3.25rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.01em]"
+              >
+                {current.section.heading.map((line) => (
+                  <span key={line} className="block">
+                    {line.replaceAll('|', ' ')}
+                  </span>
+                ))}
+              </p>
+              <p className="mt-3 text-sm leading-snug text-brand-ink-muted desktop:mt-4 desktop:text-base">
+                {current.teaser.map((line) => (
+                  <span key={line} className="block">
+                    {line}
+                  </span>
+                ))}
+              </p>
+              <a
+                href={`#${active}`}
+                aria-label={`More on ${current.ring.join(' ').toLowerCase()}`}
+                className="mt-4 flex size-11 items-center justify-center rounded-full bg-terracotta text-terracotta-ink shadow-overlay transition-[background-color,transform] hover:bg-rust active:scale-[0.95]"
+              >
+                <Plus className="size-5" strokeWidth={1.75} aria-hidden />
+              </a>
+            </div>
+          )}
 
+          {/* On a phone the Shop bar at the bottom takes over once she points. */}
           <Link
             href={hero.shop.href}
             style={enterAt(hero.headline.length + 2)}
-            className="enter mt-5 inline-flex h-12 min-w-44 items-center justify-center rounded-full bg-terracotta px-10 text-base font-semibold uppercase tracking-[0.12em] text-terracotta-ink shadow-overlay transition-[background-color,transform] hover:bg-rust active:scale-[0.97] desktop:mt-6"
+            className={cn(
+              'enter mt-5 h-10 min-w-36 items-center justify-center rounded-full bg-terracotta px-10 text-sm font-semibold uppercase tracking-[0.12em] text-terracotta-ink shadow-overlay transition-[background-color,transform] hover:bg-rust active:scale-[0.97] desktop:mt-6 desktop:h-12 desktop:min-w-44 desktop:text-base',
+              started ? 'hidden desktop:inline-flex' : 'inline-flex',
+            )}
           >
             {hero.shop.label}
           </Link>
@@ -235,87 +211,281 @@ export function RingHero() {
   )
 }
 
+/**
+ * The brand team's frames, one set per screen shape (Dec 21): the opener and
+ * one per pillar in ring order, each with the hoop and its five circles drawn
+ * in and the circle she touches already glowing. Only the icons and their
+ * labels are ours, laid over the drawn circles so they can be tapped or
+ * hovered. Circle centres are measured from the frames, in % of the frame;
+ * if a frame is reshot, measure them again.
+ */
+type Spot = { x: number; y: number }
+type Spots = Record<PillarId, Spot>
+type LabelPlace = 'right' | 'left' | 'above' | 'below'
+
+type FrameArt = {
+  frames: readonly string[]
+  /** Circle centres per frame: index 0 is the opener. */
+  spots: readonly Spots[]
+  /** The drawn circle's diameter per frame, in % of the frame's width. */
+  disc: readonly number[]
+  label: Record<PillarId, LabelPlace>
+  /** The CSS class that sizes and places the frame box. */
+  box: string | undefined
+  /** Desktop: the backdrop the frame fades into at the screen's edges. */
+  plate?: { src: string; className: string | undefined }
+}
+
+const spots = (rtl: Spot, think: Spot, refurb: Spot, pre: Spot, recycle: Spot): Spots => ({
+  'read-the-label': rtl,
+  'think-first': think,
+  refurbish: refurb,
+  'pre-loved': pre,
+  recycle,
+})
+
+/**
+ * Phones and tablets: 1284 × 1920. The opener is the brand team's wider shot,
+ * scaled to the same frame with its top faded into plain green, so she stands
+ * a little further back; poses 1–5 share one hoop.
+ */
+const MOBILE_OPENER = spots(
+  { x: 69.7, y: 40.8 },
+  { x: 77.2, y: 52.3 },
+  { x: 50.5, y: 63.2 },
+  { x: 21.6, y: 65.6 },
+  { x: 26.4, y: 51.9 },
+)
+const MOBILE_POSE = spots(
+  { x: 68.4, y: 30.4 },
+  { x: 75.1, y: 43.5 },
+  { x: 50.5, y: 55.0 },
+  { x: 23.8, y: 56.9 },
+  { x: 27.6, y: 42.3 },
+)
+const MOBILE: FrameArt = {
+  frames: [0, 1, 2, 3, 4, 5].map((i) => `/brand/hero/mobile/pose-${i}.webp`),
+  spots: [MOBILE_OPENER, MOBILE_POSE, MOBILE_POSE, MOBILE_POSE, MOBILE_POSE, MOBILE_POSE],
+  disc: [6.8, 6.5, 6.5, 6.5, 6.5, 6.5],
+  // Read the label up and to the right, Return to recycle above (the layouts
+  // put it to the left, which runs off a phone's edge), the rest underneath.
+  label: {
+    'read-the-label': 'right',
+    'think-first': 'below',
+    refurbish: 'below',
+    'pre-loved': 'below',
+    recycle: 'above',
+  },
+  box: styles.mstage,
+}
+
+/**
+ * Desktop: 1470 × 826, her in the middle and the right third left for the
+ * copy. The brand team's frames were each shot with the hoop a little higher
+ * or larger, so crossfading them made the whole picture jump. The served
+ * pose files are aligned on the hoop (each scaled and shifted onto pose 3's):
+ * the wall and the ring stay put and only she moves. The opener is left as
+ * shot, standing further back, so she arrives whole. Re-align if a pose is
+ * reshot.
+ */
+const DESKTOP_OPENER = spots(
+  { x: 58.2, y: 35.2 },
+  { x: 61.2, y: 46.7 },
+  { x: 50.5, y: 58.0 },
+  { x: 39.2, y: 60.0 },
+  { x: 40.8, y: 46.5 },
+)
+const DESKTOP_POSE = spots(
+  { x: 60.8, y: 19.3 },
+  { x: 64.2, y: 37.1 },
+  { x: 51.4, y: 52.9 },
+  { x: 37.4, y: 55.5 },
+  { x: 39.4, y: 35.5 },
+)
+const DESKTOP: FrameArt = {
+  frames: [0, 1, 2, 3, 4, 5].map((i) => `/brand/hero/desktop/pose-${i}.webp`),
+  spots: [DESKTOP_OPENER, DESKTOP_POSE, DESKTOP_POSE, DESKTOP_POSE, DESKTOP_POSE, DESKTOP_POSE],
+  disc: [2.8, 3.3, 3.3, 3.3, 3.3, 3.3],
+  // Labels outside the hoop, and clear of the copy on the right.
+  label: {
+    'read-the-label': 'right',
+    'think-first': 'below',
+    refurbish: 'below',
+    'pre-loved': 'left',
+    recycle: 'left',
+  },
+  box: styles.dstage,
+  plate: { src: '/brand/hero/desktop/plate.webp', className: styles.dplate },
+}
+
+function FrameStage({
+  art,
+  className,
+  frame,
+  active,
+  restLoaded,
+  onFirstLoad,
+  onPoint,
+  onHold,
+}: {
+  art: FrameArt
+  className: string
+  frame: number
+  active: PillarId | null
+  restLoaded: boolean
+  onFirstLoad: () => void
+  onPoint: (id: PillarId) => void
+  /** Desktop: hovering or focusing an icon points at it and holds there. */
+  onHold?: (held: boolean) => void
+}) {
+  const here = art.spots[frame] ?? art.spots[0]
+  const disc = art.disc[frame] ?? art.disc[0]
+  return (
+    <div className={cn('absolute inset-0', className)}>
+      {art.plate && (
+        <div className={art.plate.className}>
+          <Image src={art.plate.src} alt="" fill priority unoptimized className="object-fill" />
+        </div>
+      )}
+      <div className={art.box}>
+        {art.frames.map((src, i) =>
+          i > 0 && !restLoaded && i !== frame ? null : (
+            <Image
+              key={src}
+              src={src}
+              alt={i === frame ? hero.imageAlt : ''}
+              aria-hidden={i === frame ? undefined : true}
+              fill
+              priority={i === 0}
+              unoptimized
+              onLoad={i === 0 ? onFirstLoad : undefined}
+              className={cn(
+                'pointer-events-none select-none object-cover transition-opacity duration-slow',
+                i === frame ? 'opacity-100' : 'opacity-0',
+              )}
+            />
+          ),
+        )}
+
+        <ul
+          className="absolute inset-0"
+          onPointerLeave={onHold ? () => onHold(false) : undefined}
+          onBlur={
+            onHold
+              ? (event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+                    onHold(false)
+                }
+              : undefined
+          }
+        >
+          {RING_ORDER.map((id, i) => {
+            const spot = here?.[id] ?? { x: 50, y: 50 }
+            const pillar = pillars[id]
+            const place = art.label[id]
+            return (
+              <li
+                key={id}
+                className={styles.mstation}
+                style={{
+                  left: `${spot.x}%`,
+                  top: `${spot.y}%`,
+                  width: `${disc}%`,
+                  aspectRatio: '1',
+                }}
+              >
+                <a
+                  href={`#${id}`}
+                  onClick={() => onPoint(id)}
+                  onPointerEnter={
+                    onHold
+                      ? (event) => {
+                          if (event.pointerType === 'mouse') onPoint(id)
+                        }
+                      : undefined
+                  }
+                  onFocus={onHold ? () => onPoint(id) : undefined}
+                  aria-current={active === id ? 'true' : undefined}
+                  style={enterAt(i)}
+                  className="enter-pop group relative flex size-full items-center justify-center rounded-full text-brand-ink focus-visible:outline-brand-ink"
+                >
+                  {/* A thumb-sized target round the drawn circle. */}
+                  <span aria-hidden className="absolute -inset-2 rounded-full" />
+                  <PillarIcon
+                    icon={pillar.icon}
+                    className="size-[50%] transition-transform duration-base group-hover:scale-110"
+                  />
+                  <span
+                    className={cn(
+                      'pointer-events-none absolute whitespace-nowrap text-[0.6rem] font-bold uppercase leading-tight tracking-[0.04em] tablet:text-xs desktop:text-[0.78rem]',
+                      place === 'right' && 'bottom-[70%] left-[105%] text-left',
+                      place === 'left' && 'right-[115%] top-1/2 -translate-y-1/2 text-right',
+                      place === 'above' && 'bottom-[112%] left-1/2 -translate-x-1/2 text-center',
+                      place === 'below' && 'left-1/2 top-[112%] -translate-x-1/2 text-center',
+                    )}
+                  >
+                    {pillar.ring[0]}
+                    <br />
+                    {pillar.ring[1]}
+                  </span>
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
 /** Position in the load sequence; see `.enter` in globals.css. */
 function enterAt(i: number): React.CSSProperties {
   return { '--enter-i': i } as React.CSSProperties
 }
 
-function Station({
-  id,
-  index,
-  active,
-  onPoint,
-}: {
-  id: PillarId
-  index: number
-  active: boolean
-  onPoint: (id: PillarId) => void
-}) {
-  const pillar = pillars[id]
-  // Labels sit outside the ring: left of the icon on the left-hand stations.
-  const leftSide = pillar.station.x < 44
-  // ...and off the line, which leaves each icon on a slant: above it where the
-  // ring falls away beside the label (the top half), below it where it rises
-  // (the bottom half), centred on the right where it runs straight down. No
-  // backing, so the ring stays one unbroken line (user, Dec 9).
-  const lift = pillar.station.x > 70 ? 'middle' : pillar.station.y < 50 ? 'above' : 'below'
-  const pos = onRing(pillar.station)
-  return (
-    <li className={styles.station} style={{ left: `${pos.left}%`, top: `${pos.top}%` }}>
-      <a
-        href={`#${id}`}
-        onPointerEnter={() => onPoint(id)}
-        onFocus={() => onPoint(id)}
-        aria-current={active ? 'true' : undefined}
-        style={enterAt(index)}
-        // Only the disc takes up space, so the station centres the disc itself
-        // on the ring; the label hangs off its side, out of the layout.
-        className="enter-pop group relative flex items-center rounded-full focus-visible:outline-brand-ink"
-      >
-        <span
-          className={cn(
-            styles.disc,
-            'flex items-center justify-center rounded-full border-2 bg-terracotta text-terracotta-ink shadow-overlay transition-transform duration-base ease-out',
-            active ? 'scale-110 border-brand-ink' : 'border-transparent group-hover:scale-105',
-          )}
-        >
-          <PillarIcon icon={pillar.icon} className="size-[55%]" />
-        </span>
-        <span
-          className={cn(
-            // Visible from tablet; on a phone the caption under the headline
-            // names the active pillar and the label is for screen readers.
-            'sr-only whitespace-nowrap text-[0.7rem] font-bold uppercase leading-tight tracking-[0.04em] text-brand-ink tablet:not-sr-only desktop:text-[0.78rem]',
-            // `not-sr-only` resets white-space, so nowrap is restated after it.
-            'tablet:absolute tablet:whitespace-nowrap',
-            lift === 'middle' && 'tablet:top-1/2 tablet:-translate-y-1/2',
-            lift === 'above' && 'tablet:bottom-[62%]',
-            lift === 'below' && 'tablet:top-[62%]',
-            leftSide
-              ? 'text-right tablet:right-full tablet:mr-1.5'
-              : 'text-left tablet:left-full tablet:ml-1.5',
-          )}
-        >
-          {pillar.ring[0]}
-          <br />
-          {pillar.ring[1]}
-        </span>
-      </a>
-    </li>
-  )
-}
-
 /**
- * The hero's own bar: the same `HeaderBar` as the site header, in Natural on
- * green, logo included. The logo appears only here, never again in the hero
- * copy, and every link and icon sits where it will be when the header slides in.
+ * Desktop: the hero's own bar, the site header itself on Natural (user, Dec
+ * 22), so nothing jumps
+ * when the fixed header slides in further down. The links and icons wait for a
+ * first interaction.
  */
 function HeroBar() {
   const revealed = useFirstInteraction()
   return (
-    <div className="absolute inset-x-0 top-0 z-raised">
-      <HeaderBar tone="brand" navLabel="Site" toolsHidden={!revealed} />
+    <div className="absolute inset-x-0 top-0 z-raised hidden bg-natural desktop:block">
+      <HeaderBar navLabel="Site" toolsHidden={!revealed} />
     </div>
+  )
+}
+
+/**
+ * Phones and tablets: no bar on home, only a menu button in the corner over
+ * the green (user, Dec 22: keep it simple). The site header does not slide in
+ * on home below desktop (see SiteHeader).
+ */
+function MobileMenuButton() {
+  const openMobileNav = useUiStore((state) => state.openMobileNav)
+  // Over the hero's green the icon stands bare, as in the mockup; past it, on
+  // the light sections, it sits on a solid Forest disc so it stays visible.
+  const [pastHero, setPastHero] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setPastHero(window.scrollY > window.innerHeight * 0.85)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+  return (
+    <button
+      type="button"
+      onClick={openMobileNav}
+      className={cn(
+        'fixed right-3 top-3 z-header flex size-11 items-center justify-center rounded-full text-natural transition-colors duration-base desktop:hidden',
+        pastHero ? 'bg-brand-forest' : 'bg-transparent',
+      )}
+    >
+      <span className="sr-only">{navLabels.openMenu}</span>
+      <Menu className="size-6" strokeWidth={1.5} aria-hidden />
+    </button>
   )
 }
 

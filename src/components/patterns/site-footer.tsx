@@ -3,7 +3,7 @@ import { Logo } from './logo'
 import { Col, Container, Grid, Row, Stack } from '@/components/primitives/layout'
 import { Eyebrow, Type } from '@/components/primitives/type'
 import { footerMeta, footerNav, navLabels } from '@/content/navigation'
-import { passportCopy } from '@/content/passport'
+import { footerIntro } from '@/content/brand'
 
 /**
  * Quiet and dense.
@@ -30,7 +30,7 @@ export function SiteFooter() {
                 <Logo decorative />
               </Link>
               <Type size="sm" tone="muted" measure="narrow" className="mt-4">
-                {passportCopy.oneLiner}
+                {footerIntro}
               </Type>
             </Col>
 

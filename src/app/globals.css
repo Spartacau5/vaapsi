@@ -57,6 +57,11 @@
     @apply bg-accent text-accent-ink;
   }
 
+  /* The hero's "+" and ring icons glide down to their sections. */
+  html {
+    scroll-behavior: smooth;
+  }
+
   /* Respect the setting. Framer Motion reads this too, via useReducedMotion. */
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -105,7 +110,8 @@
  * Splash. See components/patterns/brand/splash.tsx.
  *
  * 0 → 1.1s the wordmark's outline draws; 0.85 → 1.35s it fills; 1.5 → 2.05s
- * the green lifts away. The global reduced-motion rule collapses all of this to
+ * the Natural lifts away. Forest on Natural (user, Dec 21), the logo's own
+ * colours, with "Sense in style" set beside the p's tail as in the brand guide. The global reduced-motion rule collapses all of this to
  * the end state (gone), and the head script hides it outright as well.
  */
 .splash {
@@ -118,23 +124,35 @@
   gap: 1rem;
   justify-content: center;
   pointer-events: none;
-  background-color: hsl(var(--brand));
-  color: hsl(var(--brand-ink));
+  background-color: hsl(var(--natural));
+  color: hsl(var(--brand-forest));
   animation: splash-lift 0.55s cubic-bezier(0.7, 0, 0.2, 1) 1.5s both;
 }
 html[data-splash='seen'] .splash {
   display: none;
 }
+.splash-mark {
+  --mark-w: min(72vw, 22rem);
+  position: relative;
+  width: var(--mark-w);
+}
 .splash-logo {
-  width: min(56vw, 18rem);
+  display: block;
+  width: 100%;
   height: auto;
   overflow: visible;
 }
+/* Right of the p's tail, on the line below the letters. */
 .splash-tagline {
+  position: absolute;
+  left: 65.5%;
+  top: 79%;
   margin: 0;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.24em;
+  white-space: nowrap;
+  font-size: calc(var(--mark-w) * 0.038);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   opacity: 0;
   animation: splash-tagline 0.45s ease-out 0.95s forwards;

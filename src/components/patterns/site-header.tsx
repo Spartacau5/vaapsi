@@ -52,6 +52,9 @@ export function SiteHeader() {
           // On home the header is fixed (it must not take space above the
           // hero) and slides in; everywhere else it is sticky.
           onHero ? 'fixed inset-x-0' : 'sticky',
+          // Phones on home keep the hero's lone menu button instead
+          // (mobile layouts, Dec 21).
+          onHero && 'hidden desktop:block',
           // `invisible` as well as off screen, so the hidden header's links
           // are out of the tab order and the accessibility tree too.
           hidden && 'invisible -translate-y-full',

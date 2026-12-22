@@ -3,8 +3,9 @@
  * pillar pages.
  *
  * Sources, so the brand team can trace every line:
- * - Headlines and section body: the brand team's Canva draft ("with Abhishake,
- *   23 Nov").
+ * - Hero subheads, section and pillar-page copy, newsletter and footer intro:
+ *   Abhishek's "Vaapsi website copy" (17 Dec), final.
+ * - Earlier headlines: the brand team's Canva draft ("with Abhishake, 23 Nov").
  * - Pillar-page body: Kanu's "Value Proposition and Customer Product
  *   Experience" sheet, lightly edited for the web.
  * Anything marked `placeholder: true` has no brief yet and is ours to be
@@ -47,8 +48,11 @@ export type Pillar = {
   pose: string
   /** Where the icon sits on the hero frame, as % of the 1670 × 941 art. */
   station: { x: number; y: number }
-  /** Shown under the headline while she points at this pillar. */
-  teaser: string
+  /**
+   * The hero's subhead while she points at this pillar, one line each
+   * (Abhishek's copy, Dec 17).
+   */
+  teaser: readonly string[]
   /** The campaign section on the home page. `id` is its anchor. */
   section: {
     /** Lines; "|" is an extra break on phones (see BannerHeading). */
@@ -90,14 +94,13 @@ export const pillars: Record<PillarId, Pillar> = {
     pose: '/brand/hero/cut-read-the-label.webp',
     // Directly above her fingertip, on the ring.
     station: { x: 50.4, y: 5.6 },
-    teaser: 'Every garment carries a passport. Scan it and know your denim well.',
+    teaser: ['Scan Vaapsi Digital Product Passport.', 'Make an informed choice.'],
     section: {
-      heading: ['Know|your', 'denim|well.'],
+      heading: ['Know|better,', 'buy|better.'],
       headingSize: 9.8,
       body: [
-        'Each Vaapsi garment is made using 100% cotton with at least 20% recycled material, and comes with its unique Digital Product Passport.',
-        'Scan it to know everything about it, from origin of material to composition, product upcycling possibilities to care instructions, and handling at end of life.',
-        'All to make your wardrobe more sensible. One garment at a time.',
+        'Each Vaapsi creation comes with its unique Digital Product Passport.',
+        'Making shopping conscientiously simpler than it sounds.',
       ],
       image: '/brand/sections/read-the-label.jpg',
       wide: '/brand/sections/wide/read-the-label.jpg',
@@ -105,36 +108,23 @@ export const pillars: Record<PillarId, Pillar> = {
       imageAlt:
         'A model in a denim jacket and jeans stands beside a hanging tag printed with a QR code and the words Scan me',
       actions: [
-        { label: 'Read the label', href: '/read-the-label' },
+        { label: 'Know how', href: '/read-the-label' },
         { label: 'Shop', href: '/shop' },
       ],
     },
     page: {
       href: '/read-the-label',
       navLabel: 'Read the label',
-      title: 'Know your denim well.',
+      title: 'Know better, buy better.',
       kicker: 'Read the label',
-      lede: 'Cotton is a natural material. Every main material in a Vaapsi garment is 100% cotton, and at least 20% of it is recycled.',
+      lede: 'Each Vaapsi creation comes with its unique Digital Product Passport. Scan it to know everything from origin of material to composition, product up-cycling possibilities to care instructions, and handling at end-of-life.',
       body: [
-        'If your wardrobe today holds a hundred garments made only from virgin materials, we want your next purchase to carry some of that burden for you: recycled cotton, so a little less is taken from the ground.',
-        'Every Vaapsi piece has a Digital Product Passport, reached by the QR code on its label. It records where the materials came from, how the garment was made, how to care for it, what it could become next, and how to hand it back when it is done.',
+        'Always made using 20% recycled material and 100% cotton. Making wardrobes more sensible. One mindful purchase at a time.',
       ],
-      steps: [
-        {
-          title: 'Find the label',
-          body: 'Every Vaapsi garment carries a QR code sewn into its care label.',
-        },
-        {
-          title: 'Scan it',
-          body: 'Your phone opens the garment’s passport. No app, no account.',
-        },
-        {
-          title: 'Know it well',
-          body: 'Origin, composition, care, repair ideas and end of life, for that exact piece.',
-        },
-      ],
+      // The technical detail lives in the sample passport itself (Abhishek, Dec 21).
+      steps: [],
       actions: [
-        { label: 'See a passport', href: '/passport/psp_bhaane_trucker_indigo' },
+        { label: 'See sample passport', href: '/passport/psp_bhaane_trucker_indigo' },
         { label: 'Shop', href: '/shop' },
       ],
       placeholder: true,
@@ -147,12 +137,12 @@ export const pillars: Record<PillarId, Pillar> = {
     icon: 'bag',
     pose: '/brand/hero/cut-think-first.webp',
     station: { x: 71.6, y: 39.5 },
-    teaser: 'Browse all you want. Wait a month for delivery and take 10% off.',
+    teaser: ['Let intention take over impulse.', 'Take time to make it yours.'],
     section: {
       heading: ['Good|fashion is', 'never|in a hurry.'],
       body: [
-        'We urge you to browse all you want, but buy only what you really really like. It’s the least you can do to reduce fashion’s burden on our planet.',
-        'Hey, you even get rewarded for delaying your purchase. Need we say more?',
+        'Welcome to possibly the world’s only fashion store without any BUY NOW sign.',
+        'In fact, delaying your delivery gets you even more.',
       ],
       image: '/brand/sections/think-first.jpg',
       wide: '/brand/sections/wide/think-first.jpg',
@@ -160,32 +150,16 @@ export const pillars: Record<PillarId, Pillar> = {
       imageAlt: 'A man in denim leans back against a wicker basket, one hand behind his head',
       // One way in (branding team, Dec 9): accessories and home will join
       // Men and Women, and a button each would crowd the section.
-      actions: [{ label: 'Go to the shop', href: '/shop' }],
+      actions: [{ label: 'Shop', href: '/shop' }],
     },
     page: {
       href: '/think-first',
       navLabel: 'Think first, buy later',
       title: 'Good fashion is never in a hurry.',
       kicker: 'Think now, shop later',
-      lede: 'We are not a fast fashion brand. We would rather you paused and asked whether you really need it.',
-      body: [
-        'So we reward the pause. Choose a delivery date a month after you order and we take 10% off the garment.',
-        'And if you change your mind, you have 24 hours to cancel, free of charge. Overall, we want to make responsible buying the easy choice, not the virtuous one.',
-      ],
-      steps: [
-        {
-          title: 'Browse freely',
-          body: 'Save what you like. Come back to it. Nothing here runs out on a timer.',
-        },
-        {
-          title: 'Choose to wait',
-          body: 'At checkout, pick delivery in about 30 days and save 10%.',
-        },
-        {
-          title: 'Change your mind',
-          body: 'Cancel within 24 hours of ordering at no cost.',
-        },
-      ],
+      lede: 'Tell impulse to take a backseat, let intention drive your instincts. It’s the least you can do to choose only what truly belongs to you. The least we can do is reward you every time you delay your delivery. All to slow the speed of fashion on the planet. Need we say more?',
+      body: [],
+      steps: [],
       actions: [{ label: 'Shop', href: '/shop' }],
       placeholder: true,
     },
@@ -197,12 +171,12 @@ export const pillars: Record<PillarId, Pillar> = {
     icon: 'needle',
     pose: '/brand/hero/cut-refurbish.webp',
     station: { x: 66.2, y: 74.9 },
-    teaser: 'Repair it, rework it, make it yours. Show us and earn Vaapsi Points.',
+    teaser: ['Wear and tear is no reason to cry.', 'Use the excuse, go creative.'],
     section: {
       heading: ['A little|creativity', 'goes a|long way.'],
       body: [
-        'Extend the life of your Vaapsi garment to avoid purchasing new. Refurbish or repair with the help of your friendly neighbourhood tailor, or on your own.',
-        'Share pics of your refurbished garment to earn Vaapsi Points.',
+        'No use & throw, let’s own & cherish.',
+        'Share pics of your refurbished garments, earn Vaapsi Points.',
       ],
       image: '/brand/sections/refurbish.jpg',
       wide: '/brand/sections/wide/refurbish.jpg',
@@ -215,26 +189,12 @@ export const pillars: Record<PillarId, Pillar> = {
       navLabel: 'Refurbish',
       title: 'A little creativity goes a long way.',
       kicker: 'Refurbish to refresh',
-      lede: 'Clothes get damaged, and people want to make them their own. Both are reasons to keep a garment, not to replace it.',
+      lede: 'What’s worn out needn’t be thrown out. Why damn it, just darn it. A patch here, a stitch there, and it’s even better than new. If it was worth buying, it must be worth keeping, right?',
       body: [
-        'Take your Vaapsi piece to a tailor you trust in your neighbourhood, or do it yourself: a repair, a patch, a paint job, a new life.',
-        'Then show us. We pay for some or all of the work in Vaapsi Points, because every month a garment stays in use is a month nobody had to make a new one.',
+        'Refurbish or repair with the help of your friendly neighbourhood tailor, or on your own. Share pics, and earn Vaapsi Points.',
       ],
-      steps: [
-        {
-          title: 'Repair or rework it',
-          body: 'Anywhere you like, with anyone you like. Your tailor, your sewing kit, your paint.',
-        },
-        {
-          title: 'Pick it from your purchases',
-          body: 'Choose the Vaapsi garment you worked on from your order history.',
-        },
-        {
-          title: 'Upload 3–4 photos',
-          body: 'Show the finished piece and the repaired part. 100 Vaapsi Points land in your wallet.',
-        },
-      ],
-      actions: [{ label: 'Upload your piece', href: '/refurbish/upload' }],
+      steps: [],
+      actions: [{ label: 'Upload your creation', href: '/refurbish/upload' }],
       placeholder: true,
     },
   },
@@ -245,12 +205,12 @@ export const pillars: Record<PillarId, Pillar> = {
     icon: 'heart',
     pose: '/brand/hero/cut-pre-loved.webp',
     station: { x: 21.7, y: 73.9 },
-    teaser: 'Buy something that was once someone’s favourite. Sell yours on.',
+    teaser: ['Share the feeling, here and how.'],
     section: {
       heading: ['Buy and|sell', 'among|peeps.'],
       body: [
-        'It’s difficult to part with a Vaapsi garment before it reaches end-of-life. But in case you wish to, put it on sale here, while it’s still in good condition. Or buy something that was once someone’s favourite.',
-        'Share the good feeling, here and now.',
+        'Buy what was once someone’s favourite.',
+        'Sell what you feel is worth passing it on.',
       ],
       image: '/brand/sections/pre-loved.jpg',
       wide: '/brand/sections/wide/pre-loved.jpg',
@@ -259,7 +219,7 @@ export const pillars: Record<PillarId, Pillar> = {
       actions: [
         // One button (branding team, Dec 9); buying and selling are on the
         // pre-loved page itself.
-        { label: 'Pre-loved Store', href: '/pre-loved' },
+        { label: 'Pre-loved store', href: '/pre-loved' },
       ],
     },
     page: {
@@ -267,8 +227,10 @@ export const pillars: Record<PillarId, Pillar> = {
       navLabel: 'Pre-loved',
       title: 'Buy and sell among peeps.',
       kicker: 'Love Vaapsi pre-loved',
-      lede: 'Vaapsi pieces are made to last. When you are ready to move one on, someone else is ready to love it.',
-      body: [],
+      lede: 'Let’s keep good fashion in circulation. For longer. For better.',
+      body: [
+        'It’s hard to part with a Vaapsi product before it reaches its end. But in case you wish to, put it on sale here, while it’s still good. Or buy something that was once someone’s favourite. All within the community.',
+      ],
       steps: [],
       actions: [],
       placeholder: true,
@@ -281,45 +243,29 @@ export const pillars: Record<PillarId, Pillar> = {
     icon: 'recycle',
     pose: '/brand/hero/cut-recycle.webp',
     station: { x: 21.7, y: 23.6 },
-    teaser: 'Worn out is not the end. Send it back and it becomes something new.',
+    teaser: [
+      'Rescue clothes from going into the landfill.',
+      'Book a pickup and leave the rest to us.',
+    ],
     section: {
-      heading: ['Gift your|clothes', 'a life|after life.'],
+      heading: ['Let the end', 'make way|for new.'],
       headingSize: 8.4,
-      body: [
-        'Not all good things come to an end. Some continue spreading joy forever. Just return end-of-life clothes to us for recycling. Save it from going into the landfill.',
-        'Earn Vaapsi points every time you do so.',
-      ],
+      body: ['Send end-of-life clothes for recycling.', 'Earn Vaapsi points every time you do so.'],
       image: '/brand/sections/recycle.jpg',
       wide: '/brand/sections/wide/recycle.jpg',
       focus: '30%',
       imageAlt: 'A smiling man carries a basket piled with folded old clothes',
-      actions: [{ label: 'Recycle', href: '/recycle/request' }],
+      actions: [{ label: 'Recycle please', href: '/recycle/request' }],
     },
     page: {
       href: '/recycle',
       navLabel: 'Recycle',
-      title: 'Gift your clothes a life after life.',
+      title: 'Let the end make way for new.',
       kicker: 'Return to recycle',
-      lede: 'All good things come to an end, and so do clothes. When a garment can no longer do its job, send it back to us.',
-      body: [
-        'Because our main materials are 100% cotton, they are easier to recycle into new material, and into new categories of product as we grow. Whatever you return is recycled with a purpose instead of going to landfill.',
-        'Clothes of any brand are welcome. Each pickup earns Vaapsi Points by the type and number of pieces, and Vaapsi garments earn extra when you remove the zips and buttons first.',
-      ],
-      steps: [
-        {
-          title: 'Gather what is worn out',
-          body: 'Any brand. Shirts, trousers, skirts, jackets, knits.',
-        },
-        {
-          title: 'Tell us what is in the bag',
-          body: 'Pick the type and number of each. You see your points as you go: up to 30 a pickup, and you can book as many pickups as you like.',
-        },
-        {
-          title: 'We collect it',
-          body: 'A courier picks it up from your door. Points are credited once it reaches us.',
-        },
-      ],
-      actions: [{ label: 'Recycle', href: '/recycle/request' }],
+      lede: 'We accept old clothes of any brand, in any condition, and save them from going into the landfill. Just book a pickup and leave the rest to us. We collect, sort, and recycle to give old clothes a new purpose in life. All while you enjoy Vaapsi Points in return.',
+      body: [],
+      steps: [],
+      actions: [{ label: 'Book a pickup', href: '/recycle/request' }],
       placeholder: true,
     },
   },
@@ -335,39 +281,39 @@ export const RING_ORDER: readonly PillarId[] = [
 ]
 
 /**
- * The two story bands. Full-bleed like the pillar sections: Sensibility on the
- * guide's green hopscotch frame, the story on its cream denim "aa". They open pages (Kanu's notes: "mostly
- * a copywriting thing"), so their button is an arrow, not the Canva "+", which
- * reads as "expand here".
+ * The two story bands on home (mobile layouts, Dec 21): a photograph and a
+ * Natural panel with the heading, a rule, the line in terracotta and a round
+ * "+" to the page. Sensibility leads with its photograph, the story with its
+ * words.
  */
 export const storyBands = {
   sensibility: {
     id: 'sensibility',
-    heading: ['Sensibility', 'in action'],
-    headingSize: 10.2,
-    sub: 'Every step towards a brighter tomorrow.',
-    image: '/brand/sections/wide/sensibility.jpg',
-    imageAlt: 'Frayed denim offcuts piled on a warm beige ground',
-    focus: '75%',
-    tone: 'natural',
+    eyebrow: undefined,
+    heading: 'Sensibility in action',
+    sub: 'A fine balance',
+    image: '/brand/sensibility/balance.webp',
+    imageAlt:
+      'A woman in a denim jacket looks up at three bubbles in the air: people, planet and product',
+    imageFirst: true,
     href: '/sensibility',
-    cta: 'What we mean by sensibility',
+    cta: 'This is how it works.',
   },
   story: {
     id: 'story',
-    heading: ['The|Vaapsi', 'story'],
-    sub: 'A return to what makes sense.',
-    image: '/brand/sections/wide/story.jpg',
+    eyebrow: 'The Vaapsi story',
+    heading: 'A return to what makes sense',
+    sub: undefined,
+    image: '/brand/story/mark-tall.webp',
     imageAlt: 'The Vaapsi infinity mark, sculpted from stitched denim',
-    focus: '60%',
-    tone: 'natural',
+    imageFirst: false,
     href: '/story',
-    cta: 'Read our story',
+    cta: 'About us, and you.',
   },
 } as const
 
 export const hero = {
-  headline: ['Turn to style', 'that thinks', 'like you.'],
+  headline: ['Turn to style', 'that thinks like you'],
   tagline: 'Sense in style',
   shop: { label: 'Shop', href: '/shop' },
   /** For screen readers: what the ring is. */
@@ -378,6 +324,10 @@ export const hero = {
     'A model in a denim jacket and jeans, pointing to one of the five Vaapsi ways around her',
 } as const
 
+/** The footer's one-line introduction (Abhishek's copy, Dec 17). */
+export const footerIntro =
+  'Vaapsi is a circular fashion ecosystem creating sensibly stylish offerings for the stylishly sensible.'
+
 export const homeRails = {
   new: { id: 'new', heading: 'New', seeAll: { label: 'Browse all', href: '/shop?sort=newest' } },
   women: { id: 'women', heading: 'Women', seeAll: { label: 'Browse all', href: '/shop/women' } },
@@ -385,103 +335,13 @@ export const homeRails = {
 } as const
 
 export const newsletter = {
-  heading: 'Stay in touch',
-  body: 'New pieces, repair stories and the odd reason to wait. No more than twice a month.',
+  heading: 'Stay in the good loop',
+  body: 'For new designs, exclusive deals and rewards, community updates, and more.',
   label: 'Email address',
   placeholder: 'you@example.com',
   submit: 'Sign up',
   done: 'Thank you. You are on the list.',
   invalid: 'That email address does not look right.',
-} as const
-
-/** Read the label's passport block (branding team, Dec 9). */
-export const readTheLabelPage = {
-  heading: 'See a passport',
-  body: 'This is what the QR code on a Vaapsi label opens: the life of one garment, from cotton to care to what it can become next.',
-  scan: 'Scan the code in the picture above with your phone camera.',
-  sample: 'On your phone? Open a sample passport',
-  sampleNote: 'The same page the label opens, for one of our pieces.',
-  sampleHref: '/passport/psp_bhaane_trucker_indigo',
-} as const
-
-/** The two copy-led pages with no brief yet. */
-export const infoPages = {
-  sensibility: {
-    title: 'Sensibility in action.',
-    banner: ['Sensibility', 'in action.'],
-    kicker: 'Sensibility',
-    lede: 'Every step towards a brighter tomorrow.',
-    body: [
-      'Sensibility is the whole idea in one word: rethink how we buy, how we wear, how we care for and how we let go of our clothes.',
-      'Each of the five Vaapsi ways is one of those steps. Read the label before you buy. Take your time. Repair rather than replace. Pass it on when you are done with it. And when it is truly worn out, send it back to become something new.',
-      'None of it asks you to give anything up. It asks you to choose a little more on purpose.',
-    ],
-    placeholder: true,
-    /**
-     * Responsible sourcing (user, Dec 10): where the cotton comes from. Only
-     * claims already made elsewhere on the site; suppliers and certificates
-     * are for Kanu to supply.
-     */
-    sourcing: {
-      heading: 'Responsible sourcing',
-      lede: 'What a piece is made of is the first choice we make about it.',
-      points: [
-        {
-          title: '100% cotton',
-          body: 'Every main material in a Vaapsi garment is cotton, which makes it easier to recycle when its life is over.',
-        },
-        {
-          title: 'At least 20% recycled',
-          body: 'Recycled cotton goes into every garment, so a little less is taken from the ground.',
-        },
-        {
-          title: 'On the record',
-          body: 'Each piece’s passport says where its materials came from. Scan the label to read it.',
-        },
-      ],
-      link: { label: 'See how to read the label', href: '/read-the-label' },
-    },
-    /**
-     * The balance (Kanu, Dec 9): sustainability is an equal balance of people,
-     * planet and a business that pays its way. Kamal designs the final visual;
-     * this is the placeholder diagram and its words.
-     */
-    balance: {
-      heading: 'A balance of three',
-      lede: 'Sensible means all three at once. Lose one and it stops making sense.',
-      parts: [
-        {
-          id: 'social',
-          label: 'People',
-          body: 'Fair work for the people who make our clothes, and education for students through our partner NGOs.',
-        },
-        {
-          id: 'environmental',
-          label: 'Planet',
-          body: 'Recycled cotton, garments kept in use for longer, and nothing sent to landfill that could come back.',
-        },
-        {
-          id: 'economic',
-          label: 'Business',
-          body: 'A brand that pays its way, so the good it does can keep going.',
-        },
-      ],
-      centre: 'Sensibility',
-    },
-  },
-  story: {
-    title: 'A return to what makes sense.',
-    /** The title as banner lines (see BannerHeading). */
-    banner: ['A return|to what', 'makes|sense.'],
-    kicker: 'The Vaapsi story',
-    lede: 'Vaapsi is more than a fashion brand. It is a movement towards a more conscious relationship with clothing.',
-    body: [
-      'The idea is simple: rethink how we buy, how we wear, how we care for and how we dispose of our clothes. Vaapsi champions circular fashion by encouraging responsible choices, longer lives for garments, pre-loved fashion and a second chance for textiles.',
-      'We believe fashion should not be disposable. Every garment has a story, a purpose and the potential for another life. Through mindful shopping, repair, refurbishment, resale and recycling, Vaapsi turns everyday fashion habits into meaningful actions.',
-      '“Vaapsi” means return. It is what we hope for every garment, and every customer.',
-    ],
-    placeholder: true,
-  },
 } as const
 
 /**
@@ -640,12 +500,104 @@ export const vaapsiWayPage = {
   },
 } as const
 
-/**
- * /story, "Our story": the story and Work with us. /careers and /press
- * redirect to sections here.
- */
+/** /sensibility (Abhishek's copy, Dec 17; the mobile layouts, Dec 21). */
+export const sensibilityPage = {
+  kicker: 'Sensibility in action',
+  title: 'A fine balance',
+  hero: {
+    image: '/brand/sensibility/balance.webp',
+    imageAlt:
+      'A woman in a denim jacket looks up at three bubbles in the air: people, planet and product',
+  },
+  statement: {
+    light: 'We don’t have to go out of our way to do good.',
+    bold: 'The way we run the business makes sure we do.',
+  },
+  intro:
+    'From sourcing to manufacturing, selling an item to prolonging its life, recycling it to save it from going into the landfill, to generating awareness about responsible consumption among children, we do everything that comes naturally to us to be a socially responsible brand.',
+  /** The figures are placeholders until Kanu sends the real ones. */
+  parts: [
+    {
+      id: 'product',
+      title: 'Product',
+      image: '/brand/sensibility/product.webp',
+      imageAlt: 'Cones of natural cotton yarn on a spinning frame, raw cotton in front',
+      stat: 'XXX Kg',
+      statLine: 'Fabric sourced responsibly, and material recycled back in use.',
+      body: [
+        'We use 100% natural cotton with 20% recycled material in our manufacturing process, working with only certified partners and vendors. Reducing fashion’s environmental impact, as much as we can, right from where it starts.',
+      ],
+    },
+    {
+      id: 'people',
+      title: 'People',
+      image: '/brand/sensibility/people.webp',
+      imageAlt: 'Two school children in uniform working together in a notebook',
+      stat: 'XXXX+',
+      statLine: '1000 circularity-aware school children and 2589 stylishly responsible patrons.',
+      body: [
+        'Our programmes with school children generate awareness about circularity in fashion, the need for it, and ways to practice it in one’s life. Till now, we have reached more than 20 schools in Delhi, igniting over a thousand young minds.',
+        'The way it’s designed, Vaapsi not only makes it simple, but also rewarding for someone to make a choice that’s good. That’s why each Vaapsi product made, sold, resold, refurbished, and returned to be recycled is a win for the world. And of course, each one of our dear patrons.',
+      ],
+    },
+    {
+      id: 'planet',
+      title: 'Planet',
+      image: '/brand/sensibility/planet.webp',
+      imageAlt: 'A heap of old clothes: denim, knits and a red floral print',
+      stat: 'XXX Kg',
+      statLine: 'Old clothes rescued from going into the landfill',
+      body: [
+        'We rescue clothes of any brand, in any condition, to save them from going into the landfill. While we are in the process of expanding our network, this service is available only in select parts of the country.',
+      ],
+    },
+  ],
+  shop: { label: 'Shop', href: '/shop' },
+} as const
+
+/** /story (Abhishek's copy, Dec 17; the mobile layouts, Dec 21). */
 export const storyPage = {
   navLabel: 'Our story',
+  kicker: 'The Vaapsi story',
+  title: 'A return to what makes sense',
+  hero: {
+    image: '/brand/story/mark.webp',
+    imageAlt: 'The Vaapsi infinity mark, sculpted from stitched denim',
+  },
+  statement: {
+    bold: 'Who on earth needs yet another fashion label?',
+    light: 'Definitely not you.',
+  },
+  intro:
+    'Living in a world already burdened by vanity, we understand that it’s easy to add, but difficult to reduce. So before we started thinking about how to create what, we asked why. And we found that the world doesn’t need a new fashion brand, as much as it needs a new fashion ecosystem. Created for, and with, likeminded individuals like you.',
+  label: {
+    image: '/brand/story/label.webp',
+    imageAlt: 'The back of a pair of Vaapsi jeans, its green leather label',
+  },
+  vision: { title: 'Vision', body: 'A World Refreshed by a Fashionably Responsible Lifestyle.' },
+  mission: {
+    title: 'Mission',
+    body: 'Building a Circular Fashion Ecosystem that Creates Sensibly Stylish Offerings for the Stylishly Sensible.',
+  },
+  way: {
+    title: 'The Vaapsi way',
+    image: '/brand/story/way.webp',
+    imageAlt: 'Two friends in denim playing hopscotch on a green floor',
+    body: 'We designed everything keeping your sustainable sensibilities in mind. Right from the way our products are made, to how they are sold, bought, used, and discarded. You will find it simply rewarding to not just own, but also cherish our stylish offerings, throughout their life and beyond!',
+    stagesLead: 'Mindful interventions at each stage:',
+    stagesLine: 'Rethinking style. Refashioning lives.',
+    stages: [
+      {
+        title: 'Production',
+        body: 'Only responsibly sourced 100% natural cotton with minimum 20% recycled material.',
+      },
+      { title: 'Shopping', body: 'Nudging mindful shopping and rewarding delayed delivery.' },
+      { title: 'Usage', body: 'Encouraging extended usage through refurbishing and repair.' },
+      { title: 'Sharing', body: 'Buy and sell the brand’s pre-loved creations.' },
+      { title: 'Discard', body: 'Rewarded to return for recycling after complete use.' },
+    ],
+  },
+  shop: { label: 'Shop', href: '/shop' },
   workWithUs: {
     title: 'Work with us',
     lede: 'A small team building a clothing brand that takes its pieces back.',

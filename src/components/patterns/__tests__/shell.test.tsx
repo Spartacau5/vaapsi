@@ -8,7 +8,7 @@ import { SiteFooter } from '../site-footer'
 import { SiteHeader } from '../site-header'
 import { SkipLink } from '../skip-link'
 import { footerMeta, footerNav, navLabels, primaryNav } from '@/content/navigation'
-import { passportCopy } from '@/content/passport'
+import { footerIntro } from '@/content/brand'
 import { useCartStore } from '@/lib/store/cart'
 import { useUiStore } from '@/lib/store/ui'
 
@@ -325,6 +325,6 @@ describe('SiteFooter', () => {
 
   it('names the passport from the content constant, never a hardcoded string', () => {
     render(<SiteFooter />)
-    expect(screen.getByText(passportCopy.oneLiner)).toBeInTheDocument()
+    expect(screen.getByText(footerIntro)).toBeInTheDocument()
   })
 })

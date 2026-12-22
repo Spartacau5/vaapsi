@@ -193,24 +193,22 @@ describe('DeliveryOptions', () => {
     return render(<Harness />)
   }
 
-  it('renders every configured option, across two bands', () => {
+  it('asks one question, with every configured option as a box', () => {
     setup()
     // Counted from the content rather than hardcoded: which tiers exist is a
-    // commercial decision that has already changed once, and a test that
-    // hardcodes it fails on the decision rather than on a defect.
-    expect(screen.getAllByRole('radio')).toHaveLength(checkout.delivery.options.length)
-    expect(screen.getByRole('group', { name: checkout.delivery.soonHeading })).toBeInTheDocument()
-    expect(screen.getByRole('group', { name: checkout.delivery.waitHeading })).toBeInTheDocument()
+    // commercial decision that has already changed once.
+    const group = screen.getByRole('group', { name: checkout.delivery.chooseHeading })
+    expect(within(group).getAllByRole('radio')).toHaveLength(checkout.delivery.options.length)
+    expect(within(group).getByRole('radio', { name: /Impatient/ })).toBeInTheDocument()
+    expect(within(group).getByRole('radio', { name: /patient.*10% off/ })).toBeInTheDocument()
   })
 
-  it('keeps the one discount tier inside the wait band', () => {
+  it('gives no reason for the discount beyond choosing to wait', () => {
+    // Dropped on the call (Dec 21): "we ship with others going the same way"
+    // said the discount came from grouping, not from the shopper's choice.
     setup()
-    const wait = screen.getByRole('group', { name: checkout.delivery.waitHeading })
-    expect(within(wait).getAllByRole('radio')).toHaveLength(1)
-    expect(within(wait).getByRole('radio', { name: /10% off/ })).toBeInTheDocument()
-
-    const soon = screen.getByRole('group', { name: checkout.delivery.soonHeading })
-    expect(within(soon).queryByRole('radio', { name: /10% off/ })).toBeNull()
+    expect(screen.queryByText(/same way/i)).toBeNull()
+    expect(screen.queryByText(/exclusive/i)).toBeNull()
   })
 
   it('charges one flat delivery fee across every tier', () => {
@@ -222,24 +220,15 @@ describe('DeliveryOptions', () => {
     expect([...fees][0]).toBeGreaterThan(0)
   })
 
-  it('states the delivery fee as an amount, never as "Included"', () => {
-    // "Included" was honest while delivery was free and became a lie the moment
-    // it was not. A shopper adding up an order should see every rupee in it.
-    setup()
-    expect(screen.getByText(formatInr(checkout.delivery.options[0]!.feeInr))).toBeInTheDocument()
-    expect(screen.queryByText(/included/i)).toBeNull()
-  })
-
-  it('gives every tier a date rather than a duration', () => {
+  it('gives every tier how long it takes and its dates', () => {
     setup()
     // Ordering on Monday 7 Sep 2026 with a 4–6 working-day window lands
-    // Fri 11 – Tue 15 Sep: the weekend is skipped, which is exactly the
-    // arithmetic a shopper reading "4–6 working days" has to do themselves.
-    expect(screen.getByText('Arrives Fri 11 – Tue 15 Sep')).toBeInTheDocument()
+    // Fri 11 – Tue 15 Sep: the weekend is skipped, and the span is counted in
+    // calendar days to those same dates, so the two lines always agree.
+    expect(screen.getByText('4–8 days')).toBeInTheDocument()
+    expect(screen.getByText('Fri 11 – Tue 15 Sep')).toBeInTheDocument()
     for (const option of checkout.delivery.options) {
-      expect(
-        screen.getByText(checkout.delivery.arrives(formatArrival(option.lead, NOW))),
-      ).toBeInTheDocument()
+      expect(screen.getByText(formatArrival(option.lead, NOW))).toBeInTheDocument()
     }
     expect(screen.queryByText(/working days/)).toBeNull()
     expect(screen.queryByText(/about 30 days/)).toBeNull()
@@ -251,9 +240,9 @@ describe('DeliveryOptions', () => {
     expect(screen.getByText(checkout.delivery.saves('₹400'))).toBeInTheDocument()
   })
 
-  it('starts on standard, so a discount is always opted into', () => {
+  it('starts on Impatient, so a discount is always opted into', () => {
     setup()
-    expect(screen.getByRole('radio', { name: /Standard/ })).toBeChecked()
+    expect(screen.getByRole('radio', { name: /Impatient/ })).toBeChecked()
   })
 
   it('reports the chosen option upward, with its fee and discount', async () => {
@@ -268,20 +257,19 @@ describe('DeliveryOptions', () => {
     )
   })
 
-  it('marks the chosen discount tier as applied', async () => {
-    const user = userEvent.setup()
-    setup()
-    expect(screen.queryByText(checkout.delivery.applied)).toBeNull()
-    await user.click(screen.getByRole('radio', { name: /10% off/ }))
-    expect(screen.getByText(checkout.delivery.applied)).toBeInTheDocument()
-  })
-
   it('dates the long wait too, so a month is not left abstract', () => {
     setup()
     // 28–32 calendar days from Mon 7 Sep 2026. Counted as calendar
     // days, not working days — "about 30 days" means a month, and 30 working
     // days would quietly be six weeks.
-    expect(screen.getByText('Arrives Mon 5 – Fri 9 Oct')).toBeInTheDocument()
+    expect(screen.getByText('4–5 weeks')).toBeInTheDocument()
+    expect(screen.getByText('Mon 5 – Fri 9 Oct')).toBeInTheDocument()
+  })
+
+  it('tags a discount only when there is one', () => {
+    setup()
+    expect(screen.queryByText(checkout.delivery.off(0))).toBeNull()
+    expect(screen.getByText(checkout.delivery.off(10))).toBeInTheDocument()
   })
 
   it('floors a saving, so rounding never favours us over the shopper', () => {

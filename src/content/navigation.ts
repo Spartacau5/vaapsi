@@ -58,8 +58,10 @@ export const navGroups: readonly NavGroup[] = [
     href: '/sensibility',
     items: [
       { label: 'Sensibility in action', href: '/sensibility' },
-      { label: 'Responsible sourcing', href: '/sensibility#sourcing' },
-      { label: 'Education', href: '/sensibility#fund' },
+      { label: 'Product', href: '/sensibility#product' },
+      { label: 'People', href: '/sensibility#people' },
+      { label: 'Planet', href: '/sensibility#planet' },
+      { label: 'Education fund', href: '/sensibility#fund' },
     ],
   },
   {

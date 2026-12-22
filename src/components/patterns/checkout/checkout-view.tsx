@@ -179,23 +179,6 @@ export function CheckoutView() {
           {/* ---- The form */}
           <Col mobile={4} tablet={8} desktop={7}>
             <Stack gap={8}>
-              <Fieldset legend={checkout.steps.contact}>
-                <Field
-                  label={checkout.contact.email}
-                  help={checkout.contact.emailHelp}
-                  type="email"
-                  autoComplete="email"
-                  inputMode="email"
-                />
-                <Field
-                  label={checkout.contact.phone}
-                  help={checkout.contact.phoneHelp}
-                  type="tel"
-                  autoComplete="tel"
-                  inputMode="tel"
-                />
-              </Fieldset>
-
               <Fieldset legend={checkout.steps.address}>
                 <Field label={checkout.address.name} autoComplete="name" />
                 <Field label={checkout.address.line1} autoComplete="address-line1" />
@@ -217,44 +200,34 @@ export function CheckoutView() {
                 </Row>
               </Fieldset>
 
-              {/*
-                Delivery after the address: the windows below only mean anything
-                once a shopper has said where the parcel is going.
-              */}
-              <Stack gap={3}>
-                <Eyebrow as="h2">{checkout.delivery.heading}</Eyebrow>
-                <DeliveryOptions
-                  subtotalInr={subtotalInr}
-                  selected={delivery.id}
-                  onChange={setDelivery}
-                  now={now}
-                />
-              </Stack>
-
-              {/* Vaapsi Points (Kanu, Dec 3): spent here, in blocks of 50. */}
-              <Stack gap={3} className="border-t border-line pt-6">
-                <Eyebrow as="h2">{loyalty.checkout.heading}</Eyebrow>
-                <PointsRedeem
-                  available={pool.total}
-                  max={pointsMax}
-                  value={pointsUsed}
-                  onChange={setPointsWanted}
-                />
-              </Stack>
-
-              {/* The education fund (Kanu, Dec 9): optional, after the money. */}
-              <div className="border-t border-line pt-6">
-                <FundDonation
-                  pointsAvailable={pointsLeft}
-                  amount={donatePoints}
-                  onAmount={setDonateAmount}
-                />
-              </div>
-
               <Stack gap={3} className="border-t border-line pt-6">
                 <Eyebrow as="h2">{checkout.payment.heading}</Eyebrow>
                 <MockPayment onValidityChange={setPaymentReady} onMethodChange={setPaymentMethod} />
               </Stack>
+
+              {/*
+                Contact last, just before paying (call, Dec 21): a shopper
+                arriving from a link sets up the order first and only gives an
+                email and phone once they are ready to pay. Both stay required.
+              */}
+              <div className="border-t border-line pt-6">
+                <Fieldset legend={checkout.steps.contact}>
+                  <Field
+                    label={checkout.contact.email}
+                    help={checkout.contact.emailHelp}
+                    type="email"
+                    autoComplete="email"
+                    inputMode="email"
+                  />
+                  <Field
+                    label={checkout.contact.phone}
+                    help={checkout.contact.phoneHelp}
+                    type="tel"
+                    autoComplete="tel"
+                    inputMode="tel"
+                  />
+                </Fieldset>
+              </div>
 
               <div className="border-t border-line pt-6">
                 {/* Returns are for defects, not fit (Kanu, Dec 9). */}
@@ -304,8 +277,8 @@ export function CheckoutView() {
           </Col>
 
           {/* ---- The summary, with the actual garments in it */}
-          <Col mobile={4} tablet={8} desktop={5}>
-            <Stack gap={4} className="border border-line p-6 desktop:sticky desktop:top-6">
+          <Col mobile={4} tablet={8} desktop={5} className="order-first desktop:order-none">
+            <Stack gap={4} className="border border-line p-6">
               <Row gap={3} justify="between" align="baseline">
                 <Eyebrow as="h2">{checkout.summary.heading}</Eyebrow>
                 <Type as="span" size="xs" tone="subtle" numeric>
@@ -351,6 +324,42 @@ export function CheckoutView() {
                   </li>
                 ))}
               </Stack>
+
+              {/*
+                Delivery and points beside the garments and the total (call,
+                Dec 21), so the price visibly moves as they are chosen, like a
+                cash-or-points fare picker. On a phone this whole box comes
+                first, for the same reason.
+              */}
+              <Rule />
+              <Stack gap={3}>
+                <Eyebrow as="h2">{checkout.delivery.heading}</Eyebrow>
+                <DeliveryOptions
+                  subtotalInr={subtotalInr}
+                  selected={delivery.id}
+                  onChange={setDelivery}
+                  now={now}
+                />
+              </Stack>
+
+              {/* Vaapsi Points (Kanu, Dec 3): spent here, in blocks of 50. */}
+              <Stack gap={3} className="border-t border-line pt-4">
+                <Eyebrow as="h2">{loyalty.checkout.heading}</Eyebrow>
+                <PointsRedeem
+                  available={pool.total}
+                  max={pointsMax}
+                  value={pointsUsed}
+                  onChange={setPointsWanted}
+                />
+              </Stack>
+
+              {/* The education fund (Kanu, Dec 9): optional, and in the
+                  summary beside the points it comes out of (user, Dec 22). */}
+              <FundDonation
+                pointsAvailable={pointsLeft}
+                amount={donatePoints}
+                onAmount={setDonateAmount}
+              />
 
               <PromoCode applied={promo} onApply={setPromo} />
 

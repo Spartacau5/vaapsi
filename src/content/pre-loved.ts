@@ -111,10 +111,10 @@ export const preLoved = {
    * seriously. So the button says what it is and the page says when it opens.
    */
   cta: {
-    buy: 'Buy pre-loved',
+    buy: 'Buy',
     /** On this page: green scrolls. */
     buyHref: '#buy',
-    sell: 'Sell your Vaapsi',
+    sell: 'Sell',
     /** Selling starts from a delivered purchase: that proves the piece is ours. */
     sellHref: '/sell',
     sellNote: 'Only pieces delivered to you can be sold.',

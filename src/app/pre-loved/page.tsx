@@ -1,15 +1,10 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import { ChevronDown } from 'lucide-react'
 import { BannerHeading } from '@/components/patterns/brand/banner-heading'
 import { BrandButton } from '@/components/patterns/brand/brand-button'
 import { PillarIcon } from '@/components/patterns/brand/pillar-icon'
-import { ConditionGrades } from '@/components/patterns/pre-loved/condition-grades'
 import { YourListings } from '@/components/patterns/pre-loved/your-listings'
 import { Reveal } from '@/components/patterns/reveal'
-import { Col, Grid, Rule, Stack } from '@/components/primitives/layout'
-import { Section } from '@/components/primitives/section'
-import { Eyebrow, Type } from '@/components/primitives/type'
 import { ShopView } from '@/components/patterns/shop/shop-view'
 import { pillars } from '@/content/brand'
 import { preLoved } from '@/content/pre-loved'
@@ -20,11 +15,16 @@ import type { RawSearchParams } from '@/lib/plp/search-params'
 
 export const metadata: Metadata = {
   title: preLoved.eyebrow,
-  description: preLoved.standfirst,
+  description: pillar.page.lede,
 }
 
 /**
  * Pre-loved: its own flow, not a shop filter. "Buy and sell among peeps."
+ *
+ * The top is only the headline, a short lead-in and two buttons (Abhishek,
+ * Dec 21). Why we run resale, the selling steps and the grading notes came off:
+ * the steps are on /sell, where a seller needs them, and sellers grade their
+ * own pieces, so a "how we grade" section promised checks we do not make.
  *
  * - **Buy** scrolls to the pre-loved stock on this page (`#buy`). The home
  *   page's Buy goes straight there too, never back to this choice.
@@ -72,82 +72,24 @@ export default function PreLovedPage({ searchParams }: { searchParams: RawSearch
                 className="leading-[0.98] desktop:mt-5 desktop:text-[clamp(2rem,4vw,3.5rem)]"
               />
             </div>
-            <p className="mt-5 text-base leading-relaxed text-brand-ink-muted">
-              {preLoved.standfirst}
-            </p>
+            <p className="mt-5 text-lg font-semibold leading-snug">{pillar.page.lede}</p>
+            {pillar.page.body.map((paragraph) => (
+              <p key={paragraph} className="mt-3 text-base leading-relaxed text-brand-ink-muted">
+                {paragraph}
+              </p>
+            ))}
+            {/* Two clear buttons and nothing else (Abhishek, Dec 21): Sell first, as in the copy. */}
             <div className="mt-8 flex flex-wrap gap-3">
-              <BrandButton href={preLoved.cta.buyHref}>{preLoved.cta.buy}</BrandButton>
-              <BrandButton href={preLoved.cta.sellHref} variant="outline">
-                {preLoved.cta.sell}
+              <BrandButton href={preLoved.cta.sellHref}>{preLoved.cta.sell}</BrandButton>
+              <BrandButton href={preLoved.cta.buyHref} variant="outline">
+                {preLoved.cta.buy}
               </BrandButton>
             </div>
-            <p className="mt-3 text-xs text-brand-ink-muted">{preLoved.cta.sellNote}</p>
           </div>
         </div>
       </section>
 
       <YourListings />
-
-      <Reveal>
-        <Section
-          divider
-          eyebrow={preLoved.why.eyebrow}
-          heading={preLoved.why.title}
-          headingSize="3xl"
-        >
-          <Stack gap={3}>
-            {preLoved.why.body.map((paragraph) => (
-              <Type key={paragraph} size="lg" tone="muted" measure="default">
-                {paragraph}
-              </Type>
-            ))}
-          </Stack>
-        </Section>
-      </Reveal>
-
-      {/*
-        Numbered, and one of only two numbered things on the site. The licence is
-        the same one the home page's passport steps have: this is a real sequence
-        where the order carries meaning, not a set of feature tiles wearing
-        numbers for decoration.
-      */}
-      <Reveal>
-        <Section
-          tone="surface"
-          eyebrow={preLoved.how.eyebrow}
-          heading={preLoved.how.title}
-          headingSize="3xl"
-        >
-          <Grid gap="loose" rowGap="default" as="ol">
-            {preLoved.how.steps.map((step, index) => (
-              <Col key={step.verb} mobile={2} tablet={4} desktop={3} as="li">
-                <Stack gap={2}>
-                  <div className="border-t border-line-strong pt-3">
-                    <Type size="xs" tone="subtle" numeric tracking="caps">
-                      {String(index + 1).padStart(2, '0')}
-                    </Type>
-                  </div>
-                  {/* Just the step; what it involves is a tap away (user, Dec 10). */}
-                  <details className="group/step">
-                    <summary className="flex cursor-pointer list-none items-start justify-between gap-2 [&::-webkit-details-marker]:hidden">
-                      <Type as="h3" family="display" size="lg" weight="heading">
-                        {step.verb}
-                      </Type>
-                      <ChevronDown
-                        className="mt-1 size-4 shrink-0 text-ink-muted transition-transform group-open/step:rotate-180"
-                        aria-hidden
-                      />
-                    </summary>
-                    <Type size="sm" tone="muted" className="mt-2">
-                      {step.body}
-                    </Type>
-                  </details>
-                </Stack>
-              </Col>
-            ))}
-          </Grid>
-        </Section>
-      </Reveal>
 
       {/*
         The stock, with its own filters.
@@ -173,95 +115,6 @@ export default function PreLovedPage({ searchParams }: { searchParams: RawSearch
           />
         </div>
       </Reveal>
-
-      {/* How we grade (was /condition). */}
-      <section
-        id="condition"
-        aria-labelledby="condition-heading"
-        className="mx-auto max-w-container scroll-mt-20 px-gutter py-section"
-      >
-        <h2
-          id="condition-heading"
-          className="font-display text-[clamp(1.75rem,3vw,2.5rem)] font-extrabold uppercase leading-none text-ink"
-        >
-          {preLoved.grading.title}
-        </h2>
-        <p className="mb-8 mt-3 max-w-2xl text-ink-muted">{preLoved.grading.lede}</p>
-        <ConditionGrades />
-      </section>
-
-      {/* How we check (was /authentication). */}
-      <section
-        id="authentication"
-        aria-labelledby="authentication-heading"
-        className="scroll-mt-20 border-t border-line"
-      >
-        <div className="mx-auto max-w-container px-gutter py-section">
-          <h2
-            id="authentication-heading"
-            className="font-display text-[clamp(1.75rem,3vw,2.5rem)] font-extrabold uppercase leading-none text-ink"
-          >
-            {preLoved.authentication.title}
-          </h2>
-          <p className="mt-3 max-w-2xl text-ink-muted">{preLoved.authentication.lede}</p>
-          <div className="mt-8 grid gap-8 tablet:grid-cols-2">
-            {preLoved.authentication.sections.map((section) => (
-              <div key={section.title} className="border-t-2 border-ink pt-5">
-                <h3 className="text-lg font-semibold text-ink">{section.title}</h3>
-                <p className="mt-2 leading-relaxed text-ink-muted">{section.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/*
-        Two columns, not a tick/cross table. What we decline needs the reason
-        beside it — "other brands, not yet, because authentication is per-brand
-        work" is a different message from a red cross, and it is the one that
-        stops a seller feeling rejected.
-      */}
-      <Reveal>
-        <Section
-          divider
-          eyebrow={preLoved.accepts.eyebrow}
-          heading={preLoved.accepts.title}
-          headingSize="3xl"
-        >
-          <Grid gap="loose" rowGap="default">
-            <Col mobile={4} tablet={4} desktop={6}>
-              <ClauseList heading="Yes" items={preLoved.accepts.yes} />
-            </Col>
-            <Col mobile={4} tablet={4} desktop={6}>
-              <ClauseList heading="Not yet" items={preLoved.accepts.no} tone="subtle" />
-            </Col>
-          </Grid>
-        </Section>
-      </Reveal>
     </>
-  )
-}
-
-function ClauseList({
-  heading,
-  items,
-  tone = 'muted',
-}: {
-  heading: string
-  items: readonly string[]
-  tone?: 'muted' | 'subtle'
-}) {
-  return (
-    <Stack gap={3}>
-      <Eyebrow as="h3">{heading}</Eyebrow>
-      <Rule />
-      <Stack gap={3} as="ul">
-        {items.map((item) => (
-          <Type key={item} as="li" size="sm" tone={tone}>
-            {item}
-          </Type>
-        ))}
-      </Stack>
-    </Stack>
   )
 }

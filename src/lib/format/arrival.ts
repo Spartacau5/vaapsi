@@ -148,3 +148,23 @@ export function formatArrivalWindow(window: ArrivalWindow): string {
 export function formatArrival(lead: LeadTime, now: Date): string {
   return formatArrivalWindow(arrivalWindow(lead, now))
 }
+
+/**
+ * How far off the window is, in words: `6–8 days`, `4–5 weeks`, `about 4
+ * weeks`. Counted in calendar days from today to the window's actual dates,
+ * so it always agrees with the dates shown under it (user, Dec 22: say how
+ * long, then the date, so nobody does the maths). Two weeks and over reads in
+ * weeks, rounded.
+ */
+export function formatLeadSpan(window: ArrivalWindow, now: Date): string {
+  const today = startOfDay(now).getTime()
+  const from = Math.round((window.from.getTime() - today) / DAY_MS)
+  const to = Math.round((window.to.getTime() - today) / DAY_MS)
+  if (from >= 14) {
+    const a = Math.round(from / 7)
+    const b = Math.round(to / 7)
+    return a === b ? `about ${a} weeks` : `${a}–${b} weeks`
+  }
+  if (from === to) return from === 1 ? '1 day' : `${from} days`
+  return `${from}–${to} days`
+}

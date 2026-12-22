@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { Minus, Plus } from 'lucide-react'
 import { PointsBadge } from '../points-badge'
 import { loyalty, POINT_STEP } from '@/content/loyalty'
+import { formatInr } from '@/lib/format/currency'
 import { cn } from '@/lib/utils'
 
 /**
@@ -46,7 +47,8 @@ export function PointsRedeem({
         <PointsBadge points={available} prefix="" size="sm" />
         <div className="min-w-0">
           <p className="text-sm font-semibold text-ink">{copy.available(available)}</p>
-          <p className="text-xs text-ink-muted">{loyalty.balance.spendNote}</p>
+          <p className="text-sm text-positive">{copy.upTo(formatInr(max * 100))}</p>
+          <p className="mt-0.5 text-xs text-ink-muted">{copy.rule(POINT_STEP)}</p>
         </div>
       </div>
       <div className="flex shrink-0 items-center justify-between gap-3 border-t border-line pt-4 tablet:border-0 tablet:pt-0">
@@ -57,14 +59,18 @@ export function PointsRedeem({
         >
           <Minus className="size-4" aria-hidden />
         </Step>
-        <span
-          className={cn(
-            'min-w-[4.5rem] text-center text-sm font-semibold tabular-nums',
-            value > 0 ? 'text-positive' : 'text-ink',
+        <span className="flex min-w-[5rem] flex-col items-center" aria-live="polite">
+          <span
+            className={cn(
+              'text-sm font-semibold tabular-nums',
+              value > 0 ? 'text-positive' : 'text-ink-muted',
+            )}
+          >
+            {copy.using(value)}
+          </span>
+          {value > 0 && (
+            <span className="text-xs tabular-nums text-ink-muted">{copy.usingPoints(value)}</span>
           )}
-          aria-live="polite"
-        >
-          {copy.using(value)}
         </span>
         <Step
           label={copy.more}

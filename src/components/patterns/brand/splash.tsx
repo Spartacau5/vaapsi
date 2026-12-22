@@ -2,8 +2,8 @@ import { LOGO_PATHS } from '@/components/patterns/logo-paths'
 import { hero } from '@/content/brand'
 
 /**
- * The opening splash: the wordmark draws itself in Natural on green, fills,
- * then the green lifts away to the page.
+ * The opening splash: the wordmark draws itself in Forest on Natural, fills,
+ * then the Natural lifts away to the page.
  *
  * - **Pure CSS.** It plays from first paint, before any JavaScript has loaded,
  *   so it covers hydration rather than delaying it. Keyframes are in
@@ -21,12 +21,14 @@ export function Splash() {
   const art = LOGO_PATHS.word
   return (
     <div aria-hidden className="splash">
-      <svg viewBox={art.viewBox} className="splash-logo" focusable="false">
-        <path d={art.d} pathLength={1} fillRule="evenodd" />
-      </svg>
-      {/* The tagline belongs under the name, here (branding team, Dec 9),
-          not on the hero beside the headline. */}
-      <p className="splash-tagline">{hero.tagline}</p>
+      <div className="splash-mark">
+        <svg viewBox={art.viewBox} className="splash-logo" focusable="false">
+          <path d={art.d} pathLength={1} fillRule="evenodd" />
+        </svg>
+        {/* The tagline belongs under the name, here (branding team, Dec 9),
+            not on the hero beside the headline. */}
+        <p className="splash-tagline">{hero.tagline}</p>
+      </div>
     </div>
   )
 }
