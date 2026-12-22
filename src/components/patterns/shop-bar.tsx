@@ -8,9 +8,12 @@ import { hero } from '@/content/brand'
 import { cn } from '@/lib/utils'
 
 /**
- * The phone's Shop bar: a full-width band pinned to the bottom of the screen,
- * so the shop is one tap away from anywhere without reading the story first
- * (Abhishek's mobile layouts, Dec 21). Phones and tablets only; desktop keeps
+ * The phone's Shop button: a wide pill floating just above the bottom of the
+ * screen, so the shop is one tap away from anywhere without reading the story
+ * first (Abhishek's mobile layouts, Dec 21). It floats rather than sitting on
+ * the edge (Kanu, Dec 22: it looked too big): iPhone Safari paints whatever
+ * touches the bottom edge behind its own toolbar too, which turned a 48px
+ * band into a block a third of the screen tall. Phones and tablets only; desktop keeps
  * Shop in the header and the hero.
  *
  * On home it waits for the hero to leave its opening frame, where the hero's
@@ -18,8 +21,8 @@ import { cn } from '@/lib/utils'
  * compete: the shop itself, a product's Add to bag, the bag and checkout, and
  * the account and selling flows.
  *
- * A spacer the bar's height sits in the flow under the footer, so the bar
- * never covers the last of the page.
+ * A spacer sits in the flow under the footer, so the pill never covers the
+ * last of the page.
  */
 const HIDDEN_ON = ['/shop', '/product', '/cart', '/checkout', '/account', '/sell', '/search']
 
@@ -49,19 +52,18 @@ export function ShopBar() {
 
   return (
     <>
-      <div aria-hidden className="h-12 desktop:hidden" />
+      <div aria-hidden className="h-16 desktop:hidden" />
       <div
         className={cn(
-          'fixed inset-x-0 bottom-0 z-header pb-[env(safe-area-inset-bottom)] transition-transform duration-base ease-out desktop:hidden',
-          'bg-terracotta',
-          shown ? 'translate-y-0' : 'pointer-events-none translate-y-full',
+          'fixed inset-x-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-header mx-auto max-w-sm transition-[transform,opacity] duration-base ease-out desktop:hidden',
+          shown ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0',
         )}
         aria-hidden={shown ? undefined : true}
       >
         <Link
           href={hero.shop.href}
           tabIndex={shown ? undefined : -1}
-          className="flex h-12 w-full items-center justify-center text-base font-semibold uppercase tracking-[0.14em] text-terracotta-ink transition-colors hover:bg-rust active:bg-rust"
+          className="flex h-11 w-full items-center justify-center rounded-full bg-terracotta text-sm font-semibold uppercase tracking-[0.14em] text-terracotta-ink shadow-overlay transition-colors hover:bg-rust active:bg-rust"
         >
           {hero.shop.label}
         </Link>

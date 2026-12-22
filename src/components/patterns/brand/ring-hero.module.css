@@ -54,10 +54,27 @@
   /* Below the fold by the Shop bar's height: there is floor to spare under
    * her feet, and it leaves room for the copy above her head. */
   bottom: -3rem;
-  /* Taller than the hero by the same amount, so the green reaches the top. */
-  height: max(calc(100% + 3rem), calc(100vw * 1920 / 1284));
+  /*
+   * As tall as the hero (plus the 3rem under the fold), but never so tall that
+   * her head (about a quarter of the way down every frame) rises into the
+   * copy, which ends about 15rem from the top: on a short screen, such as an
+   * in-app browser, the frame shrinks and its top fades into the plate. Never
+   * narrower than the screen, either.
+   */
+  height: max(
+    calc(100vw * 1920 / 1284),
+    min(calc(100% + 3rem), calc((100% + 3rem - 15rem) / 0.75))
+  );
   aspect-ratio: 1284 / 1920;
   transform: translateX(-50%);
+  mask-image: linear-gradient(to bottom, transparent, black 7%);
+}
+
+/* Behind the phone frame: the green of the frames' top edge, for the strip
+ * above a shrunken frame. */
+.mplate {
+  position: absolute;
+  inset: 0;
 }
 
 /* A station moves with the frame: the opener's hoop sits lower and smaller. */

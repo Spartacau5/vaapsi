@@ -277,6 +277,7 @@ const MOBILE: FrameArt = {
     recycle: 'above',
   },
   box: styles.mstage,
+  plate: { src: '/brand/hero/mobile/plate.webp', className: styles.mplate },
 }
 
 /**
