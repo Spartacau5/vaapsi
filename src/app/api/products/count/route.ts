@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { listProducts } from '@/lib/data'
 import { parsePlpParams, toProductFilters, toProductSort } from '@/lib/plp/search-params'
 import type { RawSearchParams } from '@/lib/plp/search-params'
+import { LISTING_TYPES } from '@/lib/types'
 import type { ProductCategory } from '@/lib/types'
 
 /**
@@ -22,8 +23,16 @@ export async function GET(request: Request) {
   const state = parsePlpParams(raw)
 
   const category = url.searchParams.get('category')
+  // New or pre-loved. Without it the button counted both halves of the
+  // catalogue while the grid behind it showed one.
+  const listing = url.searchParams.get('listing')
+  const listingType = LISTING_TYPES.find((type) => type === listing)
   const page = await listProducts({
-    filters: toProductFilters(state, (category ?? undefined) as ProductCategory | undefined),
+    filters: toProductFilters(
+      state,
+      (category ?? undefined) as ProductCategory | undefined,
+      listingType,
+    ),
     sort: toProductSort(state.sort),
     limit: 1,
   })

@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Plus } from 'lucide-react'
 import { HeaderBar } from '../header-bar'
 import { PillarIcon } from './pillar-icon'
 import { hero, pillars, RING_ORDER, type PillarId } from '@/content/brand'
@@ -22,8 +21,7 @@ import styles from './ring-hero.module.css'
  *
  * It opens on the headline and Shop. Once she points, the copy becomes that
  * pillar's headline. The icons scroll to their sections.
- * Desktop also has the subhead and a "+" to the section (phones dropped both,
- * Dec 22).
+ * No subhead and no "+" to the section, on phones (Dec 22) or desktop (Dec 23).
  *
  * ## The art
  *
@@ -130,8 +128,8 @@ export function RingHero() {
       />
 
       {/* The copy. Opens on the headline and Shop; once she points, the
-          headline gives way to that pillar's own. The two-line subhead, the
-          "+" and the Shop under them are desktop only (user, Dec 22). The h1 stays in the document for screen readers. */}
+          headline gives way to that pillar's own. The Shop under it is
+          desktop only. The h1 stays in the document for screen readers. */}
       <div className={cn(styles.copy, 'px-gutter text-brand-ink desktop:px-0')}>
         <div className="mx-auto flex min-h-[12.5rem] max-w-md flex-col items-center text-center desktop:mx-0 desktop:min-h-0 desktop:items-start desktop:text-left">
           {/* The logo lives in the bar above, so the headline leads here. */}
@@ -165,20 +163,6 @@ export function RingHero() {
                   </span>
                 ))}
               </p>
-              <p className="mt-4 hidden text-base leading-snug text-brand-ink-muted desktop:block">
-                {current.teaser.map((line) => (
-                  <span key={line} className="block">
-                    {line}
-                  </span>
-                ))}
-              </p>
-              <a
-                href={`#${active}`}
-                aria-label={`More on ${current.ring.join(' ').toLowerCase()}`}
-                className="mt-4 hidden size-11 items-center justify-center rounded-full bg-terracotta text-terracotta-ink shadow-overlay transition-[background-color,transform] hover:bg-rust active:scale-[0.95] desktop:flex"
-              >
-                <Plus className="size-5" strokeWidth={1.75} aria-hidden />
-              </a>
             </div>
           )}
 

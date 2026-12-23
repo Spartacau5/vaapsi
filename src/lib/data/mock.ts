@@ -85,6 +85,19 @@ function toSummary(product: Product): ProductSummary {
   }
 }
 
+/**
+ * Every size a garment comes in, once each. For new stock that is its
+ * colourways' sizes, not the product's own default label. The size filter and
+ * the numbers beside it both read this, so they cannot disagree.
+ */
+function offeredSizes(product: Product) {
+  const offered =
+    product.colorVariants.length > 0
+      ? product.colorVariants.flatMap((variant) => variant.sizes)
+      : [product.size]
+  return [...new Map(offered.map((s) => s.fit ?? s).map((s) => [s.normalized, s])).values()]
+}
+
 function matches(product: Product, filters: ProductFilters): boolean {
   if (filters.category !== undefined && product.category !== filters.category) return false
   if (
@@ -117,7 +130,8 @@ function matches(product: Product, filters: ProductFilters): boolean {
     if (!filters.conditions.includes(product.condition)) return false
   }
   if (filters.sizes !== undefined && filters.sizes.length > 0) {
-    if (!filters.sizes.includes(product.size.normalized)) return false
+    if (!offeredSizes(product).some((size) => filters.sizes?.includes(size.normalized)))
+      return false
   }
   if (filters.minPriceInr !== undefined && product.priceInr < filters.minPriceInr) return false
   if (filters.maxPriceInr !== undefined && product.priceInr > filters.maxPriceInr) return false
@@ -285,17 +299,9 @@ export const mockAdapter: DataAdapter = {
       materials.set(material, (materials.get(material) ?? 0) + 1)
     }
 
-    // Every size a shopper could buy, which for new stock means the colourways'
-    // sizes and not the product's own default label.
     const sizes = new Map<string, { label: string; count: number }>()
     for (const product of scope) {
-      const offered =
-        product.colorVariants.length > 0
-          ? product.colorVariants.flatMap((variant) => variant.sizes)
-          : [product.size]
-      for (const size of new Map(
-        offered.map((s) => s.fit ?? s).map((s) => [s.normalized, s]),
-      ).values()) {
+      for (const size of offeredSizes(product)) {
         const existing = sizes.get(size.normalized)
         sizes.set(size.normalized, {
           label: size.label,
@@ -324,7 +330,10 @@ export const mockAdapter: DataAdapter = {
         .sort((a, b) => sizeSortIndex(a.value) - sizeSortIndex(b.value)),
       genders: GENDERS.filter((gender) => genders.has(gender)).map((gender) => ({
         value: gender,
-        count: genders.get(gender) ?? 0,
+        // Unisex pieces list under both women and men, so they count under both:
+        // the number beside an option is how many pieces choosing it shows.
+        count:
+          (genders.get(gender) ?? 0) + (gender === 'unisex' ? 0 : (genders.get('unisex') ?? 0)),
       })),
       materials: [...materials.entries()]
         .map(([value, count]) => ({ value, label: materialLabel(value), count }))

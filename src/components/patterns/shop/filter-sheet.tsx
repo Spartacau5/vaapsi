@@ -55,10 +55,11 @@ export function FilterSheet({
   }, [open, state])
 
   const pending: PlpState = { ...state, ...draft, page: 1 }
-  const search = serialisePlpState(pending)
-  const countHref = `/api/products/count${search === '' ? '?' : `${search}&`}${
-    category === undefined ? '' : `category=${encodeURIComponent(category)}`
-  }`
+  const query = new URLSearchParams(serialisePlpState(pending))
+  // What the page fixes rather than the shopper: the same scope as the grid.
+  query.set('listing', listingType)
+  if (category !== undefined) query.set('category', category)
+  const countHref = `/api/products/count?${query.toString()}`
 
   const { data, isFetching } = useQuery({
     queryKey: ['product-count', countHref],

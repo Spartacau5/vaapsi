@@ -27,7 +27,8 @@ export const data: DataAdapter = mockAdapter
  */
 export const listProducts: DataAdapter['listProducts'] = (...args) => data.listProducts(...args)
 export const getProduct: DataAdapter['getProduct'] = (...args) => data.getProduct(...args)
-export const getProductFacets: DataAdapter['getProductFacets'] = () => data.getProductFacets()
+export const getProductFacets: DataAdapter['getProductFacets'] = (...args) =>
+  data.getProductFacets(...args)
 export const listFeaturedProducts: DataAdapter['listFeaturedProducts'] = (...args) =>
   data.listFeaturedProducts(...args)
 export const listRelatedProducts: DataAdapter['listRelatedProducts'] = (...args) =>

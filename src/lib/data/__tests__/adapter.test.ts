@@ -129,6 +129,35 @@ describe('getProductFacets', () => {
     expect(facets.priceRangeInr.min).toBeLessThan(facets.priceRangeInr.max)
   })
 
+  it.each(['new', 'pre_loved'] as const)('counts only the %s half when asked', async (type) => {
+    const facets = await getProductFacets(type)
+    const listed = await listProducts({ filters: { listingType: type } })
+    const all = await listProducts()
+    const counted = facets.categories.reduce((sum, category) => sum + category.count, 0)
+    expect(counted).toBe(listed.total)
+    expect(counted).toBeLessThan(all.total)
+  })
+
+  it.each(['new', 'pre_loved'] as const)(
+    'puts beside each %s option the number of pieces choosing it lists',
+    async (listingType) => {
+      const facets = await getProductFacets(listingType)
+      const total = async (filters: object) =>
+        (await listProducts({ filters: { listingType, ...filters } })).total
+
+      for (const { value, count } of facets.genders) {
+        if (value === 'unisex') continue // Not offered as a choice.
+        expect([value, count]).toEqual([value, await total({ genders: [value] })])
+      }
+      for (const { value, count } of facets.categories) {
+        expect([value, count]).toEqual([value, await total({ categories: [value] })])
+      }
+      for (const { value, count } of facets.sizes) {
+        expect([value, count]).toEqual([value, await total({ sizes: [value] })])
+      }
+    },
+  )
+
   it('orders conditions best to worst, not by count', async () => {
     const facets = await getProductFacets()
     const values = facets.conditions.map((c) => c.value)
