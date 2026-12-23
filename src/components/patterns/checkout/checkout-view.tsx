@@ -6,9 +6,11 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ConfirmOrder } from './confirm-order'
-import { DeliveryOptions } from './delivery-options'
+import { DeliveryOptions, StandardDelivery } from './delivery-options'
 import { MockPayment } from './mock-payment'
 import { PointsRedeem } from './points-redeem'
+import { OrderCard, SplitOrder, SplitTotal } from './split-order'
+import { SummaryRow } from './summary-row'
 import type { PaymentMethodId } from './mock-payment'
 import { useCart } from '../cart/use-cart'
 import { Col, Container, Grid, Row, Rule, Stack } from '@/components/primitives/layout'
@@ -20,9 +22,8 @@ import type { DeliveryOption } from '@/content/checkout'
 import { CARD_QUALITY } from '@/lib/image'
 import { formatArrival } from '@/lib/format/arrival'
 import { formatInr } from '@/lib/format/currency'
-import { orderGst, preLovedGst } from '@/lib/format/gst'
+import { orderGst, preLovedGst, preLovedGstRate } from '@/lib/format/gst'
 import { returnsCopy } from '@/content/returns'
-import { FundDonation } from './fund-donation'
 import { PromoCode } from './promo-code'
 import type { PromoResult } from '@/lib/promo'
 import { RESALE_SHIPPING_INR, RESALE_SHIPPING_SELLER_SHARE } from '@/content/account'
@@ -86,8 +87,6 @@ export function CheckoutView() {
   const [pointsWanted, setPointsWanted] = useState(0)
   // Promo code: one per order (lib/promo is a placeholder for the backend).
   const [promo, setPromo] = useState<Extract<PromoResult, { ok: true }> | null>(null)
-  // A gift to the education fund, in points.
-  const [donateAmount, setDonateAmount] = useState(0)
 
   /*
     One clock for the page, captured once on first render. A state initialiser
@@ -106,6 +105,8 @@ export function CheckoutView() {
     - New: GST is inside the price; our delivery tiers and their discount apply.
     - Pre-loved: GST is added on top (5% up to ₹2,500, 18% above), and each
       piece ships from its seller, the buyer paying half of that shipping.
+      Standard delivery only, no Now or Wow, and no paying with points
+      (user, Dec 22).
   */
   const newLines = activeLines.filter((line) => line.product.listingType === 'new')
   const preLovedLines = activeLines.filter((line) => line.product.listingType !== 'new')
@@ -126,22 +127,20 @@ export function CheckoutView() {
     promo === null ? 0 : Math.floor(((newSubtotalInr - tierDiscount) * promo.percentOff) / 100)
   const discount = tierDiscount + promoInr
 
-  // Points: one per rupee, in blocks of 50, never more than the garments cost
-  // after the tier discount, nor more than the circle has.
+  // Points: one per rupee, in blocks of 50, never more than the new garments
+  // cost after the discounts, nor more than the circle has. Not on pre-loved.
   const pointsMax = spendable(
     pool.total,
-    Math.floor((subtotalInr - discount) / PAISE_PER_POINT),
+    Math.floor((newSubtotalInr - discount) / PAISE_PER_POINT),
     POINT_STEP,
   )
   const pointsUsed = Math.min(pointsWanted, pointsMax)
   const pointsInr = pointsUsed * PAISE_PER_POINT
 
-  // The gift comes out of the points left in the pool.
-  const pointsLeft = Math.max(0, pool.total - pointsUsed)
-  const donatePoints = Math.min(donateAmount, pointsLeft)
-
-  const total =
-    subtotalInr - discount - pointsInr + deliveryFeeInr + preLovedShippingInr + preLovedGstInr
+  // Each kind's own cost, everything included: the two cards of a mixed bag.
+  const newTotalInr = newSubtotalInr - discount - pointsInr + deliveryFeeInr
+  const preLovedTotalInr = subtotalInr - newSubtotalInr + preLovedShippingInr + preLovedGstInr
+  const total = newTotalInr + preLovedTotalInr
 
   // New stock: contained in the prices above, not added to them. See the note
   // on the arithmetic — this figure is why the total does not change.
@@ -153,13 +152,100 @@ export function CheckoutView() {
 
   // Nothing is made to order any more: "Make it your own" happens after
   // delivery (Kanu, Dec 3), so the tier's lead time is the whole story.
-  const lead = delivery.lead
-  const arrivalText = formatArrival(lead, now)
+  // Pre-loved keeps its own dates whichever tier the new pieces take.
+  const newArrival = formatArrival(delivery.lead, now)
+  const preLovedArrival = formatArrival(checkout.delivery.preLoved.lead, now)
+  const mixedBag = newLines.length > 0 && preLovedLines.length > 0
+  // One date for the order: the new pieces' in a mixed bag, which also states
+  // the pre-loved one beside it.
+  const arrivalText = newLines.length > 0 ? newArrival : preLovedArrival
   const arrival = checkout.delivery.arrives(arrivalText)
 
   // The dialog names the method back to the shopper rather than showing an id.
   const paymentLabel =
     checkout.payment.methods.find((entry) => entry.id === paymentMethod)?.label ?? ''
+
+  // New and pre-loved together: a card each, then one total. See `SplitOrder`.
+  const mixedSummary = (
+    <SplitOrder count={lines.length}>
+      <OrderCard
+        title={checkout.split.newPieces}
+        sender={checkout.split.newSender}
+        lines={lines.filter((line) => line.product.listingType === 'new')}
+        subtotalInr={newTotalInr}
+        note={checkout.split.includesGst(formatInr(gst))}
+        charges={
+          <>
+            {tierDiscount > 0 && (
+              <SummaryRow
+                label={`${checkout.summary.discount} (${delivery.discountPercent}%)`}
+                value={`− ${formatInr(tierDiscount)}`}
+                positive
+              />
+            )}
+            {promo !== null && promoInr > 0 && (
+              <SummaryRow
+                label={checkout.promo.summary(promo.code)}
+                value={`− ${formatInr(promoInr)}`}
+                positive
+              />
+            )}
+            {pointsUsed > 0 && (
+              <SummaryRow
+                label={loyalty.checkout.summaryLabel(pointsUsed)}
+                value={`− ${formatInr(pointsInr)}`}
+                positive
+              />
+            )}
+            <SummaryRow label={checkout.summary.deliveryLabel} value={formatInr(deliveryFeeInr)} />
+          </>
+        }
+      >
+        <DeliveryOptions
+          subtotalInr={newSubtotalInr}
+          selected={delivery.id}
+          onChange={setDelivery}
+          now={now}
+          compact
+        />
+        <PointsRedeem
+          available={pool.total}
+          max={pointsMax}
+          value={pointsUsed}
+          onChange={setPointsWanted}
+          compact
+        />
+        <PromoCode applied={promo} onApply={setPromo} />
+      </OrderCard>
+
+      <OrderCard
+        title={checkout.split.preLovedPieces}
+        sender={checkout.split.preLovedSender(preLovedLines.length)}
+        lines={lines.filter((line) => line.product.listingType !== 'new')}
+        subtotalInr={preLovedTotalInr}
+        charges={
+          <>
+            <SummaryRow
+              label={checkout.split.shipping}
+              value={`+ ${formatInr(preLovedShippingInr)}`}
+            />
+            <SummaryRow
+              label={checkout.split.preLovedGst(
+                [...new Set(preLovedLines.map((line) => preLovedGstRate(line.priceAtAddInr)))].sort(
+                  (a, b) => a - b,
+                ),
+              )}
+              value={`+ ${formatInr(preLovedGstInr)}`}
+            />
+          </>
+        }
+      >
+        <StandardDelivery now={now} compact />
+      </OrderCard>
+
+      <SplitTotal newInr={newTotalInr} preLovedInr={preLovedTotalInr} />
+    </SplitOrder>
+  )
 
   if (placed) return <div className="min-h-[60svh]" aria-busy />
 
@@ -175,10 +261,12 @@ export function CheckoutView() {
           </Type>
         </Stack>
 
-        <Grid gap="loose" rowGap="default">
+        {/* Desktop: the form runs down both rows; the second row takes the slack. */}
+        <Grid gap="loose" rowGap="default" className="desktop:grid-rows-[auto_1fr]">
           {/* ---- The form */}
-          <Col mobile={4} tablet={8} desktop={7}>
-            <Stack gap={8}>
+          <Col mobile={4} tablet={8} desktop={7} className="desktop:row-span-2">
+            {/* Capped on wide screens: full-column fields ran too long (user, Dec 22). */}
+            <Stack gap={8} className="desktop:max-w-xl">
               <Fieldset legend={checkout.steps.address}>
                 <Field label={checkout.address.name} autoComplete="name" />
                 <Field label={checkout.address.line1} autoComplete="address-line1" />
@@ -228,178 +316,134 @@ export function CheckoutView() {
                   />
                 </Fieldset>
               </div>
-
-              <div className="border-t border-line pt-6">
-                {/* Returns are for defects, not fit (Kanu, Dec 9). */}
-                <p className="mb-4 flex items-start gap-2 rounded-lg bg-surface px-3 py-2.5 text-sm text-ink-muted">
-                  <Ruler className="mt-0.5 size-4 shrink-0" aria-hidden />
-                  {returnsCopy.sizeWarningCheckout}
-                </p>
-                <ConfirmOrder
-                  lines={activeLines}
-                  subtotalInr={subtotalInr}
-                  savingInr={discount}
-                  pointsInr={pointsInr}
-                  pointsLabel={loyalty.checkout.summaryLabel(pointsUsed)}
-                  totalInr={total}
-                  deliveryWindow={arrival}
-                  paymentLabel={paymentLabel}
-                  disabled={!paymentReady || lines.length === 0}
-                  onPlaced={() => {
-                    const ref = reference()
-                    if (pointsUsed > 0) pool.spend(pointsUsed, 'redeem', `Order ${ref}`)
-                    if (donatePoints > 0) pool.spend(donatePoints, 'donate', `Order ${ref}`)
-                    placeOrder({
-                      reference: ref,
-                      items: activeLines.map((line) => ({
-                        id: line.id,
-                        title: line.product.title,
-                        detail:
-                          line.selection !== null
-                            ? `${line.selection.colorName} · ${line.selection.sizeLabel}`
-                            : `${line.product.color.name} · ${line.product.size.label}`,
-                        image: line.product.primaryImage.url,
-                        priceInr: line.priceAtAddInr,
-                        preLoved: line.product.listingType !== 'new',
-                      })),
-                      totalInr: total,
-                      paymentLabel,
-                      arrival: arrivalText,
-                      donatedPoints: donatePoints,
-                    })
-                    setPlaced(true)
-                    clear()
-                    router.push('/checkout/confirmation')
-                  }}
-                />
-              </div>
             </Stack>
           </Col>
 
           {/* ---- The summary, with the actual garments in it */}
           <Col mobile={4} tablet={8} desktop={5} className="order-first desktop:order-none">
-            <Stack gap={4} className="border border-line p-6">
-              <Row gap={3} justify="between" align="baseline">
-                <Eyebrow as="h2">{checkout.summary.heading}</Eyebrow>
-                <Type as="span" size="xs" tone="subtle" numeric>
-                  {checkout.summary.itemsHeading(lines.length)}
-                </Type>
-              </Row>
-              <Rule />
+            {mixedBag ? (
+              mixedSummary
+            ) : (
+              <Stack gap={4} className="border border-line p-6">
+                <Row gap={3} justify="between" align="baseline">
+                  <Eyebrow as="h2">{checkout.summary.heading}</Eyebrow>
+                  <Type as="span" size="xs" tone="subtle" numeric>
+                    {checkout.summary.itemsHeading(lines.length)}
+                  </Type>
+                </Row>
+                <Rule />
 
-              <Stack gap={4} as="ul">
-                {lines.map((line) => (
-                  <li key={line.id}>
-                    <Row gap={3} align="start" wrap={false}>
-                      <div className="relative h-20 w-16 shrink-0 overflow-hidden bg-surface">
-                        <Image
-                          src={line.product.primaryImage.url}
-                          alt={line.product.primaryImage.alt}
-                          fill
-                          sizes="64px"
-                          quality={CARD_QUALITY}
-                          className="object-cover"
-                        />
-                      </div>
+                <Stack gap={4} as="ul">
+                  {lines.map((line) => (
+                    <li key={line.id}>
+                      <Row gap={3} align="start" wrap={false}>
+                        <div className="relative h-20 w-16 shrink-0 overflow-hidden bg-surface">
+                          <Image
+                            src={line.product.primaryImage.url}
+                            alt={line.product.primaryImage.alt}
+                            fill
+                            sizes="64px"
+                            quality={CARD_QUALITY}
+                            className="object-cover"
+                          />
+                        </div>
 
-                      <Stack gap={0} className="min-w-0 flex-1">
-                        <Type as="span" size="sm" weight="emphasis" truncate>
-                          {line.product.title}
+                        <Stack gap={0} className="min-w-0 flex-1">
+                          <Type as="span" size="sm" weight="emphasis" truncate>
+                            {line.product.title}
+                          </Type>
+                          {/* What is actually being charged for: the variant. */}
+                          <Type as="span" size="xs" tone="muted" truncate>
+                            {line.selection !== null
+                              ? `${line.selection.colorName} · ${line.selection.sizeLabel}`
+                              : `${line.product.color.name} · ${line.product.size.label}`}
+                          </Type>
+                          <Type as="span" size="xs" tone="subtle" truncate>
+                            {line.product.composition}
+                          </Type>
+                        </Stack>
+
+                        <Type as="span" size="sm" numeric className="shrink-0">
+                          {formatInr(line.priceAtAddInr)}
                         </Type>
-                        {/* What is actually being charged for: the variant. */}
-                        <Type as="span" size="xs" tone="muted" truncate>
-                          {line.selection !== null
-                            ? `${line.selection.colorName} · ${line.selection.sizeLabel}`
-                            : `${line.product.color.name} · ${line.product.size.label}`}
-                        </Type>
-                        <Type as="span" size="xs" tone="subtle" truncate>
-                          {line.product.composition}
-                        </Type>
-                      </Stack>
+                      </Row>
+                    </li>
+                  ))}
+                </Stack>
 
-                      <Type as="span" size="sm" numeric className="shrink-0">
-                        {formatInr(line.priceAtAddInr)}
-                      </Type>
-                    </Row>
-                  </li>
-                ))}
-              </Stack>
-
-              {/*
+                {/*
                 Delivery and points beside the garments and the total (call,
                 Dec 21), so the price visibly moves as they are chosen, like a
                 cash-or-points fare picker. On a phone this whole box comes
                 first, for the same reason.
               */}
-              <Rule />
-              <Stack gap={3}>
-                <Eyebrow as="h2">{checkout.delivery.heading}</Eyebrow>
-                <DeliveryOptions
-                  subtotalInr={subtotalInr}
-                  selected={delivery.id}
-                  onChange={setDelivery}
-                  now={now}
-                />
-              </Stack>
+                <Rule />
+                <Stack gap={3}>
+                  <Eyebrow as="h2">{checkout.delivery.heading}</Eyebrow>
+                  {newLines.length > 0 && (
+                    <DeliveryOptions
+                      subtotalInr={newSubtotalInr}
+                      selected={delivery.id}
+                      onChange={setDelivery}
+                      now={now}
+                    />
+                  )}
+                  {preLovedLines.length > 0 && <StandardDelivery now={now} />}
+                </Stack>
 
-              {/* Vaapsi Points (Kanu, Dec 3): spent here, in blocks of 50. */}
-              <Stack gap={3} className="border-t border-line pt-4">
-                <Eyebrow as="h2">{loyalty.checkout.heading}</Eyebrow>
-                <PointsRedeem
-                  available={pool.total}
-                  max={pointsMax}
-                  value={pointsUsed}
-                  onChange={setPointsWanted}
-                />
-              </Stack>
+                {/* Vaapsi Points (Kanu, Dec 3): spent here, in blocks of 50, on new
+                  pieces only (user, Dec 22). */}
+                {newLines.length > 0 && (
+                  <Stack gap={3} className="border-t border-line pt-4">
+                    <Eyebrow as="h2">{loyalty.checkout.heading}</Eyebrow>
+                    <PointsRedeem
+                      available={pool.total}
+                      max={pointsMax}
+                      value={pointsUsed}
+                      onChange={setPointsWanted}
+                    />
+                  </Stack>
+                )}
 
-              {/* The education fund (Kanu, Dec 9): optional, and in the
-                  summary beside the points it comes out of (user, Dec 22). */}
-              <FundDonation
-                pointsAvailable={pointsLeft}
-                amount={donatePoints}
-                onAmount={setDonateAmount}
-              />
+                <PromoCode applied={promo} onApply={setPromo} />
 
-              <PromoCode applied={promo} onApply={setPromo} />
+                <Rule />
 
-              <Rule />
+                <Stack gap={2}>
+                  <SummaryRow label={checkout.summary.subtotal} value={formatInr(subtotalInr)} />
 
-              <Stack gap={2}>
-                <SummaryRow label={checkout.summary.subtotal} value={formatInr(subtotalInr)} />
-
-                {/*
+                  {/*
                   A negative number in the accent read as an error — red for
                   "− ₹1,845" tells a shopper something went wrong, when it is
                   the one line on the summary that is purely in their favour.
                   Green, and the same green as the tier that produced it, so
                   the two are visibly the same fact. See `--positive`.
                 */}
-                {tierDiscount > 0 && (
-                  <SummaryRow
-                    label={`${checkout.summary.discount} (${delivery.discountPercent}%)`}
-                    value={`− ${formatInr(tierDiscount)}`}
-                    positive
-                  />
-                )}
+                  {tierDiscount > 0 && (
+                    <SummaryRow
+                      label={`${checkout.summary.discount} (${delivery.discountPercent}%)`}
+                      value={`− ${formatInr(tierDiscount)}`}
+                      positive
+                    />
+                  )}
 
-                {promo !== null && promoInr > 0 && (
-                  <SummaryRow
-                    label={checkout.promo.summary(promo.code)}
-                    value={`− ${formatInr(promoInr)}`}
-                    positive
-                  />
-                )}
+                  {promo !== null && promoInr > 0 && (
+                    <SummaryRow
+                      label={checkout.promo.summary(promo.code)}
+                      value={`− ${formatInr(promoInr)}`}
+                      positive
+                    />
+                  )}
 
-                {pointsUsed > 0 && (
-                  <SummaryRow
-                    label={loyalty.checkout.summaryLabel(pointsUsed)}
-                    value={`− ${formatInr(pointsInr)}`}
-                    positive
-                  />
-                )}
+                  {pointsUsed > 0 && (
+                    <SummaryRow
+                      label={loyalty.checkout.summaryLabel(pointsUsed)}
+                      value={`− ${formatInr(pointsInr)}`}
+                      positive
+                    />
+                  )}
 
-                {/*
+                  {/*
                   One delivery row, labelled just "Delivery".
 
                   It used to read "Delivery · 15% off — Included", which was two
@@ -408,74 +452,149 @@ export function CheckoutView() {
                   charge that now exists. The tier is named once, on the row that
                   says what it saved.
                 */}
-                {newLines.length > 0 && (
-                  <SummaryRow
-                    label={checkout.summary.deliveryLabel}
-                    value={formatInr(deliveryFeeInr)}
-                  />
-                )}
+                  {newLines.length > 0 && (
+                    <SummaryRow
+                      label={checkout.summary.deliveryLabel}
+                      value={formatInr(deliveryFeeInr)}
+                    />
+                  )}
 
-                {preLovedLines.length > 0 && (
-                  <SummaryRow
-                    label={checkout.summary.preLovedShipping(preLovedLines.length)}
-                    value={formatInr(preLovedShippingInr)}
-                  />
-                )}
+                  {preLovedLines.length > 0 && (
+                    <SummaryRow
+                      label={checkout.summary.preLovedShipping(preLovedLines.length)}
+                      value={formatInr(preLovedShippingInr)}
+                    />
+                  )}
 
-                {/*
+                  {/*
                   GST. Inside the total rather than added to it, hence the
                   "included" qualifier — without it a shopper reasonably reads a
                   tax row as a further charge and expects the total to be higher
                   than the arithmetic above it.
                 */}
-                {newLines.length > 0 && (
-                  <SummaryRow
-                    label={`${checkout.summary.gst} (${checkout.summary.gstIncluded})`}
-                    value={formatInr(gst)}
-                  />
-                )}
-
-                {/* Pre-loved: added on top, so it is a charge, and says so. */}
-                {preLovedLines.length > 0 && (
-                  <div>
+                  {newLines.length > 0 && (
                     <SummaryRow
-                      label={checkout.summary.preLovedGst}
-                      value={`+ ${formatInr(preLovedGstInr)}`}
+                      label={`${checkout.summary.gst} (${checkout.summary.gstIncluded})`}
+                      value={formatInr(gst)}
                     />
-                    <Type size="xs" tone="subtle">
-                      {checkout.summary.preLovedGstNote}
-                    </Type>
-                  </div>
-                )}
-                {donatePoints > 0 && (
-                  <SummaryRow
-                    label={loyalty.checkoutDonate.summaryPoints(donatePoints)}
-                    value={`${donatePoints} pts`}
-                  />
-                )}
-              </Stack>
+                  )}
 
-              <Rule />
-              <SummaryRow label={checkout.summary.total} value={formatInr(total)} strong />
+                  {/* Pre-loved: added on top, so it is a charge, and says so. */}
+                  {preLovedLines.length > 0 && (
+                    <div>
+                      <SummaryRow
+                        label={checkout.summary.preLovedGst}
+                        value={`+ ${formatInr(preLovedGstInr)}`}
+                      />
+                      <Type size="xs" tone="subtle">
+                        {checkout.summary.preLovedGstNote}
+                      </Type>
+                    </div>
+                  )}
+                </Stack>
 
-              {/*
+                <Rule />
+                <SummaryRow label={checkout.summary.total} value={formatInr(total)} strong />
+
+                {/*
                 When it lands. The page never said this outside the confirmation
                 dialog, which meant the one fact a shopper most wants before
                 committing was behind the commit button.
               */}
-              <Row gap={3} justify="between" align="baseline" wrap={false} className="pt-1">
-                <Type as="span" size="sm" tone="muted">
-                  {checkout.delivery.arrivingLabel}
-                </Type>
-                <Type as="span" size="sm" weight="emphasis" numeric suppressHydrationWarning>
-                  {arrivalText}
-                </Type>
-              </Row>
+                <Row gap={3} justify="between" align="baseline" wrap={false} className="pt-1">
+                  <Type as="span" size="sm" tone="muted">
+                    {checkout.delivery.arrivingLabel}
+                  </Type>
+                  <Type
+                    as="span"
+                    size="sm"
+                    weight="emphasis"
+                    numeric
+                    className="text-right"
+                    suppressHydrationWarning
+                  >
+                    {arrivalText}
+                  </Type>
+                </Row>
 
-              <Type size="xs" tone="subtle">
-                {checkout.delivery.provisionalNote}
-              </Type>
-            </Stack>
+                <Type size="xs" tone="subtle">
+                  {checkout.delivery.provisionalNote}
+                </Type>
+              </Stack>
+            )}
+          </Col>
+
+          {/*
+            Paying: last on phones; on desktop under the summary, beside the form
+            (user, Dec 22). One button in its own cell, not one per layout, so
+            there is a single review dialog.
+          */}
+          <Col
+            mobile={4}
+            tablet={8}
+            desktop={5}
+            startDesktop={8}
+            className="border-t border-line pt-6 desktop:border-t-0 desktop:pt-0"
+          >
+            {/* Returns are for defects, not fit (Kanu, Dec 9). */}
+            <p className="mb-4 flex items-start gap-2 rounded-lg bg-surface px-3 py-2.5 text-sm text-ink-muted">
+              <Ruler className="mt-0.5 size-4 shrink-0" aria-hidden />
+              {returnsCopy.sizeWarningCheckout}
+            </p>
+            <ConfirmOrder
+              lines={activeLines}
+              subtotalInr={subtotalInr}
+              savingInr={discount}
+              pointsInr={pointsInr}
+              pointsLabel={loyalty.checkout.summaryLabel(pointsUsed)}
+              totalInr={total}
+              deliveryWindow={arrival}
+              parts={
+                mixedBag
+                  ? [
+                      {
+                        label: checkout.split.newPieces,
+                        totalInr: newTotalInr,
+                        arrival: newArrival,
+                      },
+                      {
+                        label: checkout.split.preLovedPieces,
+                        totalInr: preLovedTotalInr,
+                        arrival: preLovedArrival,
+                      },
+                    ]
+                  : undefined
+              }
+              paymentLabel={paymentLabel}
+              disabled={!paymentReady || lines.length === 0}
+              onPlaced={() => {
+                const ref = reference()
+                if (pointsUsed > 0) pool.spend(pointsUsed, 'redeem', `Order ${ref}`)
+                placeOrder({
+                  reference: ref,
+                  items: activeLines.map((line) => ({
+                    id: line.id,
+                    title: line.product.title,
+                    detail:
+                      line.selection !== null
+                        ? `${line.selection.colorName} · ${line.selection.sizeLabel}`
+                        : `${line.product.color.name} · ${line.product.size.label}`,
+                    image: line.product.primaryImage.url,
+                    priceInr: line.priceAtAddInr,
+                    preLoved: line.product.listingType !== 'new',
+                  })),
+                  totalInr: total,
+                  paymentLabel,
+                  arrival: arrivalText,
+                  preLovedArrival: mixedBag ? preLovedArrival : undefined,
+                  // Giving is off at checkout (user, Dec 22); see /account points.
+                  donatedPoints: 0,
+                })
+                setPlaced(true)
+                clear()
+                router.push('/checkout/confirmation')
+              }}
+            />
           </Col>
         </Grid>
       </Stack>
@@ -549,35 +668,5 @@ function Field({
         </Type>
       )}
     </label>
-  )
-}
-
-function SummaryRow({
-  label,
-  value,
-  strong = false,
-  positive = false,
-}: {
-  label: string
-  value: string
-  strong?: boolean
-  /** Money the shopper keeps. Savings only — never a total, never a charge. */
-  positive?: boolean
-}) {
-  return (
-    <Row gap={3} justify="between" align="baseline" wrap={false}>
-      <Type as="span" size="sm" tone={positive ? 'positive' : 'muted'}>
-        {label}
-      </Type>
-      <Type
-        as="span"
-        size={strong ? 'lg' : 'sm'}
-        weight={strong ? 'heading' : positive ? 'emphasis' : 'regular'}
-        tone={positive ? 'positive' : 'default'}
-        numeric
-      >
-        {value}
-      </Type>
-    </Row>
   )
 }

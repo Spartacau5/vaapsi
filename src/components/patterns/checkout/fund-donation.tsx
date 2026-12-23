@@ -6,7 +6,7 @@ import { DONATE_STEP, FUND_HREF, loyalty } from '@/content/loyalty'
 import { cn } from '@/lib/utils'
 
 /**
- * "Give to the education fund" at checkout (Kanu, Dec 9 call): the buying
+ * "Give to the Education Project" at checkout (Kanu, Dec 9 call): the buying
  * flow is where most people meet Vaapsi, so the fund is offered there, small
  * and optional, with a way to read more.
  *

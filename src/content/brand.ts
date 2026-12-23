@@ -59,6 +59,8 @@ export type Pillar = {
     heading: readonly string[]
     /** Its size on phones, in vw, where the photo has room for more than the usual. */
     headingSize?: number
+    /** On the home page on phones: its distance from the photo's top, in vw. */
+    headingTop?: number
     body: readonly string[]
     image: string
     imageAlt: string
@@ -96,15 +98,16 @@ export const pillars: Record<PillarId, Pillar> = {
     station: { x: 50.4, y: 5.6 },
     teaser: ['Scan Vaapsi Digital Product Passport.', 'Make an informed choice.'],
     section: {
-      heading: ['Know|better,', 'buy|better.'],
-      headingSize: 9.8,
+      heading: ['Know better,', 'buy better.'],
+      headingSize: 6.8,
+      headingTop: 19,
       body: [
-        'Each Vaapsi creation comes with its unique Digital Product Passport.',
+        'Each Vaapsi creation comes with its Digital Product Passport.',
         'Making shopping conscientiously simpler than it sounds.',
       ],
       image: '/brand/sections/read-the-label.jpg',
       wide: '/brand/sections/wide/read-the-label.jpg',
-      focus: '100%',
+      focus: '80%',
       imageAlt:
         'A model in a denim jacket and jeans stands beside a hanging tag printed with a QR code and the words Scan me',
       actions: [
@@ -117,7 +120,7 @@ export const pillars: Record<PillarId, Pillar> = {
       navLabel: 'Read the label',
       title: 'Know better, buy better.',
       kicker: 'Read the label',
-      lede: 'Each Vaapsi creation comes with its unique Digital Product Passport. Scan it to know everything from origin of material to composition, product up-cycling possibilities to care instructions, and handling at end-of-life.',
+      lede: 'Each Vaapsi creation comes with its Digital Product Passport. Scan it to know everything from origin of material to composition, product up-cycling possibilities to care instructions, and handling at end-of-life.',
       body: [
         'Always made using 20% recycled material and 100% cotton. Making wardrobes more sensible. One mindful purchase at a time.',
       ],
@@ -207,7 +210,9 @@ export const pillars: Record<PillarId, Pillar> = {
     station: { x: 21.7, y: 73.9 },
     teaser: ['Share the feeling, here and how.'],
     section: {
-      heading: ['Buy and|sell', 'among|peeps.'],
+      heading: ['Buy and sell', 'among peeps.'],
+      headingSize: 6.3,
+      headingTop: 13,
       body: [
         'Buy what was once someone’s favourite.',
         'Sell what you feel is worth passing it on.',
@@ -249,7 +254,8 @@ export const pillars: Record<PillarId, Pillar> = {
     ],
     section: {
       heading: ['Let the end', 'make way|for new.'],
-      headingSize: 8.4,
+      headingSize: 7,
+      headingTop: 21,
       body: ['Send end-of-life clothes for recycling.', 'Earn Vaapsi points every time you do so.'],
       image: '/brand/sections/recycle.jpg',
       wide: '/brand/sections/wide/recycle.jpg',
@@ -305,6 +311,7 @@ export const storyBands = {
     heading: 'A return to what makes sense',
     sub: undefined,
     image: '/brand/story/mark-tall.webp',
+    phoneImage: '/brand/story/mark.webp',
     imageAlt: 'The Vaapsi infinity mark, sculpted from stitched denim',
     imageFirst: false,
     href: '/story',

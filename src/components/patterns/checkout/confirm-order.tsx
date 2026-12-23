@@ -68,6 +68,7 @@ export function ConfirmOrder({
   pointsLabel,
   totalInr,
   deliveryWindow,
+  parts,
   paymentLabel,
   disabled,
   onPlaced,
@@ -90,6 +91,11 @@ export function ConfirmOrder({
    * shopper to do the arithmetic at the exact moment they are committing.
    */
   deliveryWindow: string
+  /**
+   * A bag of new and pre-loved: each part's cost, everything included, and its
+   * own date. Shown in place of the subtotal, savings and arrival lines.
+   */
+  parts?: readonly { label: string; totalInr: number; arrival: string }[]
   /** The chosen payment method, named back to the shopper. */
   paymentLabel: string
   /** True until the form and mock payment look complete. */
@@ -139,7 +145,7 @@ export function ConfirmOrder({
         side="center"
       >
         <Stack gap={5} className="p-6">
-          <Row gap={4} justify="between" align="start">
+          <Row gap={4} justify="between" align="start" wrap={false}>
             <Type as="h2" family="display" size="xl" weight="heading">
               {checkout.confirm.title}
             </Type>
@@ -213,9 +219,20 @@ export function ConfirmOrder({
 
           {/* The four numbers the decision turns on. */}
           <Stack gap={2} className="border-t border-line pt-4">
-            <SummaryLine label={checkout.confirm.subtotalLabel} value={formatInr(subtotalInr)} />
+            {parts?.map((part) => (
+              <div key={part.label}>
+                <SummaryLine label={part.label} value={formatInr(part.totalInr)} />
+                <Type size="xs" tone="subtle" numeric suppressHydrationWarning>
+                  {checkout.delivery.arrives(part.arrival)}
+                </Type>
+              </div>
+            ))}
 
-            {savingInr > 0 && (
+            {parts === undefined && (
+              <SummaryLine label={checkout.confirm.subtotalLabel} value={formatInr(subtotalInr)} />
+            )}
+
+            {parts === undefined && savingInr > 0 && (
               <SummaryLine
                 label={checkout.confirm.savedLabel}
                 value={`− ${formatInr(savingInr)}`}
@@ -223,15 +240,17 @@ export function ConfirmOrder({
               />
             )}
 
-            {pointsInr > 0 && pointsLabel !== undefined && (
+            {parts === undefined && pointsInr > 0 && pointsLabel !== undefined && (
               <SummaryLine label={pointsLabel} value={`− ${formatInr(pointsInr)}`} positive />
             )}
 
-            <SummaryLine
-              label={checkout.confirm.deliveryLabel}
-              value={deliveryWindow}
-              suppressHydrationWarning
-            />
+            {parts === undefined && (
+              <SummaryLine
+                label={checkout.confirm.deliveryLabel}
+                value={deliveryWindow}
+                suppressHydrationWarning
+              />
+            )}
             <SummaryLine label={checkout.confirm.payingLabel} value={paymentLabel} />
 
             <Row gap={3} justify="between" align="baseline" className="pt-2">
@@ -245,14 +264,23 @@ export function ConfirmOrder({
           </Stack>
 
           {/* Both ways out, weighted the same. See the note above. */}
-          <Row gap={3} wrap={false} className="pt-1">
-            <button type="button" onClick={() => setOpen(false)} className="btn-secondary flex-1">
+          <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row">
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="btn-secondary sm:flex-1"
+            >
               {checkout.confirm.cancel}
             </button>
-            <button type="button" onClick={place} disabled={placing} className="btn-primary flex-1">
+            <button
+              type="button"
+              onClick={place}
+              disabled={placing}
+              className="btn-primary sm:flex-1"
+            >
               {placing ? checkout.confirm.placing : checkout.confirm.confirm}
             </button>
-          </Row>
+          </div>
         </Stack>
       </Overlay>
     </>

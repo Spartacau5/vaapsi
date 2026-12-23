@@ -199,8 +199,8 @@ describe('DeliveryOptions', () => {
     // commercial decision that has already changed once.
     const group = screen.getByRole('group', { name: checkout.delivery.chooseHeading })
     expect(within(group).getAllByRole('radio')).toHaveLength(checkout.delivery.options.length)
-    expect(within(group).getByRole('radio', { name: /Impatient/ })).toBeInTheDocument()
-    expect(within(group).getByRole('radio', { name: /patient.*10% off/ })).toBeInTheDocument()
+    expect(within(group).getByRole('radio', { name: /^Now/ })).toBeInTheDocument()
+    expect(within(group).getByRole('radio', { name: /^Wow.*10% off/ })).toBeInTheDocument()
   })
 
   it('gives no reason for the discount beyond choosing to wait', () => {
@@ -211,13 +211,13 @@ describe('DeliveryOptions', () => {
     expect(screen.queryByText(/exclusive/i)).toBeNull()
   })
 
-  it('charges one flat delivery fee across every tier', () => {
+  it('charges the same delivery fee on every tier: nothing, for now', () => {
     // Flat on purpose. The consolidated tiers give their benefit as a discount
     // on the garments, so a second variable in the delivery line would mean two
     // numbers moving at once for one choice.
     const fees = new Set(checkout.delivery.options.map((option) => option.feeInr))
     expect(fees.size).toBe(1)
-    expect([...fees][0]).toBeGreaterThan(0)
+    expect([...fees][0]).toBe(0)
   })
 
   it('gives every tier how long it takes and its dates', () => {
@@ -240,9 +240,9 @@ describe('DeliveryOptions', () => {
     expect(screen.getByText(checkout.delivery.saves('₹400'))).toBeInTheDocument()
   })
 
-  it('starts on Impatient, so a discount is always opted into', () => {
+  it('starts on Now, so a discount is always opted into', () => {
     setup()
-    expect(screen.getByRole('radio', { name: /Impatient/ })).toBeChecked()
+    expect(screen.getByRole('radio', { name: /^Now/ })).toBeChecked()
   })
 
   it('reports the chosen option upward, with its fee and discount', async () => {
@@ -253,7 +253,7 @@ describe('DeliveryOptions', () => {
     )
     await user.click(screen.getByRole('radio', { name: /10% off/ }))
     expect(onChange).toHaveBeenLastCalledWith(
-      expect.objectContaining({ id: 'save10', discountPercent: 10, feeInr: 9_900 }),
+      expect.objectContaining({ id: 'save10', discountPercent: 10, feeInr: 0 }),
     )
   })
 

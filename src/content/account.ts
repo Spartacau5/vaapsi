@@ -108,7 +108,7 @@ export const accountCopy = {
    * THE RESALE FLOW
    * ============================================================================
    *
-   * Four steps, and the order matters. Photographs come *first*, because they
+   * Five steps, and the order matters. Photographs come *first*, because they
    * are the authorisation — everything after them is conditional on the garment
    * being ours. Asking for a price before we know what the thing is would be
    * asking a stranger to name a number for an unidentified object.
@@ -126,6 +126,7 @@ export const accountCopy = {
     steps: {
       photos: 'Show us the piece',
       declare: 'Anything we should know',
+      why: 'Why you are selling',
       quote: 'What it is worth',
       price: 'Your price',
     },

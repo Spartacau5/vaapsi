@@ -27,6 +27,7 @@ export function HeaderBar({
   showLogo = true,
   navLabel,
   toolsHidden = false,
+  phoneHero,
 }: {
   tone?: 'natural' | 'brand'
   showLogo?: boolean
@@ -37,11 +38,22 @@ export function HeaderBar({
    * on focus (the ring hero does, on any first interaction).
    */
   toolsHidden?: boolean
+  /**
+   * Phones on home: no bar ground, just the logo and icons in Natural over the
+   * green (user, Dec 22). `tools` shows search, account and bag beside the
+   * menu button; `backed` puts Forest behind them, for the light sections.
+   */
+  phoneHero?: { tools: boolean; backed: boolean }
 }) {
   const openMobileNav = useUiStore((state) => state.openMobileNav)
   const openCart = useUiStore((state) => state.openCart)
   const { count } = useCartCount()
-  const ink = tone === 'brand' ? 'text-brand-ink' : 'text-brand-forest'
+  const ink =
+    tone === 'brand'
+      ? 'text-brand-ink'
+      : phoneHero
+        ? 'text-natural desktop:text-brand-forest'
+        : 'text-brand-forest'
   const tool = cn('relative p-2 transition-opacity hover:opacity-70', ink)
   const icon = 'size-6'
   const reveal = cn(
@@ -55,10 +67,20 @@ export function HeaderBar({
         <Link
           href="/"
           aria-label={navLabels.home}
-          className={cn('relative shrink-0 focus-visible:outline-offset-4', ink)}
+          className={cn(
+            'shrink-0 focus-visible:outline-offset-4',
+            // The negative margin cancels the padding, so the logo keeps its
+            // place whether or not the ground behind it shows.
+            phoneHero &&
+              'pointer-events-auto -mx-3 rounded-full px-3 py-2 transition-colors duration-base desktop:mx-0 desktop:bg-transparent desktop:p-0',
+            phoneHero?.backed && 'bg-brand-forest',
+            ink,
+          )}
         >
-          <Logo decorative className="h-6 desktop:h-8" />
-          <LogoTagline />
+          <span className="relative flex desktop:block">
+            <Logo decorative className="h-6 desktop:h-8" />
+            <LogoTagline />
+          </span>
         </Link>
       ) : (
         <span aria-hidden className="invisible shrink-0">
@@ -72,20 +94,36 @@ export function HeaderBar({
         className={cn('hidden flex-1 justify-center desktop:flex', reveal)}
       />
 
-      <div className={cn('ml-auto flex items-center gap-2', reveal)}>
-        <Link href="/search" aria-label={navLabels.search} className={tool}>
-          <Search className={icon} strokeWidth={1.5} aria-hidden />
-        </Link>
-        <ProfileMenu className={tool} iconClassName={icon} />
-        <button
-          type="button"
-          onClick={openCart}
-          aria-label={count === 0 ? navLabels.cartEmpty : navLabels.cartCount(count)}
-          className={tool}
+      <div
+        className={cn(
+          'ml-auto flex items-center gap-2',
+          reveal,
+          phoneHero &&
+            'pointer-events-auto -mr-1 rounded-full px-1 transition-colors duration-base desktop:mr-0 desktop:bg-transparent desktop:px-0',
+          phoneHero?.backed && 'bg-brand-forest',
+        )}
+      >
+        {/* `invisible` keeps them out of the tab order until they show. */}
+        <div
+          className={cn(
+            'flex items-center gap-2 transition-opacity duration-slow',
+            phoneHero?.tools === false && 'invisible opacity-0',
+          )}
         >
-          <ShoppingBag className={icon} strokeWidth={1.5} aria-hidden />
-          <CartBadge />
-        </button>
+          <Link href="/search" aria-label={navLabels.search} className={tool}>
+            <Search className={icon} strokeWidth={1.5} aria-hidden />
+          </Link>
+          <ProfileMenu className={tool} iconClassName={icon} />
+          <button
+            type="button"
+            onClick={openCart}
+            aria-label={count === 0 ? navLabels.cartEmpty : navLabels.cartCount(count)}
+            className={tool}
+          >
+            <ShoppingBag className={icon} strokeWidth={1.5} aria-hidden />
+            <CartBadge />
+          </button>
+        </div>
         <button type="button" onClick={openMobileNav} className={cn(tool, 'desktop:hidden')}>
           <span className="sr-only">{navLabels.openMenu}</span>
           <Menu className={icon} strokeWidth={1.5} aria-hidden />

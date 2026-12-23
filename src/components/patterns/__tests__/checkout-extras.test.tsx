@@ -9,7 +9,7 @@ import { FUND, fundCopy, loyalty } from '@/content/loyalty'
 
 expect.extend(toHaveNoViolations)
 
-/** Checkout additions (Dec 9): a gift to the education fund, a promo code. */
+/** Checkout additions (Dec 9): a gift to the Education Project, a promo code. */
 
 describe('FundDonation', () => {
   const copy = loyalty.checkoutDonate

@@ -7,7 +7,12 @@ import { UnisexLabel } from './unisex-label'
 import { Price } from './price'
 import { Row, Stack } from '@/components/primitives/layout'
 import { Type } from '@/components/primitives/type'
-import { conditionCopy, productCard, productPage } from '@/content/product'
+import {
+  conditionCopy,
+  productCard,
+  productPage,
+  SHOW_CONDITION_IN_LISTINGS,
+} from '@/content/product'
 import { CARD_QUALITY } from '@/lib/image'
 import type { ProductImage, ProductSummary } from '@/lib/types'
 import { formatSizeRange, hasUnisexLabel } from '@/lib/format'
@@ -47,7 +52,8 @@ import { cn } from '@/lib/utils'
  * facts, the action sits beside the price. It is a client component for the
  * selection state; this card stays a server component.
  *
- * **Condition appears on pre-loved cards only.** New stock has no grade: it has
+ * **Condition appears on pre-loved cards only**, and is off for now: see
+ * `SHOW_CONDITION_IN_LISTINGS`. New stock has no grade: it has
  * not been worn, so there is nothing to grade, and `condition` is null on those
  * products precisely so this cannot be faked. See `ListingType`.
  *
@@ -89,8 +95,8 @@ export type ProductCardProps = {
   /** Responsive `sizes` for the image. Set per layout by the parent. */
   sizes?: string
   /**
-   * Show the condition grade. Defaults to following the listing type, which is
-   * what every grid wants. Pass `false` to suppress it somewhere that has
+   * Show the condition grade. Defaults to pre-loved only, and only while
+   * `SHOW_CONDITION_IN_LISTINGS` is on. Pass `false` to suppress it somewhere that has
    * already stated it.
    */
   showCondition?: boolean
@@ -118,7 +124,9 @@ export function ProductCard({
   // Pre-loved carries a grade; new stock has none to carry. The null check is
   // not defensive — `condition` is genuinely null on new products.
   const condition = product.condition === null ? null : (conditionCopy[product.condition] ?? null)
-  const withCondition = (showCondition ?? product.listingType === 'pre_loved') && condition !== null
+  const withCondition =
+    (showCondition ?? (SHOW_CONDITION_IN_LISTINGS && product.listingType === 'pre_loved')) &&
+    condition !== null
 
   // New stock spans its colourways' sizes; a one-of-one garment has exactly the
   // size on its own label.

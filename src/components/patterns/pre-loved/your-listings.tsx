@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { conditionCopy } from '@/content/product'
+import { conditionCopy, SHOW_CONDITION_IN_LISTINGS } from '@/content/product'
 import { formatInr } from '@/lib/format/currency'
 import { daysLeft, useListingsStore } from '@/lib/store/listings'
 
@@ -83,7 +83,8 @@ export function YourListings() {
                 </div>
                 <p className="mt-3 font-medium text-ink">{listing.title}</p>
                 <p className="text-sm text-ink-muted">
-                  {listing.detail} · {conditionCopy[listing.condition].label}
+                  {listing.detail}
+                  {SHOW_CONDITION_IN_LISTINGS && ` · ${conditionCopy[listing.condition].label}`}
                 </p>
                 <p className="mt-1 font-semibold tabular-nums text-ink">
                   {formatInr(listing.askingInr)}

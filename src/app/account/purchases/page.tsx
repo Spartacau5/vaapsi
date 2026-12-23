@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { ArrowLeft, Ban, Clock, Truck } from 'lucide-react'
 import { PurchaseMakeItYours } from '@/components/patterns/account/purchase-make-it-yours'
 import { PurchaseReturn } from '@/components/patterns/account/purchase-return'
+import { PurchaseRating } from '@/components/patterns/feedback/purchase-rating'
 import {
   PurchaseListingStatus,
   PurchaseSellButton,
@@ -33,6 +34,7 @@ export const metadata: Metadata = {
  * - A piece still on its way says so instead.
  * - A piece already being sold shows that state, never a second Sell button.
  *
+ * - A delivered piece can be rated out of five (content/feedback.ts).
  * - While a delivered piece's return window is open (14 days new, 48 hours
  *   pre-loved), "Report a problem" leads to a return request (lib/returns).
  *
@@ -164,6 +166,7 @@ function PieceCard({ order, line }: { order: Order; line: OrderLine }) {
             <PurchaseListingStatus lineId={line.id} />
           )}
           {customisable && <PurchaseMakeItYours lineId={line.id} />}
+          {delivered && <PurchaseRating lineId={line.id} name={line.product.title} />}
           {delivered && !beingSold && (
             <PurchaseReturn
               lineId={line.id}

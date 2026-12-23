@@ -13,7 +13,7 @@
  *   theirs; once they approve, the circle's points are one shared pool that
  *   anyone in it can spend (shared, not transferred). Your own points are used
  *   first, then the circle's.
- * - **Donate** points, in blocks of 50, to the education fund: fees, books
+ * - **Donate** points, in blocks of 50, to the Education Project: fees, books
  *   and devices for meritorious students and students from economically
  *   weaker sections. What the fund has done is reported on the Sensibility
  *   page.
@@ -130,12 +130,13 @@ export const loyalty = {
 
   donate: {
     heading: 'Give points to a student',
-    lede: 'Every point you give goes to the Vaapsi education fund: school fees, books and devices for meritorious students and students from economically weaker sections. We report how it is spent on Our story.',
+    lede: 'Every point you give goes to the Vaapsi Education Project: school fees, books and devices for meritorious students and students from economically weaker sections. We report how it is spent on Our story.',
     amountLabel: 'Points to give',
     action: (points: number) => `Give ${points} points`,
-    done: (points: number) => `Thank you. ${points} points are on their way to the fund.`,
+    done: (points: number) =>
+      `Thank you. ${points} points are on their way to the Education Project.`,
     notEnough: 'Your circle needs at least 50 points to give.',
-    reportLink: 'See what the fund has done',
+    reportLink: 'See what the Education Project has done',
   },
 
   history: {
@@ -146,7 +147,7 @@ export const loyalty = {
       recycle: 'Recycling pickup',
       customise: 'Made it your own',
       redeem: 'Spent at checkout',
-      donate: 'Given to the education fund',
+      donate: 'Given to the Education Project',
     },
     pending: 'pending',
     fromCircle: (points: number) => `incl. ${points} from your circle`,
@@ -159,25 +160,29 @@ export const loyalty = {
    */
   checkout: {
     heading: 'Pay with Vaapsi Points',
-    available: (points: number) => `Use your ${points} points to pay less`,
-    /** How much this order can take off, in rupees, at most. */
-    upTo: (rupees: string) => `Save up to ${rupees} on this order.`,
-    rule: (step: number) => `Each point takes ₹1 off your total. Used in blocks of ${step}.`,
+    /** Spoken for the sticker, which is the balance. */
+    balance: (points: number) => `You have ${points} Vaapsi Points`,
+    /** The one line of explanation (user, Dec 22). `max` is what this order can take. */
+    explain: (step: number, max: number) =>
+      `1 point = ₹1 off. Add ${step} at a time, up to ${max} on this order.`,
     none: 'Earn points by repairing, recycling or making a piece your own.',
     tooFew: (step: number) => `You need at least ${step} points to take money off an order.`,
     fewer: 'Use 50 fewer points (₹50 less off)',
     more: 'Use 50 more points (₹50 more off)',
+    /** The slim row, where a bag is split into two cards. */
+    short: 'Vaapsi Points',
+    shortExplain: (max: number, balance: number) => `Use up to ${max} of ${balance}`,
     using: (points: number) => (points > 0 ? `₹${points} off` : 'Not used'),
     usingPoints: (points: number) => `${points} points`,
     summaryLabel: (points: number) => `Vaapsi Points (${points})`,
   },
 
   /**
-   * Give to the education fund at checkout (Kanu, Dec 9): any amount, in
+   * Give to the Education Project at checkout (Kanu, Dec 9): any amount, in
    * steps of 10. Points only for now (user, Dec 10).
    */
   checkoutDonate: {
-    heading: 'Give to the education fund',
+    heading: 'Give to the Education Project',
     lede: 'Every Vaapsi order can help a student. Our partner NGOs run education programmes in 20 schools, reaching 1,000 students.',
     learnMore: 'See where it goes',
     amountLabel: 'Points to give',
@@ -185,8 +190,8 @@ export const loyalty = {
     more: 'Give 10 more',
     available: (points: number) => `${points} points available`,
     noPoints: 'No points to give yet. Earn some by repairing or recycling.',
-    summaryPoints: (points: number) => `Points to the education fund (${points})`,
-    thanks: (what: string) => `Thank you. ${what} goes to the education fund.`,
+    summaryPoints: (points: number) => `Points to the Education Project (${points})`,
+    thanks: (what: string) => `Thank you. ${what} goes to the Education Project.`,
   },
 } as const
 
@@ -195,7 +200,7 @@ export const FUND_HREF = '/sensibility#fund'
 export const DONATE_STEP = 10
 
 /**
- * The education fund (Kanu, Dec 9 call). Vaapsi's flagship programme: points
+ * The Education Project (Kanu, Dec 9 call). Vaapsi's flagship programme: points
  * customers give are paid in tranches to partner NGOs who deliver the work,
  * mostly education, plus circularity and waste. Every partner and payment is
  * listed openly. Deliberately no "laptops" or "fees" line items: Kanu felt
@@ -232,7 +237,7 @@ export const FUND = {
 
 export const fundCopy = {
   eyebrow: 'Sensibility in action',
-  title: 'The education fund',
+  title: 'The Education Project',
   lede: 'Points that Vaapsi customers give fund education delivered by our NGO partners: in schools, and on circularity and waste. Every partner, and every payment we make to them, is listed here.',
   donated: 'Points given',
   students: 'Students reached',
@@ -244,9 +249,9 @@ export const fundCopy = {
   partnerVisit: (name: string) => `Visit ${name}`,
   paymentsHeading: 'Payments to partners',
   paymentsNote:
-    'Each payment from the fund will be listed here, with the partner and what it paid for.',
+    'Each payment from the Education Project will be listed here, with the partner and what it paid for.',
   yours: (points: number) => `Including ${points} from you. Thank you.`,
   give: 'Give your points',
   illustrative:
-    'Students and schools are real figures. Points given and people who gave are illustrative until the fund is running.',
+    'Students and schools are real figures. Points given and people who gave are illustrative until the Education Project is running.',
 } as const

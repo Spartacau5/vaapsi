@@ -27,7 +27,7 @@ export function BannerHeading({
       id={id}
       style={{ '--banner-size': `${size}vw` } as React.CSSProperties}
       className={cn(
-        'font-display text-[clamp(1.5rem,var(--banner-size),5rem)] font-extrabold uppercase tracking-[-0.01em]',
+        'font-display text-[clamp(min(1.5rem,7vw),var(--banner-size),5rem)] font-extrabold uppercase tracking-[-0.01em]',
         className,
       )}
     >

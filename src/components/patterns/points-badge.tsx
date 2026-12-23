@@ -14,6 +14,7 @@ export function PointsBadge({
   prefix = '+',
   upTo = false,
   size = 'md',
+  label,
   className,
 }: {
   points: number
@@ -22,12 +23,14 @@ export function PointsBadge({
   /** A ceiling rather than a sure thing: "up to" over the number, no "+". */
   upTo?: boolean
   size?: 'sm' | 'md' | 'lg'
+  /** Spoken instead of "Earn … Vaapsi Points", for a balance. */
+  label?: string
   className?: string
 }) {
   return (
     <span
       role="img"
-      aria-label={`Earn ${upTo ? 'up to ' : ''}${points} Vaapsi Points`}
+      aria-label={label ?? `Earn ${upTo ? 'up to ' : ''}${points} Vaapsi Points`}
       className={cn(
         'relative inline-flex shrink-0 -rotate-6 flex-col items-center justify-center rounded-full bg-terracotta text-terracotta-ink shadow-overlay',
         size === 'sm' && 'size-16',

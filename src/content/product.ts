@@ -14,6 +14,14 @@ import type { Condition } from '@/lib/types'
  * able to apply it consistently at intake.
  */
 
+/**
+ * Condition grades while browsing pre-loved: the cards, the filter, your own
+ * listings and the pre-loved picks on a product page. Off for now (user,
+ * Dec 22); set to `true` to bring them all back. The product page itself still
+ * states the condition and its flaws, since returns turn on "as described".
+ */
+export const SHOW_CONDITION_IN_LISTINGS: boolean = false
+
 export const conditionCopy: Record<
   Condition,
   { label: string; short: string; definition: string }

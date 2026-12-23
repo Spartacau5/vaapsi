@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import {
@@ -25,6 +25,7 @@ import {
   Tag,
   X,
 } from 'lucide-react'
+import { SaleReasonStep } from '../feedback/sale-reason-step'
 import {
   accountCopy,
   RESALE_COMMISSION_PERCENT,
@@ -78,8 +79,8 @@ import { cn } from '@/lib/utils'
  * ⚠️ The read itself is a demonstration: no model behind it. The page says so.
  */
 
-type Step = 'photos' | 'declare' | 'quote' | 'price' | 'done'
-const STEPS = ['photos', 'declare', 'quote', 'price'] as const
+type Step = 'photos' | 'declare' | 'why' | 'quote' | 'price' | 'done'
+const STEPS = ['photos', 'declare', 'why', 'quote', 'price'] as const
 
 /** One-tap flaws. Each is just text added to the declaration. */
 const QUICK_FLAWS = [
@@ -157,6 +158,15 @@ export function SellFlow({
   const [busy, setBusy] = useState(false)
   const [reference, setReference] = useState<string | null>(null)
 
+  // Steps differ in length, so each one starts from its top.
+  const top = useRef<HTMLDivElement>(null)
+  const shownStep = useRef(step)
+  useEffect(() => {
+    if (shownStep.current === step) return
+    shownStep.current = step
+    top.current?.scrollIntoView?.({ block: 'start' })
+  }, [step])
+
   const requiredShots = shots.filter((shot) => shot.required)
   const hasAllRequired = requiredShots.every((shot) => added.includes(shot.id))
 
@@ -207,7 +217,7 @@ export function SellFlow({
 
   return (
     <div className="grid gap-8 desktop:grid-cols-[minmax(0,1fr)_22rem] desktop:gap-12">
-      <div className="min-w-0">
+      <div ref={top} className="min-w-0 scroll-mt-28">
         <Stepper step={step} onJump={(s) => setStep(s)} reached={assessment !== null} />
 
         <div className="mt-8">
@@ -249,8 +259,16 @@ export function SellFlow({
               onCustomisations={setHasCustomisations}
               additions={additions}
               onAdditions={setAdditions}
-              busy={busy}
               onBack={() => setStep('photos')}
+              onContinue={() => setStep('why')}
+            />
+          )}
+
+          {step === 'why' && (
+            <SaleReasonStep
+              lineId={line.id}
+              busy={busy}
+              onBack={() => setStep('declare')}
               onContinue={runAssessment}
             />
           )}
@@ -308,7 +326,7 @@ function Stepper({
         const done = index < current
         const active = index === current
         // Earlier steps can be revisited; later ones only once reached.
-        const canJump = done && (index < 2 || reached)
+        const canJump = done && (index < 3 || reached)
         const dot = (
           <span
             className={cn(
@@ -578,7 +596,6 @@ function DeclareStep({
   onCustomisations,
   additions,
   onAdditions,
-  busy,
   onBack,
   onContinue,
 }: {
@@ -591,7 +608,6 @@ function DeclareStep({
   onCustomisations: (value: boolean) => void
   additions: Partial<Record<AdditionKind, AdditionDraft>>
   onAdditions: (next: Partial<Record<AdditionKind, AdditionDraft>>) => void
-  busy: boolean
   onBack: () => void
   onContinue: () => void
 }) {
@@ -678,9 +694,9 @@ function DeclareStep({
           <ArrowLeft className="size-4" aria-hidden />
           Photos
         </button>
-        <button type="button" onClick={onContinue} disabled={busy} className={primary}>
-          {busy ? 'Reading your photographs…' : 'See what it is worth'}
-          {!busy && <ArrowRight className="size-4" aria-hidden />}
+        <button type="button" onClick={onContinue} className={primary}>
+          Continue
+          <ArrowRight className="size-4" aria-hidden />
         </button>
       </div>
     </section>

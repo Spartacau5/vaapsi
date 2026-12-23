@@ -3,14 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Menu, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { HeaderBar } from '../header-bar'
 import { PillarIcon } from './pillar-icon'
 import { hero, pillars, RING_ORDER, type PillarId } from '@/content/brand'
 import { useReducedMotion } from '@/lib/hooks/use-reduced-motion'
 import { cn } from '@/lib/utils'
-import { navLabels } from '@/content/navigation'
-import { useUiStore } from '@/lib/store/ui'
 import styles from './ring-hero.module.css'
 
 /**
@@ -23,9 +21,9 @@ import styles from './ring-hero.module.css'
  * content/brand.ts). The Shop button is an action, so it opens /shop.
  *
  * It opens on the headline and Shop. Once she points, the copy becomes that
- * pillar's headline, subhead and a "+" that scrolls to its section. The icons
- * stay clickable as well as the "+": which one people reach for is for the
- * soft launch to tell (call, Dec 21).
+ * pillar's headline. The icons scroll to their sections.
+ * Desktop also has the subhead and a "+" to the section (phones dropped both,
+ * Dec 22).
  *
  * ## The art
  *
@@ -45,9 +43,6 @@ import styles from './ring-hero.module.css'
  * her arrive seconds after the splash lifted. The opener is preloaded; the
  * five poses follow once it has landed (or on the first hover).
  */
-
-/** Fired on window when the hero leaves its opening frame. */
-export const HERO_STARTED = 'vaapsi:hero-started'
 
 export function RingHero() {
   const reduce = useReducedMotion()
@@ -75,12 +70,6 @@ export function RingHero() {
     }, hero.cycleSeconds * 1000)
     return () => window.clearInterval(timer)
   }, [reduce, held, visible, started])
-
-  // Tell the page the opening frame is over: the phone's Shop bar takes over
-  // from the Shop button here (see ShopBar).
-  useEffect(() => {
-    if (started) window.dispatchEvent(new Event(HERO_STARTED))
-  }, [started])
 
   // Only cycle while on screen.
   useEffect(() => {
@@ -115,10 +104,10 @@ export function RingHero() {
     <section
       ref={root}
       aria-label={hero.ringLabel}
-      className={cn(styles.hero, 'relative h-[100svh] min-h-[38rem] overflow-hidden bg-brand')}
+      data-hero
+      className={cn(styles.hero, 'relative overflow-hidden bg-brand')}
     >
       <HeroBar />
-      <MobileMenuButton />
 
       <FrameStage
         art={MOBILE}
@@ -141,9 +130,8 @@ export function RingHero() {
       />
 
       {/* The copy. Opens on the headline and Shop; once she points, the
-          headline gives way to that pillar's own, its two-line subhead and a
-          "+" that scrolls down to its section (Abhishek's mobile layouts,
-          Dec 21). The h1 stays in the document for screen readers. */}
+          headline gives way to that pillar's own. The two-line subhead, the
+          "+" and the Shop under them are desktop only (user, Dec 22). The h1 stays in the document for screen readers. */}
       <div className={cn(styles.copy, 'px-gutter text-brand-ink desktop:px-0')}>
         <div className="mx-auto flex min-h-[12.5rem] max-w-md flex-col items-center text-center desktop:mx-0 desktop:min-h-0 desktop:items-start desktop:text-left">
           {/* The logo lives in the bar above, so the headline leads here. */}
@@ -177,7 +165,7 @@ export function RingHero() {
                   </span>
                 ))}
               </p>
-              <p className="mt-3 text-sm leading-snug text-brand-ink-muted desktop:mt-4 desktop:text-base">
+              <p className="mt-4 hidden text-base leading-snug text-brand-ink-muted desktop:block">
                 {current.teaser.map((line) => (
                   <span key={line} className="block">
                     {line}
@@ -187,25 +175,34 @@ export function RingHero() {
               <a
                 href={`#${active}`}
                 aria-label={`More on ${current.ring.join(' ').toLowerCase()}`}
-                className="mt-4 flex size-11 items-center justify-center rounded-full bg-terracotta text-terracotta-ink shadow-overlay transition-[background-color,transform] hover:bg-rust active:scale-[0.95]"
+                className="mt-4 hidden size-11 items-center justify-center rounded-full bg-terracotta text-terracotta-ink shadow-overlay transition-[background-color,transform] hover:bg-rust active:scale-[0.95] desktop:flex"
               >
                 <Plus className="size-5" strokeWidth={1.75} aria-hidden />
               </a>
             </div>
           )}
 
-          {/* On a phone the Shop bar at the bottom takes over once she points. */}
+          {/* Desktop only: phones have the wide Shop at the hero's foot. */}
           <Link
             href={hero.shop.href}
             style={enterAt(hero.headline.length + 2)}
-            className={cn(
-              'enter mt-5 h-10 min-w-36 items-center justify-center rounded-full bg-terracotta px-10 text-sm font-semibold uppercase tracking-[0.12em] text-terracotta-ink shadow-overlay transition-[background-color,transform] hover:bg-rust active:scale-[0.97] desktop:mt-6 desktop:h-12 desktop:min-w-44 desktop:text-base',
-              started ? 'hidden desktop:inline-flex' : 'inline-flex',
-            )}
+            className="enter mt-6 hidden h-12 min-w-44 items-center justify-center rounded-full bg-terracotta px-10 text-base font-semibold uppercase tracking-[0.12em] text-terracotta-ink shadow-overlay transition-[background-color,transform] hover:bg-rust active:scale-[0.97] desktop:inline-flex"
           >
             {hero.shop.label}
           </Link>
         </div>
+      </div>
+
+      {/* Phones and tablets: the one Shop, wide, at the foot of the hero
+          through every pose (user, Dec 22). */}
+      <div className="absolute inset-x-4 bottom-3 z-raised mx-auto max-w-sm desktop:hidden">
+        <Link
+          href={hero.shop.href}
+          style={enterAt(hero.headline.length + 2)}
+          className="enter flex h-11 w-full items-center justify-center rounded-full bg-terracotta text-sm font-semibold uppercase tracking-[0.14em] text-terracotta-ink shadow-overlay transition-[background-color,transform] hover:bg-rust active:scale-[0.97]"
+        >
+          {hero.shop.label}
+        </Link>
       </div>
     </section>
   )
@@ -246,15 +243,15 @@ const spots = (rtl: Spot, think: Spot, refurb: Spot, pre: Spot, recycle: Spot): 
 
 /**
  * Phones and tablets: 1284 × 1920. The opener is the brand team's wider shot,
- * scaled to the same frame with its top faded into plain green, so she stands
- * a little further back; poses 1–5 share one hoop.
+ * scaled so she is the same size and stands on the same spot as in the poses
+ * (user, Dec 22); poses 1–5 share one hoop.
  */
 const MOBILE_OPENER = spots(
-  { x: 69.7, y: 40.8 },
-  { x: 77.2, y: 52.3 },
-  { x: 50.5, y: 63.2 },
-  { x: 21.6, y: 65.6 },
-  { x: 26.4, y: 51.9 },
+  { x: 68.4, y: 33.3 },
+  { x: 75.4, y: 44.0 },
+  { x: 50.5, y: 54.1 },
+  { x: 23.6, y: 56.4 },
+  { x: 28.1, y: 43.6 },
 )
 const MOBILE_POSE = spots(
   { x: 68.4, y: 30.4 },
@@ -266,7 +263,7 @@ const MOBILE_POSE = spots(
 const MOBILE: FrameArt = {
   frames: [0, 1, 2, 3, 4, 5].map((i) => `/brand/hero/mobile/pose-${i}.webp`),
   spots: [MOBILE_OPENER, MOBILE_POSE, MOBILE_POSE, MOBILE_POSE, MOBILE_POSE, MOBILE_POSE],
-  disc: [6.8, 6.5, 6.5, 6.5, 6.5, 6.5],
+  disc: [6.3, 6.5, 6.5, 6.5, 6.5, 6.5],
   // Read the label up and to the right, Return to recycle above (the layouts
   // put it to the left, which runs off a phone's edge), the rest underneath.
   label: {
@@ -456,37 +453,6 @@ function HeroBar() {
     <div className="absolute inset-x-0 top-0 z-raised hidden bg-natural desktop:block">
       <HeaderBar navLabel="Site" toolsHidden={!revealed} />
     </div>
-  )
-}
-
-/**
- * Phones and tablets: no bar on home, only a menu button in the corner over
- * the green (user, Dec 22: keep it simple). The site header does not slide in
- * on home below desktop (see SiteHeader).
- */
-function MobileMenuButton() {
-  const openMobileNav = useUiStore((state) => state.openMobileNav)
-  // Over the hero's green the icon stands bare, as in the mockup; past it, on
-  // the light sections, it sits on a solid Forest disc so it stays visible.
-  const [pastHero, setPastHero] = useState(false)
-  useEffect(() => {
-    const onScroll = () => setPastHero(window.scrollY > window.innerHeight * 0.85)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-  return (
-    <button
-      type="button"
-      onClick={openMobileNav}
-      className={cn(
-        'fixed right-3 top-3 z-header flex size-11 items-center justify-center rounded-full text-natural transition-colors duration-base desktop:hidden',
-        pastHero ? 'bg-brand-forest' : 'bg-transparent',
-      )}
-    >
-      <span className="sr-only">{navLabels.openMenu}</span>
-      <Menu className="size-6" strokeWidth={1.5} aria-hidden />
-    </button>
   )
 }
 

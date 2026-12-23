@@ -90,3 +90,11 @@ it('sends a pre-loved-only order to a separate pickup', () => {
     '/recycle/request',
   )
 })
+
+it('gives both dates when new and pre-loved arrive apart', () => {
+  useLastOrderStore.getState().place({ ...order, preLovedArrival: 'Mon 28 – Wed 30 Dec' })
+  render(<OrderConfirmation />)
+  expect(screen.getByText('It arrives in separate parcels')).toBeInTheDocument()
+  expect(screen.getByText(checkout.split.preLovedPieces)).toBeInTheDocument()
+  expect(screen.getByText('Mon 28 – Wed 30 Dec')).toBeInTheDocument()
+})

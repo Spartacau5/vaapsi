@@ -22,6 +22,11 @@ export type PlacedOrder = {
   paymentLabel: string
   /** The estimate as shown at checkout, e.g. "Wed 16 – Fri 18 Dec". */
   arrival: string
+  /**
+   * Only on an order of both kinds: when the pre-loved pieces land. `arrival`
+   * is then the new pieces', which our courier brings.
+   */
+  preLovedArrival?: string
   donatedPoints: number
   /** Old clothes the courier will take when this order arrives. */
   pickup: { pieces: number; points: number } | null

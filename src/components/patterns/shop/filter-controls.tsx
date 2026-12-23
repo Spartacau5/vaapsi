@@ -5,7 +5,7 @@ import { Check } from 'lucide-react'
 import { Row, Stack } from '@/components/primitives/layout'
 import { Eyebrow, Type } from '@/components/primitives/type'
 import { shop } from '@/content/shop'
-import { conditionCopy } from '@/content/product'
+import { conditionCopy, SHOW_CONDITION_IN_LISTINGS } from '@/content/product'
 import { formatInr } from '@/lib/format/currency'
 import type { ProductFacets } from '@/lib/data'
 import type { PlpState } from '@/lib/plp/search-params'
@@ -84,27 +84,29 @@ export function FilterControls({
         garment and has no meaning on unworn stock, which is why the facets are
         scoped to a listing type rather than computed across the catalogue.
       */}
-      {listingType === 'pre_loved' && facets.conditions.length > 0 && (
-        <FilterGroup label={shop.filters.groups.condition}>
-          <Stack gap={2}>
-            {facets.conditions.map((facet) => (
-              <CheckboxRow
-                key={facet.value}
-                label={conditionCopy[facet.value as Condition].label}
-                hint={conditionCopy[facet.value as Condition].short}
-                count={facet.count}
-                checked={draft.conditions.includes(facet.value)}
-                onChange={() =>
-                  onChange({
-                    ...draft,
-                    conditions: toggle(draft.conditions, facet.value) as readonly Condition[],
-                  })
-                }
-              />
-            ))}
-          </Stack>
-        </FilterGroup>
-      )}
+      {SHOW_CONDITION_IN_LISTINGS &&
+        listingType === 'pre_loved' &&
+        facets.conditions.length > 0 && (
+          <FilterGroup label={shop.filters.groups.condition}>
+            <Stack gap={2}>
+              {facets.conditions.map((facet) => (
+                <CheckboxRow
+                  key={facet.value}
+                  label={conditionCopy[facet.value as Condition].label}
+                  hint={conditionCopy[facet.value as Condition].short}
+                  count={facet.count}
+                  checked={draft.conditions.includes(facet.value)}
+                  onChange={() =>
+                    onChange({
+                      ...draft,
+                      conditions: toggle(draft.conditions, facet.value) as readonly Condition[],
+                    })
+                  }
+                />
+              ))}
+            </Stack>
+          </FilterGroup>
+        )}
 
       {/* Who it is cut for. `unisex` is not offered as a choice — it would read
           as a third department when it actually means "appears under both". */}

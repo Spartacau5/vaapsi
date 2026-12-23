@@ -8,7 +8,7 @@ import { FUND, fundCopy } from '@/content/loyalty'
 import { usePointsStore } from '@/lib/store/points'
 
 /**
- * The education fund's dashboard (Kanu, Dec 3 and Dec 9): points given,
+ * The Education Project's dashboard (Kanu, Dec 3 and Dec 9): points given,
  * students and schools reached, what it funds, the partner NGOs who deliver
  * it, and (once there are any) the payments made to them.
  *

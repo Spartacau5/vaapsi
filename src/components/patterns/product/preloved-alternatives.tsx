@@ -6,7 +6,7 @@ import { Eyebrow, Type } from '@/components/primitives/type'
 import { productPage } from '@/content/product'
 import { CARD_QUALITY } from '@/lib/image'
 import { formatInr } from '@/lib/format/currency'
-import { conditionCopy } from '@/content/product'
+import { conditionCopy, SHOW_CONDITION_IN_LISTINGS } from '@/content/product'
 import type { Paise, ProductSummary } from '@/lib/types'
 
 /**
@@ -61,7 +61,10 @@ export function PreLovedAlternatives({
       <ul className="grid grid-cols-2 gap-3">
         {products.slice(0, 4).map((product) => {
           const saving = comparedToInr - product.priceInr
-          const condition = product.condition === null ? null : conditionCopy[product.condition]
+          const condition =
+            SHOW_CONDITION_IN_LISTINGS && product.condition !== null
+              ? conditionCopy[product.condition]
+              : null
 
           return (
             <li key={product.id}>

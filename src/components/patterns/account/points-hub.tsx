@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils'
 
 /**
  * /account/points: the circle's balance, how to earn, your Vaapsi ID, your
- * circle, giving to the education fund, and the history. See
+ * circle, giving to the Education Project, and the history. See
  * content/loyalty.ts for the rules.
  */
 export function PointsHub() {
@@ -319,7 +319,7 @@ function Donate({
             <button
               type="button"
               onClick={() => {
-                spend(value, 'donate', 'Education fund')
+                spend(value, 'donate', 'Education Project')
                 setThanks(value)
                 setAmount(POINT_STEP)
               }}

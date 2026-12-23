@@ -24,6 +24,24 @@
   --dw: calc(var(--dh) * 1470 / 826);
   --dtop: calc(5rem + (var(--hero-h) - 5rem - var(--dh)) * 0.75);
   --xr: calc(50vw + 0.0225 * var(--dw) - 11.5rem);
+  /* Phones: where the copy starts, clear of the header, lower on tall screens. */
+  --copy-top: clamp(5.75rem, 13svh, 7.5rem);
+  /*
+   * Phones: the frame's height, the smaller of two. By width: it is 125vw
+   * wide, so the whole hoop and its labels fit on the screen. By height: she
+   * is 58% of the frame, and fits between the copy (3.5rem, and 2rem of air)
+   * and the Shop button at the foot (4.5rem).
+   */
+  --mh: min(187vw, calc((var(--hero-h) - var(--copy-top) - 10rem) / 0.58));
+  /* As tall as what is in it, so she stands close under the copy (user, Dec
+   * 22); never taller than the screen. */
+  height: calc(var(--copy-top) + 10rem + 0.58 * var(--mh));
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    height: var(--hero-h);
+  }
 }
 
 .dstage {
@@ -43,41 +61,37 @@
 }
 
 /*
- * The phone stage: the 1284 × 1920 frames, covering the hero and anchored at
- * the bottom so her feet meet the Shop bar. Everything on it (the icon
- * stations) is placed in % of the frame, so it stays on the drawn circles at
- * any screen size.
+ * The phone stage: the 1284 × 1920 frames, standing on the Shop
+ * button. Everything on it (the icon stations) is placed in % of the
+ * frame, so it stays on the drawn circles at any screen size.
  */
 .mstage {
   position: absolute;
   left: 50%;
-  /* Below the fold by the Shop bar's height: there is floor to spare under
-   * her feet, and it leaves room for the copy above her head. */
-  bottom: -3rem;
-  /*
-   * As tall as the hero (plus the 3rem under the fold), but never so tall that
-   * her head (about a quarter of the way down every frame) rises into the
-   * copy, which ends about 15rem from the top: on a short screen, such as an
-   * in-app browser, the frame shrinks and its top fades into the plate. Never
-   * narrower than the screen, either.
-   */
-  height: max(
-    calc(100vw * 1920 / 1284),
-    min(calc(100% + 3rem), calc((100% + 3rem - 15rem) / 0.75))
-  );
+  height: var(--mh);
+  /* Her shoes, 15.5% up every frame, land just above the Shop button. */
+  bottom: calc(4.5rem - 0.155 * var(--mh));
   aspect-ratio: 1284 / 1920;
   transform: translateX(-50%);
-  mask-image: linear-gradient(to bottom, transparent, black 7%);
 }
 
-/* Behind the phone frame: the green of the frames' top edge, for the strip
- * above a shrunken frame. */
+/* The frames' edges fade into the plate wherever they show; the icon stations
+ * are left out of the mask so their labels stay solid. */
+.mstage > img {
+  mask-image:
+    linear-gradient(to bottom, transparent, black 12%),
+    linear-gradient(to right, transparent, black 16%, black 84%, transparent);
+  mask-composite: intersect;
+}
+
+/* Behind the phone frame: the green of the frames' top edge, for the
+ * strips the frame leaves uncovered. */
 .mplate {
   position: absolute;
   inset: 0;
 }
 
-/* A station moves with the frame: the opener's hoop sits lower and smaller. */
+/* A station moves with the frame: the opener's hoop is tilted a little less. */
 .mstation {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -92,7 +106,7 @@
   inset-inline: 0;
   top: 0;
   z-index: 1;
-  padding-top: 4.25rem;
+  padding-top: var(--copy-top);
 }
 
 @media (min-width: 1024px) {

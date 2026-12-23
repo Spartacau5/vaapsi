@@ -114,24 +114,17 @@ export const checkout = {
     arrivingLabel: 'Arriving',
 
     /**
-     * ## The fee is a real number now
+     * ## The fee is ₹0 for now, and still a line
      *
-     * Delivery used to read "Included", which was defensible when it was
-     * genuinely free and is a lie the moment it is not. A flat ₹99 is charged on
-     * every tier and stated as an amount, because a shopper adding up an order
-     * should be able to see every rupee in it — a hidden shipping cost folded
-     * into garment prices is the single most complained-about pattern in Indian
-     * ecommerce.
+     * Free on every option for now (user, Dec 22). The summary keeps its
+     * Delivery row at ₹0, so a shopper adding up an order sees every part of
+     * it, and a fee can come back by changing `feeInr` alone (integer paise).
      *
-     * It is flat across all three tiers on purpose. The consolidated tiers give
-     * their benefit as a discount on the garments, so putting a *second*
-     * variable in the delivery line would mean two numbers moving at once for
-     * one choice.
+     * Keep it flat across the options. Waiting is rewarded with a discount on
+     * the garments, so a *second* variable in the delivery line would mean two
+     * numbers moving at once for one choice.
      *
-     * ⚠️ **₹99 NEEDS SIGN-OFF.** It is a plausible flat rate for apparel in
-     * India, not a quoted one, and it does not vary by weight or distance the
-     * way a real courier contract will (PRD open question #8). A free-over-a-
-     * threshold rule is the other obvious shape and would change this line.
+     * ⚠️ The real rate needs sign-off (PRD open question #8).
      *
      * ## Lead times, not window strings
      *
@@ -144,21 +137,33 @@ export const checkout = {
       {
         id: 'standard',
         group: 'soon',
-        label: 'Impatient',
+        label: 'Now',
         /** Integer paise added to the order. */
-        feeInr: 9_900,
+        feeInr: 0,
         discountPercent: 0,
         lead: { minDays: 4, maxDays: 6, workingDays: true },
       },
       {
         id: 'save10',
         group: 'wait',
-        label: 'I’m patient',
-        feeInr: 9_900,
+        label: 'Wow',
+        feeInr: 0,
         discountPercent: 10,
         lead: { minDays: 28, maxDays: 32, workingDays: false },
       },
     ],
+
+    /**
+     * Pre-loved pieces have no Now or Wow, only this (user, Dec 22): each is
+     * posted by its seller, so there is nothing to wait for or save on. Its
+     * charge is the buyer's half of the shipping, on the summary.
+     *
+     * ⚠️ The lead time is our own standard one until sellers' couriers are set.
+     */
+    preLoved: {
+      label: 'Standard',
+      lead: { minDays: 4, maxDays: 6, workingDays: true },
+    },
   },
 
   /**
@@ -384,11 +389,18 @@ export const checkout = {
     continueAction: 'Keep shopping',
     purchasesAction: 'Your purchases',
     nextHeading: 'What happens next',
-    steps: (arrival: string) => [
+    /** `preLovedArrival` only when the order holds both kinds. */
+    steps: (arrival: string, preLovedArrival?: string) => [
       { title: 'We pack your order', body: 'In recycled card and paper tape. Keep the box.' },
       {
-        title: `It arrives ${arrival}`,
-        body: 'We email a tracking link once it leaves. The courier calls before they come.',
+        title:
+          preLovedArrival === undefined
+            ? `It arrives ${arrival}`
+            : 'It arrives in separate parcels',
+        body:
+          preLovedArrival === undefined
+            ? 'We email a tracking link once it leaves. The courier calls before they come.'
+            : `New: ${arrival}. Pre-loved: ${preLovedArrival}. We email a tracking link as each one leaves.`,
       },
       {
         title: 'Something wrong?',
@@ -408,6 +420,21 @@ export const checkout = {
     apply: 'Apply',
     remove: (code: string) => `Remove code ${code}`,
     summary: (code: string) => `Promo code ${code}`,
+  },
+
+  /** A bag with both kinds: one card each (user, Dec 22). See `SplitOrder`. */
+  split: {
+    count: (count: number) => `${count} items, in 2 parts`,
+    newPieces: 'New pieces',
+    newSender: 'Sent by Vaapsi',
+    preLovedPieces: 'Pre-loved pieces',
+    preLovedSender: (count: number) =>
+      count === 1 ? 'Sent by its seller' : 'Each sent by its seller',
+    includesGst: (amount: string) => `incl. ${amount} GST`,
+    /** Added on top, so the row says at which rate: "GST (5%)", "GST (5% and 18%)". */
+    preLovedGst: (rates: readonly number[]) =>
+      `GST (${rates.map((rate) => `${Math.round(rate * 100)}%`).join(' and ')})`,
+    shipping: 'Shipping (your half)',
   },
 
   summary: {

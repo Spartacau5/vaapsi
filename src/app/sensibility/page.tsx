@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: page.kicker, description: page.intro 
  * Sensibility in action (Abhishek's copy, Dec 17; the mobile layouts, Dec 21):
  * the balance visual, the statement, then Product, People and Planet, each a
  * photograph with its name over it and a figure. The figures are placeholders
- * (XXX Kg) until Kanu sends them. The education fund (#fund) stays at the end:
+ * (XXX Kg) until Kanu sends them. The Education Project (#fund) stays at the end:
  * points and checkout link to it.
  */
 export default function SensibilityPage() {

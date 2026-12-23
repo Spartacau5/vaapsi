@@ -35,6 +35,7 @@ export function BrandSection({
       image={section.wide}
       imageAlt={section.imageAlt}
       focus={section.focus}
+      headingTop={section.headingTop}
       heading={
         <BannerHeading
           id={headingId}

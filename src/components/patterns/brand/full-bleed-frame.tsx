@@ -22,6 +22,7 @@ export function FullBleedFrame({
   image,
   imageAlt,
   focus,
+  headingTop = 8,
   tone = 'brand',
   heading,
   children,
@@ -32,6 +33,8 @@ export function FullBleedFrame({
   imageAlt: string
   /** CSS object-position x for narrow screens, e.g. "60%". */
   focus: string
+  /** Phone and tablet: the heading's distance from the photo's top, in vw. */
+  headingTop?: number
   /** brand: Natural copy on green. natural: Forest copy on cream. */
   tone?: 'brand' | 'natural'
   /** On the photo on a phone; above the copy on a wide screen. */
@@ -73,7 +76,10 @@ export function FullBleedFrame({
           the section, whose top is the photograph. */}
       <div className="mx-auto max-w-container px-gutter pb-12 pt-6 desktop:relative desktop:flex desktop:min-h-[clamp(36rem,46vw,56rem)] desktop:items-center desktop:py-24">
         <div className="max-w-[22rem] desktop:ml-[2%]">
-          <div className="absolute inset-x-0 top-0 px-gutter pt-[8vw] desktop:static desktop:p-0">
+          <div
+            style={{ '--heading-top': `${headingTop}vw` } as React.CSSProperties}
+            className="absolute inset-x-0 top-0 px-gutter pt-[var(--heading-top)] desktop:static desktop:p-0"
+          >
             {heading}
           </div>
           <Reveal>{children}</Reveal>

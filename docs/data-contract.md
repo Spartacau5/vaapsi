@@ -334,6 +334,23 @@ merchant-of-record model is settled (PRD Q6). Only `active` lines count toward
 
 ---
 
+## Feedback
+
+Three kinds, all mocked on the device (`lib/store/feedback.ts`). Stars are whole
+numbers from 1 to 5. Option ids and labels live in `content/feedback.ts`.
+
+| Kind            | Keyed by        | Shape                                                                     |
+| --------------- | --------------- | ------------------------------------------------------------------------- |
+| Purchase        | order line id   | `{ overall; comment; at }`                                                |
+| Order           | order reference | Same shape, about the shopping: asked after checkout, before any delivery |
+| Reason for sale | order line id   | `{ reasons: SaleReasonId[]; problems: SaleProblemId[]; comment; at }`     |
+
+Selling a piece writes both a purchase rating and a reason for sale, when the
+seller leaves that step, whether or not they go on to list. **Internal only:**
+never show either to buyers, and neither changes the resale price.
+
+---
+
 ## Open questions affecting this contract
 
 | #      | Question                                           | Affects                                                          |

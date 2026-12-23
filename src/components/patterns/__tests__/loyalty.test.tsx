@@ -108,7 +108,7 @@ describe('PointsHub', () => {
     expect(screen.getAllByText('200').length).toBeGreaterThan(0)
   })
 
-  it('gives points to the education fund in blocks of 50', async () => {
+  it('gives points to the Education Project in blocks of 50', async () => {
     const user = userEvent.setup()
     render(<PointsHub />)
     await user.click(screen.getByRole('button', { name: loyalty.donate.action(50) }))

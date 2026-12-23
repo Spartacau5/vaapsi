@@ -5,6 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Check, Package, RotateCcw, Truck } from 'lucide-react'
 import { OrderPickup } from './order-pickup'
+import { OrderRating } from '../feedback/order-rating'
 import { Container } from '@/components/primitives/layout'
 import { checkout } from '@/content/checkout'
 import { loyalty } from '@/content/loyalty'
@@ -55,10 +56,11 @@ export function OrderConfirmation({ preview }: { preview?: PlacedOrder }) {
 
   // Only our own stock comes by our courier; pre-loved is posted by its seller.
   const byCourier = order.items.some((item) => !item.preLoved)
-  const steps = copy.steps(order.arrival)
+  const steps = copy.steps(order.arrival, order.preLovedArrival)
 
   return (
     <Container>
+      <OrderRating reference={order.reference} dryRun={preview !== undefined} />
       <div className="mx-auto max-w-5xl py-section-tight">
         {preview !== undefined && (
           <p className="mb-6 rounded-lg bg-surface px-3 py-2 text-xs text-ink-muted">
@@ -152,9 +154,19 @@ export function OrderConfirmation({ preview }: { preview?: PlacedOrder }) {
                 <dd className="text-ink">{order.paymentLabel}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-ink-muted">{checkout.delivery.arrivingLabel}</dt>
+                <dt className="text-ink-muted">
+                  {order.preLovedArrival === undefined
+                    ? checkout.delivery.arrivingLabel
+                    : checkout.split.newPieces}
+                </dt>
                 <dd className="text-right text-ink">{order.arrival}</dd>
               </div>
+              {order.preLovedArrival !== undefined && (
+                <div className="flex justify-between gap-3">
+                  <dt className="text-ink-muted">{checkout.split.preLovedPieces}</dt>
+                  <dd className="text-right text-ink">{order.preLovedArrival}</dd>
+                </div>
+              )}
               <div className="flex items-baseline justify-between gap-3 pt-1 font-semibold text-ink">
                 <dt>{checkout.summary.total}</dt>
                 <dd className="text-lg tabular-nums">{formatInr(order.totalInr)}</dd>

@@ -124,8 +124,12 @@ describe('ProductCard', () => {
     expect(screen.queryByText('100% merino wool')).toBeNull()
   })
 
-  it('grades a pre-loved garment', () => {
-    render(<ProductCard product={product()} />)
+  it('leaves the grade off a pre-loved garment for now, unless asked for it', () => {
+    // See SHOW_CONDITION_IN_LISTINGS (user, Dec 22).
+    const { unmount } = render(<ProductCard product={product()} />)
+    expect(screen.queryByText(conditionCopy.very_good.label)).toBeNull()
+    unmount()
+    render(<ProductCard product={product()} showCondition />)
     expect(screen.getByText(conditionCopy.very_good.label)).toBeInTheDocument()
   })
 

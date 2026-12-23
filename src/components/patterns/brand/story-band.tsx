@@ -16,6 +16,7 @@ export function StoryBand({
   heading,
   sub,
   image,
+  phoneImage,
   imageAlt,
   imageFirst,
   href,
@@ -27,6 +28,8 @@ export function StoryBand({
   heading: string
   sub?: string
   image: string
+  /** A wider photograph for phones and tablets, in a shorter frame. Not used by `fullScreen`. */
+  phoneImage?: string
   imageAlt: string
   imageFirst: boolean
   href: string
@@ -35,6 +38,7 @@ export function StoryBand({
   fullScreen?: boolean
 }) {
   const headingId = `${id}-heading`
+  const wide = fullScreen ? undefined : phoneImage
   return (
     <section
       id={id}
@@ -47,16 +51,25 @@ export function StoryBand({
       <div
         className={cn(
           'relative desktop:aspect-auto',
-          fullScreen ? 'min-h-64 flex-1' : 'aspect-[4/5]',
+          fullScreen ? 'min-h-64 flex-1' : wide ? 'aspect-video' : 'aspect-[4/5]',
           imageFirst ? 'order-first' : 'order-last',
         )}
       >
+        {wide && (
+          <Image
+            src={wide}
+            alt={imageAlt}
+            fill
+            sizes="100vw"
+            className="object-cover object-[center_71%] desktop:hidden"
+          />
+        )}
         <Image
           src={image}
           alt={imageAlt}
           fill
           sizes="(min-width: 1024px) 50vw, 100vw"
-          className="object-cover"
+          className={cn('object-cover', wide && 'hidden desktop:block')}
         />
       </div>
       <div className="flex flex-col justify-center px-gutter py-12 desktop:px-16">

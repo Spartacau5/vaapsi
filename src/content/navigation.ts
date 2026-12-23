@@ -21,7 +21,7 @@ export type NavItem = {
  *   and Make it your own is offered on each product page (Kanu, Dec 16).
  * - **Sensibility**: its own place, because it is the word Vaapsi uses instead
  *   of "sustainability" and should stand out. With responsible sourcing and the
- *   education fund.
+ *   Education Project.
  * - **Our story**: the story and working with us.
  * - **Help & contact**: a plain link.
  *
@@ -58,10 +58,7 @@ export const navGroups: readonly NavGroup[] = [
     href: '/sensibility',
     items: [
       { label: 'Sensibility in action', href: '/sensibility' },
-      { label: 'Product', href: '/sensibility#product' },
-      { label: 'People', href: '/sensibility#people' },
-      { label: 'Planet', href: '/sensibility#planet' },
-      { label: 'Education fund', href: '/sensibility#fund' },
+      { label: 'Education Project', href: '/sensibility#fund' },
     ],
   },
   {
