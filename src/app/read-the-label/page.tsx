@@ -13,15 +13,5 @@ export const metadata: Metadata = { title: pillar.page.navLabel, description: pi
  * page stays light and the passport does the explaining.
  */
 export default function Page() {
-  return (
-    <PillarPage
-      {...pillar.page}
-      icon={pillar.icon}
-      banner={pillar.section.heading}
-      bannerSize={pillar.section.headingSize}
-      image={pillar.section.image}
-      focus={pillar.section.focus}
-      imageAlt={pillar.section.imageAlt}
-    />
-  )
+  return <PillarPage {...pillar.page} icon={pillar.icon} section={pillar.section} />
 }

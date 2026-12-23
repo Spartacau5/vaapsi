@@ -8,15 +8,5 @@ export const metadata: Metadata = { title: pillar.page.navLabel, description: pi
 
 /** One of the five ways, on its own page again (user, Dec 9), its home picture as the banner. */
 export default function Page() {
-  return (
-    <PillarPage
-      {...pillar.page}
-      icon={pillar.icon}
-      banner={pillar.section.heading}
-      bannerSize={8.4}
-      image={pillar.section.image}
-      focus={pillar.section.focus}
-      imageAlt={pillar.section.imageAlt}
-    />
-  )
+  return <PillarPage {...pillar.page} icon={pillar.icon} section={pillar.section} />
 }

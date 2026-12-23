@@ -1,3 +1,4 @@
+import { HEADING_TOP } from './banner-heading'
 import { FadeImage } from '@/components/primitives/fade-image'
 import { Reveal } from '@/components/patterns/reveal'
 import { PHOTO_QUALITY } from '@/lib/image'
@@ -22,7 +23,7 @@ export function FullBleedFrame({
   image,
   imageAlt,
   focus,
-  headingTop = 8,
+  headingTop = HEADING_TOP,
   tone = 'brand',
   heading,
   children,

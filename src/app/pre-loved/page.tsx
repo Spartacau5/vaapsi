@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import { BannerHeading } from '@/components/patterns/brand/banner-heading'
+import { BannerHeading, HEADING_TOP } from '@/components/patterns/brand/banner-heading'
 import { BrandButton } from '@/components/patterns/brand/brand-button'
 import { PillarIcon } from '@/components/patterns/brand/pillar-icon'
 import { YourListings } from '@/components/patterns/pre-loved/your-listings'
@@ -65,10 +65,18 @@ export default function PreLovedPage({ searchParams }: { searchParams: RawSearch
               </span>
               {preLoved.eyebrow}
             </p>
-            <div className="absolute inset-x-0 top-0 px-gutter pt-[8vw] desktop:static desktop:p-0">
+            <div
+              style={
+                {
+                  '--heading-top': `${pillar.section.headingTop ?? HEADING_TOP}vw`,
+                } as React.CSSProperties
+              }
+              className="absolute inset-x-0 top-0 px-gutter pt-[var(--heading-top)] desktop:static desktop:p-0"
+            >
               <BannerHeading
                 as="h1"
                 lines={pillar.section.heading}
+                size={pillar.section.headingSize}
                 className="leading-[0.98] desktop:mt-5 desktop:text-[clamp(2rem,4vw,3.5rem)]"
               />
             </div>

@@ -59,7 +59,7 @@ export type Pillar = {
     heading: readonly string[]
     /** Its size on phones, in vw, where the photo has room for more than the usual. */
     headingSize?: number
-    /** On the home page on phones: its distance from the photo's top, in vw. */
+    /** On phones, on home and on its own page: its distance from the photo's top, in vw. */
     headingTop?: number
     body: readonly string[]
     image: string

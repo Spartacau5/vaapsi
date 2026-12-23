@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import { BrandButton } from './brand-button'
-import { BannerHeading } from './banner-heading'
+import { BannerHeading, HEADING_TOP } from './banner-heading'
 import { PillarIcon } from './pillar-icon'
 import { PHOTO_QUALITY } from '@/lib/image'
 import { cn } from '@/lib/utils'
@@ -18,32 +18,25 @@ import type { BrandAction, Pillar } from '@/content/brand'
  */
 export function PillarPage({
   kicker,
-  banner,
-  bannerSize,
   lede,
   body,
   steps = [],
   actions = [],
-  image,
-  imageAlt,
-  focus = '50%',
+  section,
   tone = 'brand',
   icon,
   children,
 }: {
   kicker: string
-  /** The title, as lines on the banner (see BannerHeading). */
-  banner: readonly string[]
-  /** See BannerHeading's `size`. */
-  bannerSize?: number
   lede: string
   body: readonly string[]
   steps?: readonly { title: string; body: string }[]
   actions?: readonly BrandAction[]
-  image: string
-  imageAlt: string
-  /** CSS object-position x for narrow screens. */
-  focus?: string
+  /**
+   * The home section, for the banner: same picture and crop, and on phones the
+   * same title size and position (user, Dec 22).
+   */
+  section: Pillar['section']
   /** The picture's ground: Natural words on green, Forest on cream. */
   tone?: 'brand' | 'natural'
   icon?: Pillar['icon']
@@ -53,25 +46,28 @@ export function PillarPage({
     <>
       <div className="relative aspect-[16/10] w-full bg-brand tablet:aspect-[16/9] desktop:aspect-[2400/900]">
         <Image
-          src={image}
-          alt={imageAlt}
+          src={section.image}
+          alt={section.imageAlt}
           fill
           priority
           sizes="100vw"
           quality={PHOTO_QUALITY}
-          style={{ '--focus': focus } as React.CSSProperties}
+          style={{ '--focus': section.focus } as React.CSSProperties}
           className="object-cover [object-position:var(--focus)_center]"
         />
         <div
+          style={
+            { '--heading-top': `${section.headingTop ?? HEADING_TOP}vw` } as React.CSSProperties
+          }
           className={cn(
-            'absolute inset-0 mx-auto max-w-container px-gutter pt-[8vw] desktop:flex desktop:items-center desktop:pt-0',
+            'absolute inset-0 mx-auto max-w-container px-gutter pt-[var(--heading-top)] desktop:flex desktop:items-center desktop:pt-0',
             tone === 'brand' ? 'text-brand-ink' : 'text-brand-forest',
           )}
         >
           <BannerHeading
             as="h1"
-            lines={banner}
-            size={bannerSize}
+            lines={section.heading}
+            size={section.headingSize}
             className="leading-[0.98] desktop:text-[clamp(2rem,4vw,3.75rem)]"
           />
         </div>

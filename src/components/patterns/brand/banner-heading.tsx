@@ -1,6 +1,12 @@
 import { cn } from '@/lib/utils'
 
 /**
+ * Phone and tablet: the heading's distance from its photo's top, in vw, unless
+ * the photo asks for another (`section.headingTop`).
+ */
+export const HEADING_TOP = 8
+
+/**
  * A campaign heading set on its photograph, in the clear ground to the left of
  * the model (user, Dec 10).
  *
