@@ -15,7 +15,13 @@ export const metadata: Metadata = {
  * Sell a purchase back onto Pre-loved. The flow and its live listing preview
  * are in `SellFlow`; this page is the frame.
  */
-export default async function SellPage({ params }: { params: { lineId: string } }) {
+export default async function SellPage({
+  params,
+  searchParams,
+}: {
+  params: { lineId: string }
+  searchParams: { from?: string | string[] }
+}) {
   const [found, shots] = await Promise.all([getOrderLine(params.lineId), listResaleShots()])
   if (found === null) notFound()
 
@@ -26,7 +32,8 @@ export default async function SellPage({ params }: { params: { lineId: string } 
   return (
     <div className="mx-auto max-w-container px-gutter pb-section pt-8">
       <Link
-        href="/account/purchases"
+        // Back to the view they came from, as the browser's back button does.
+        href={searchParams.from === 'ready' ? '/account/purchases?view=sell' : '/account/purchases'}
         className="inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink"
       >
         <ArrowLeft className="size-4" aria-hidden />

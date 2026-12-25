@@ -71,13 +71,43 @@ describe('Checkout delivery', () => {
     expect(used.getByText(PRE_LOVED.title)).toBeInTheDocument()
     expect(used.getByText(delivery.preLoved.label)).toBeInTheDocument()
     expect(used.queryByRole('radio')).toBeNull()
-    expect(used.queryByRole('button')).toBeNull()
+    // Its only button is the preview of the piece.
+    expect(used.getAllByRole('button')).toHaveLength(1)
 
     await user.click(screen.getByRole('radio', { name: /^Wow/ }))
     const saving = formatInr(Math.floor(NEW.priceInr / 10))
     expect(screen.getByText(delivery.saves(saving))).toBeInTheDocument()
     expect(fresh.getByText(`− ${saving}`)).toBeInTheDocument()
     expect(used.queryByText(/−/)).toBeNull()
+  })
+})
+
+/** A piece can be looked at again without leaving checkout (user, Dec 24). */
+describe('Checkout preview', () => {
+  it('shows the details of a pre-loved piece, with nothing to buy', async () => {
+    const resolve = global.fetch
+    global.fetch = jest.fn(async (url: unknown, init?: RequestInit) =>
+      String(url) === `/api/products/${PRE_LOVED.slug}`
+        ? ({ ok: true, json: async () => PRE_LOVED } as Response)
+        : resolve(url as string, init),
+    ) as unknown as typeof fetch
+    const user = userEvent.setup()
+    seed(NEW.id, PRE_LOVED.id)
+    render(<CheckoutView />)
+    const trigger = await screen.findByRole('button', {
+      name: new RegExp(`^Preview ${PRE_LOVED.title}`),
+    })
+    await user.click(trigger)
+
+    const dialog = within(
+      screen.getByRole('dialog', { name: checkout.preview.label(PRE_LOVED.title) }),
+    )
+    expect(await dialog.findByText('Measurements')).toBeInTheDocument()
+    expect(dialog.getAllByRole('img')).toHaveLength(PRE_LOVED.images.length)
+    expect(dialog.queryByRole('button', { name: /add|bag|cart/i })).toBeNull()
+
+    await user.click(dialog.getByRole('button', { name: checkout.preview.close }))
+    expect(trigger).toHaveFocus()
   })
 })
 

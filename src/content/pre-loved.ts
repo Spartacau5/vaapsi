@@ -156,22 +156,4 @@ export const preLoved = {
     shipping: (half: string) => `Shipping ${half}: your half. The seller pays the other half.`,
     gst: 'You pay the price plus GST: 5% up to ₹2,500, 18% above.',
   },
-
-  /**
-   * /sell: what you can sell, and nothing else (Kanu, Dec 3).
-   *
-   * Only delivered pieces that are not already on Pre-loved. No order
-   * statuses, no badges: pieces on their way or already listed are simply not
-   * here, and one line says why.
-   */
-  sellPicker: {
-    eyebrow: 'Pre-loved',
-    title: 'Sell a piece',
-    rule: 'Only pieces that have been delivered to you can be sold. Pick one to start.',
-    action: 'Sell',
-    actionLabel: (name: string) => `Sell your ${name.toLowerCase()}`,
-    empty: 'Nothing to sell yet. Pieces appear here once they have been delivered to you.',
-    emptyAction: 'Browse pre-loved',
-    howLink: 'How selling works',
-  },
 } as const

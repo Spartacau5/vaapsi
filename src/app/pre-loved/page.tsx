@@ -23,12 +23,12 @@ export const metadata: Metadata = {
  *
  * The top is only the headline, a short lead-in and two buttons (Abhishek,
  * Dec 21). Why we run resale, the selling steps and the grading notes came off:
- * the steps are on /sell, where a seller needs them, and sellers grade their
+ * the steps are on Your purchases (Ready to sell), where a seller needs them, and sellers grade their
  * own pieces, so a "how we grade" section promised checks we do not make.
  *
  * - **Buy** scrolls to the pre-loved stock on this page (`#buy`). The home
  *   page's Buy goes straight there too, never back to this choice.
- * - **Sell** opens /sell: only delivered pieces not already being sold, each
+ * - **Sell** opens /sell (Your purchases, on Ready to sell): only delivered pieces not already being sold, each
  *   with Sell, which runs the photo → quote → price flow at
  *   /account/sell/[lineId] and puts the piece live here under "Your listings".
  *

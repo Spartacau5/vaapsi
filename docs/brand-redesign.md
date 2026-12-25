@@ -32,7 +32,7 @@ The Canva "+" buttons became arrows, because a "+" reads as "expand here".
 /refurbish             Pillar page
   /refurbish/upload    Flow: pick a purchase, 3–4 photos, +100 points
 /pre-loved             Its own flow, not a shop filter (existing page)
-/sell                  Redirect to /account/purchases ("Sell this back" lives there)
+/sell                  Redirect to /account/purchases?view=sell ("Ready to sell")
 /recycle               Pillar page
   /recycle/request     Flow: what's in the bag, points (cap 30), pickup address
 /sensibility, /story   Story pages (placeholder copy)
@@ -119,11 +119,13 @@ photo upload) and recycle pickups. They map one to one onto
 ## Pre-loved: buy and sell among peeps
 
 /pre-loved has a green intro with **Buy** (scrolls to the stock on the page)
-and **Sell your Vaapsi** (opens /account/purchases).
+and **Sell** (`/sell`, which opens Your purchases on "Ready to sell").
 
 The sell journey:
 
-1. **Your purchases.** Each Vaapsi piece has "Sell this back".
+1. **Your purchases.** One card design, two views. "All purchases" has every
+   order and action; "Ready to sell" has only delivered pieces not already
+   being sold, with only Sell on the card.
 2. **Show us the piece** (`/account/sell/[lineId]`). The label and front
    photos are required; back, wear and additions are optional. Photos are real
    uploads: phones open the camera. They are shrunk to about 800px JPEG and kept

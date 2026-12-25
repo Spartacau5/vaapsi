@@ -311,7 +311,7 @@ export const storyBands = {
     heading: 'A return to what makes sense',
     sub: undefined,
     image: '/brand/story/mark-tall.webp',
-    phoneImage: '/brand/story/mark.webp',
+    wideImage: { src: '/brand/story/mark.webp', width: 1077, height: 924 },
     imageAlt: 'The Vaapsi infinity mark, sculpted from stitched denim',
     imageFirst: false,
     href: '/story',
@@ -521,7 +521,7 @@ export const sensibilityPage = {
     bold: 'The way we run the business makes sure we do.',
   },
   intro:
-    'From sourcing to manufacturing, selling an item to prolonging its life, recycling it to save it from going into the landfill, to generating awareness about responsible consumption among children, we do everything that comes naturally to us to be a socially responsible brand.',
+    'From sourcing to manufacturing, selling an item to prolonging its life, recycling it to save it from going into the landfill, to generating awareness about responsible consumption among children, we do everything that comes naturally to us to be a responsible brand.',
   /** The figures are placeholders until Kanu sends the real ones. */
   parts: [
     {

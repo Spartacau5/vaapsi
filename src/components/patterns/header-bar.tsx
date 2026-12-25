@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { Menu, Search, ShoppingBag } from 'lucide-react'
 import { Logo } from './logo'
-import { LogoTagline } from './logo-tagline'
 import { ProfileMenu } from './account/profile-menu'
 import { PrimaryNav } from './primary-nav'
 import { CartBadge } from './cart/cart-badge'
@@ -39,9 +38,10 @@ export function HeaderBar({
    */
   toolsHidden?: boolean
   /**
-   * Phones on home: no bar ground, just the logo and icons in Natural over the
-   * green (user, Dec 22). `tools` shows search, account and bag beside the
-   * menu button; `backed` puts Forest behind them, for the light sections.
+   * Phones on home: over the green hero there is no bar ground, just the logo
+   * and icons in Natural (user, Dec 22). `tools` shows search, account and bag
+   * beside the menu button; `backed` means the header has its Natural bar, as
+   * on desktop, so the logo and icons turn Forest (user, Dec 24).
    */
   phoneHero?: { tools: boolean; backed: boolean }
 }) {
@@ -51,10 +51,10 @@ export function HeaderBar({
   const ink =
     tone === 'brand'
       ? 'text-brand-ink'
-      : phoneHero
+      : phoneHero && !phoneHero.backed
         ? 'text-natural desktop:text-brand-forest'
         : 'text-brand-forest'
-  const tool = cn('relative p-2 transition-opacity hover:opacity-70', ink)
+  const tool = cn('relative p-2 transition-[color,opacity] hover:opacity-70', ink)
   const icon = 'size-6'
   const reveal = cn(
     'transition-opacity duration-slow',
@@ -69,18 +69,11 @@ export function HeaderBar({
           aria-label={navLabels.home}
           className={cn(
             'shrink-0 focus-visible:outline-offset-4',
-            // The negative margin cancels the padding, so the logo keeps its
-            // place whether or not the ground behind it shows.
-            phoneHero &&
-              'pointer-events-auto -mx-3 rounded-full px-3 py-2 transition-colors duration-base desktop:mx-0 desktop:bg-transparent desktop:p-0',
-            phoneHero?.backed && 'bg-brand-forest',
+            phoneHero && 'pointer-events-auto transition-colors',
             ink,
           )}
         >
-          <span className="relative flex desktop:block">
-            <Logo decorative className="h-6 desktop:h-8" />
-            <LogoTagline />
-          </span>
+          <Logo decorative className="h-6 desktop:h-8" />
         </Link>
       ) : (
         <span aria-hidden className="invisible shrink-0">
@@ -98,9 +91,7 @@ export function HeaderBar({
         className={cn(
           'ml-auto flex items-center gap-2',
           reveal,
-          phoneHero &&
-            'pointer-events-auto -mr-1 rounded-full px-1 transition-colors duration-base desktop:mr-0 desktop:bg-transparent desktop:px-0',
-          phoneHero?.backed && 'bg-brand-forest',
+          phoneHero && 'pointer-events-auto',
         )}
       >
         {/* `invisible` keeps them out of the tab order until they show. */}

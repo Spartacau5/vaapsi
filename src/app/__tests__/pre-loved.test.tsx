@@ -72,7 +72,7 @@ describe('PreLovedPage', () => {
 
   it('keeps the top to a lead-in and two buttons', async () => {
     await renderPage()
-    // The selling steps live on /sell now (Abhishek, Dec 21), not here.
+    // The selling steps live on Your purchases (Ready to sell) (Abhishek, Dec 21), not here.
     for (const step of preLoved.how.steps) {
       expect(screen.queryByRole('heading', { name: step.verb })).toBeNull()
     }

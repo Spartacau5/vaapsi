@@ -219,7 +219,7 @@ export const FUND = {
   focus: [
     { label: 'Education in schools', note: 'Programmes run in classrooms by our partners.' },
     { label: 'Material circularity', note: 'Teaching how things can be kept in use.' },
-    { label: 'Waste management', note: 'Campaigns that take plastic and waste back.' },
+    { label: 'Waste management', note: 'Campaigns to manage post-consumer waste.' },
   ],
   partners: [
     {
@@ -243,7 +243,7 @@ export const fundCopy = {
   students: 'Students reached',
   schools: 'Schools',
   donors: 'People who gave',
-  focusHeading: 'What it funds',
+  focusHeading: 'Project scope',
   partnersHeading: 'Our partners',
   partnerProgrammes: (n: number) => `${n} programmes with Vaapsi`,
   partnerVisit: (name: string) => `Visit ${name}`,

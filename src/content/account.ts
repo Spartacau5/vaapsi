@@ -67,6 +67,20 @@ export const accountCopy = {
     eyebrow: 'Your account',
     title: 'Your purchases',
     lede: 'Everything you have bought from us. Once a piece is delivered, you can sell it on Pre-loved.',
+    /** Two views of the same cards: everything, or only what can be sold. */
+    filtersLabel: 'Show',
+    filterAll: 'All purchases',
+    filterReady: 'Ready to sell',
+    howLink: 'How selling works',
+    /**
+     * Ready to sell: where every Sell link lands (/sell redirects here). Only
+     * delivered pieces not already being sold (Kanu, Dec 3).
+     */
+    ready: {
+      lede: 'Only pieces that have been delivered to you can be sold. Pick one to start.',
+      empty: 'Nothing to sell yet. Pieces appear here once they have been delivered to you.',
+      emptyAction: 'Browse pre-loved',
+    },
     empty: 'You have not bought anything yet.',
     emptyAction: 'Have a look at what is new',
 

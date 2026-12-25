@@ -37,11 +37,12 @@ const nextConfig = {
    * variable the other two read means there is exactly one thing to set.
    */
   /**
-   * Old addresses kept working. "/sell" is a page of its own now (the pieces
-   * you can sell); it used to redirect to your purchases.
+   * Old addresses kept working. "/sell" opens Your purchases on "Ready to
+   * sell": the same cards, only the pieces that can be sold.
    */
   async redirects() {
     return [
+      { source: '/sell', destination: '/account/purchases?view=sell', permanent: false },
       { source: '/orders', destination: '/account/purchases', permanent: false },
       // Details, addresses and payment are sections of /account now, not pages.
       { source: '/account/details', destination: '/account#details', permanent: false },

@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ConfirmOrder } from './confirm-order'
 import { DeliveryOptions, StandardDelivery } from './delivery-options'
+import { ItemPreview, variantOf } from './item-preview'
 import { MockPayment } from './mock-payment'
 import { PointsRedeem } from './points-redeem'
 import { OrderCard, SplitOrder, SplitTotal } from './split-order'
@@ -337,31 +338,37 @@ export function CheckoutView() {
                   {lines.map((line) => (
                     <li key={line.id}>
                       <Row gap={3} align="start" wrap={false}>
-                        <div className="relative h-20 w-16 shrink-0 overflow-hidden bg-surface">
-                          <Image
-                            src={line.product.primaryImage.url}
-                            alt={line.product.primaryImage.alt}
-                            fill
-                            sizes="64px"
-                            quality={CARD_QUALITY}
-                            className="object-cover"
-                          />
-                        </div>
+                        <ItemPreview line={line} className="flex min-w-0 flex-1 items-start gap-3">
+                          <span className="relative block h-20 w-16 shrink-0 overflow-hidden bg-surface">
+                            <Image
+                              src={line.product.primaryImage.url}
+                              alt={line.product.primaryImage.alt}
+                              fill
+                              sizes="64px"
+                              quality={CARD_QUALITY}
+                              className="object-cover"
+                            />
+                          </span>
 
-                        <Stack gap={0} className="min-w-0 flex-1">
-                          <Type as="span" size="sm" weight="emphasis" truncate>
-                            {line.product.title}
-                          </Type>
-                          {/* What is actually being charged for: the variant. */}
-                          <Type as="span" size="xs" tone="muted" truncate>
-                            {line.selection !== null
-                              ? `${line.selection.colorName} · ${line.selection.sizeLabel}`
-                              : `${line.product.color.name} · ${line.product.size.label}`}
-                          </Type>
-                          <Type as="span" size="xs" tone="subtle" truncate>
-                            {line.product.composition}
-                          </Type>
-                        </Stack>
+                          <span className="flex min-w-0 flex-1 flex-col">
+                            <Type
+                              as="span"
+                              size="sm"
+                              weight="emphasis"
+                              truncate
+                              className="underline decoration-line-strong underline-offset-4 group-hover/preview:decoration-ink"
+                            >
+                              {line.product.title}
+                            </Type>
+                            {/* What is actually being charged for: the variant. */}
+                            <Type as="span" size="xs" tone="muted" truncate>
+                              {variantOf(line)}
+                            </Type>
+                            <Type as="span" size="xs" tone="subtle" truncate>
+                              {line.product.composition}
+                            </Type>
+                          </span>
+                        </ItemPreview>
 
                         <Type as="span" size="sm" numeric className="shrink-0">
                           {formatInr(line.priceAtAddInr)}
@@ -575,10 +582,7 @@ export function CheckoutView() {
                   items: activeLines.map((line) => ({
                     id: line.id,
                     title: line.product.title,
-                    detail:
-                      line.selection !== null
-                        ? `${line.selection.colorName} · ${line.selection.sizeLabel}`
-                        : `${line.product.color.name} · ${line.product.size.label}`,
+                    detail: variantOf(line),
                     image: line.product.primaryImage.url,
                     priceInr: line.priceAtAddInr,
                     preLoved: line.product.listingType !== 'new',

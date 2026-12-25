@@ -16,7 +16,7 @@ export function StoryBand({
   heading,
   sub,
   image,
-  phoneImage,
+  wideImage,
   imageAlt,
   imageFirst,
   href,
@@ -28,8 +28,12 @@ export function StoryBand({
   heading: string
   sub?: string
   image: string
-  /** A wider photograph for phones and tablets, in a shorter frame. Not used by `fullScreen`. */
-  phoneImage?: string
+  /**
+   * The original landscape photograph. On desktop it shows whole, at its own
+   * ratio, and sets the height of the band. On phones it sits in a shorter
+   * frame, except with `fullScreen`, which keeps the tall `image` there.
+   */
+  wideImage?: { src: string; width: number; height: number }
   imageAlt: string
   imageFirst: boolean
   href: string
@@ -38,39 +42,54 @@ export function StoryBand({
   fullScreen?: boolean
 }) {
   const headingId = `${id}-heading`
-  const wide = fullScreen ? undefined : phoneImage
+  const wideOnPhone = wideImage && !fullScreen
   return (
     <section
       id={id}
       aria-labelledby={headingId}
       className={cn(
-        'flex scroll-mt-20 flex-col bg-natural text-brand-forest desktop:grid desktop:min-h-[min(100svh,56rem)] desktop:grid-cols-2',
-        fullScreen && 'min-h-[calc(100svh-7rem)] desktop:min-h-[min(calc(100svh-5rem),56rem)]',
+        'flex scroll-mt-20 flex-col bg-natural text-brand-forest desktop:grid desktop:grid-cols-2',
+        fullScreen && 'min-h-[calc(100svh-7rem)]',
+        wideImage
+          ? 'desktop:min-h-0'
+          : fullScreen
+            ? 'desktop:min-h-[min(calc(100svh-5rem),56rem)]'
+            : 'desktop:min-h-[min(100svh,56rem)]',
       )}
     >
       <div
         className={cn(
-          'relative desktop:aspect-auto',
-          fullScreen ? 'min-h-64 flex-1' : wide ? 'aspect-video' : 'aspect-[4/5]',
+          'relative',
+          wideImage ? 'desktop:aspect-[var(--wide-ratio)]' : 'desktop:aspect-auto',
+          fullScreen ? 'min-h-64 flex-1' : wideOnPhone ? 'aspect-video' : 'aspect-[4/5]',
           imageFirst ? 'order-first' : 'order-last',
         )}
+        style={
+          wideImage &&
+          ({ '--wide-ratio': `${wideImage.width} / ${wideImage.height}` } as React.CSSProperties)
+        }
       >
-        {wide && (
+        {wideImage && (
           <Image
-            src={wide}
+            src={wideImage.src}
             alt={imageAlt}
             fill
-            sizes="100vw"
-            className="object-cover object-[center_71%] desktop:hidden"
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className={cn(
+              'object-cover object-[center_71%]',
+              !wideOnPhone && 'hidden desktop:block',
+            )}
           />
         )}
-        <Image
-          src={image}
-          alt={imageAlt}
-          fill
-          sizes="(min-width: 1024px) 50vw, 100vw"
-          className={cn('object-cover', wide && 'hidden desktop:block')}
-        />
+        {!wideOnPhone && (
+          <Image
+            src={image}
+            alt={imageAlt}
+            fill
+            sizes={wideImage ? '100vw' : '(min-width: 1024px) 50vw, 100vw'}
+            className={cn('object-cover', wideImage && 'desktop:hidden')}
+          />
+        )}
       </div>
       <div className="flex flex-col justify-center px-gutter py-12 desktop:px-16">
         <div className="mx-auto w-full max-w-lg">

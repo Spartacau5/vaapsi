@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import Image from 'next/image'
+import { ItemPreview, variantOf } from './item-preview'
 import { SummaryRow } from './summary-row'
 import { Eyebrow, Type } from '@/components/primitives/type'
 import { checkout } from '@/content/checkout'
@@ -72,26 +73,32 @@ export function OrderCard({
       <ul className="space-y-3">
         {lines.map((line) => (
           <li key={line.id} className="flex items-center gap-3">
-            <span className="relative h-14 w-11 shrink-0 overflow-hidden bg-surface">
-              <Image
-                src={line.product.primaryImage.url}
-                alt={line.product.primaryImage.alt}
-                fill
-                sizes="44px"
-                quality={CARD_QUALITY}
-                className="object-cover"
-              />
-            </span>
-            <span className="min-w-0 flex-1">
-              <Type as="span" size="sm" weight="emphasis" truncate className="block">
-                {line.product.title}
-              </Type>
-              <Type as="span" size="xs" tone="muted" truncate className="block">
-                {line.selection !== null
-                  ? `${line.selection.colorName} · ${line.selection.sizeLabel}`
-                  : `${line.product.color.name} · ${line.product.size.label}`}
-              </Type>
-            </span>
+            <ItemPreview line={line} className="flex min-w-0 flex-1 items-center gap-3">
+              <span className="relative h-14 w-11 shrink-0 overflow-hidden bg-surface">
+                <Image
+                  src={line.product.primaryImage.url}
+                  alt={line.product.primaryImage.alt}
+                  fill
+                  sizes="44px"
+                  quality={CARD_QUALITY}
+                  className="object-cover"
+                />
+              </span>
+              <span className="min-w-0 flex-1">
+                <Type
+                  as="span"
+                  size="sm"
+                  weight="emphasis"
+                  truncate
+                  className="block underline decoration-line-strong underline-offset-4 group-hover/preview:decoration-ink"
+                >
+                  {line.product.title}
+                </Type>
+                <Type as="span" size="xs" tone="muted" truncate className="block">
+                  {variantOf(line)}
+                </Type>
+              </span>
+            </ItemPreview>
             <Type as="span" size="sm" numeric className="shrink-0">
               {formatInr(line.priceAtAddInr)}
             </Type>

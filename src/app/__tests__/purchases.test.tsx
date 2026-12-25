@@ -1,6 +1,7 @@
 import { act, render, screen, within } from '@testing-library/react'
 import { axe, toHaveNoViolations } from 'jest-axe'
 import PurchasesPage from '../account/purchases/page'
+import { SellableGrid } from '@/components/patterns/account/sellable-grid'
 import { accountCopy } from '@/content/account'
 import { listOrders } from '@/lib/data'
 import { useListingsStore } from '@/lib/store/listings'
@@ -25,7 +26,11 @@ async function firstSellableLine() {
 }
 
 async function renderPage() {
-  render(await PurchasesPage())
+  render(await PurchasesPage({}))
+}
+
+async function renderReady(how?: string) {
+  return render(await PurchasesPage({ searchParams: { view: 'sell', how } }))
 }
 
 beforeEach(() => {
@@ -69,7 +74,63 @@ describe('PurchasesPage', () => {
   })
 
   it('has no accessibility violations', async () => {
-    const { container } = render(await PurchasesPage())
+    const { container } = render(await PurchasesPage({}))
     expect(await axe(container)).toHaveNoViolations()
+  })
+})
+
+describe('Ready to sell', () => {
+  it('shows only delivered pieces not already being sold', async () => {
+    await renderReady()
+    const sellable = (await listOrders())
+      .filter((o) => o.status === 'delivered')
+      .flatMap((o) => o.lines)
+      .filter((l) => l.resaleRequestId === null)
+    expect(screen.getAllByRole('article')).toHaveLength(sellable.length)
+    expect(screen.queryByText(copy.arrivingNote)).toBeNull()
+    expect(screen.queryByText(copy.resaleInProgress)).toBeNull()
+    expect(screen.getByRole('link', { name: copy.filterReady })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+  })
+
+  it('has only Sell on the card, and remembers where it was pressed', async () => {
+    await renderReady()
+    const line = await firstSellableLine()
+    expect(
+      screen.getByRole('link', { name: copy.sellActionLabel(line.product.title) }),
+    ).toHaveAttribute('href', `/account/sell/${line.id}?from=ready`)
+    expect(screen.queryByText(/rate this piece|report a problem/i)).toBeNull()
+  })
+
+  it('leaves out a piece already listed from this device', async () => {
+    const line = await firstSellableLine()
+    act(() =>
+      useListingsStore.setState({
+        listings: [{ id: 'lst_1', orderLineId: line.id, status: 'live' } as never],
+      }),
+    )
+    await renderReady()
+    expect(
+      screen.queryByRole('link', { name: copy.sellActionLabel(line.product.title) }),
+    ).toBeNull()
+  })
+
+  it('opens the selling steps from "How selling works"', async () => {
+    const { container } = await renderReady('open')
+    expect(container.querySelector('details')).toHaveAttribute('open')
+  })
+
+  it('has no accessibility violations', async () => {
+    const { container } = await renderReady()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})
+
+describe('SellableGrid', () => {
+  it('says so plainly when there is nothing to sell', () => {
+    render(<SellableGrid pieces={[]} />)
+    expect(screen.getByText(copy.ready.empty)).toBeInTheDocument()
   })
 })

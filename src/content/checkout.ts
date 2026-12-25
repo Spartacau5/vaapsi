@@ -422,6 +422,17 @@ export const checkout = {
     summary: (code: string) => `Promo code ${code}`,
   },
 
+  /** A piece in the order, tapped to look at it again. See `ItemPreview`. */
+  preview: {
+    open: (name: string, variant: string) => `Preview ${name}, ${variant}`,
+    label: (name: string) => `${name}, preview`,
+    close: 'Close preview',
+    variant: 'In your order',
+    noFlaws: 'No flaws found at inspection.',
+    loading: 'Loading the details…',
+    error: 'The details could not be loaded. Close this and try again.',
+  },
+
   /** A bag with both kinds: one card each (user, Dec 22). See `SplitOrder`. */
   split: {
     count: (count: number) => `${count} items, in 2 parts`,

@@ -26,12 +26,21 @@ function useListing(lineId: string) {
   return mounted ? liveListingFor(listings, lineId) : undefined
 }
 
-export function PurchaseSellButton({ lineId, name }: { lineId: string; name: string }) {
+export function PurchaseSellButton({
+  lineId,
+  name,
+  fromReady = false,
+}: {
+  lineId: string
+  name: string
+  /** Pressed in "Ready to sell", so the sell page's back link returns there. */
+  fromReady?: boolean
+}) {
   const listing = useListing(lineId)
   if (listing !== undefined) return null
   return (
     <Link
-      href={`/account/sell/${lineId}`}
+      href={`/account/sell/${lineId}${fromReady ? '?from=ready' : ''}`}
       aria-label={accountCopy.purchases.sellActionLabel(name)}
       className="inline-flex h-8 items-center gap-1 rounded-full bg-ink px-3.5 text-xs font-semibold uppercase tracking-[0.1em] text-background transition-colors hover:bg-accent"
     >

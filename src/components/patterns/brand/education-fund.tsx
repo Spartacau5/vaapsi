@@ -9,7 +9,7 @@ import { usePointsStore } from '@/lib/store/points'
 
 /**
  * The Education Project's dashboard (Kanu, Dec 3 and Dec 9): points given,
- * students and schools reached, what it funds, the partner NGOs who deliver
+ * students and schools reached, project scope, the partner NGOs who deliver
  * it, and (once there are any) the payments made to them.
  *
  * Students and schools are real; points and donors are illustrative (FUND in
@@ -63,7 +63,7 @@ export function EducationFund() {
         )}
 
         <div className="mt-12 grid gap-12 desktop:grid-cols-2">
-          {/* ---- What it funds */}
+          {/* ---- Project scope */}
           <div>
             <h3 className="text-sm font-semibold uppercase tracking-[0.14em]">
               {fundCopy.focusHeading}

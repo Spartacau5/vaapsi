@@ -20,9 +20,10 @@ const SCROLL_THRESHOLD = 8
  * copy of the bar. The header waits off screen until the hero has mostly
  * scrolled away, then slides in (Abhishek: the logo should not appear twice).
  *
- * Phones get no bar on home: the logo and a menu button over the green, joined by
- * search, account and bag on the first scroll. They then stay, even back at
- * the top (user, Dec 22).
+ * Phones get no bar over the hero: the logo and a menu button on the green,
+ * joined by search, account and bag on the first scroll. They then stay, even
+ * back at the top (user, Dec 22). Past the hero they sit in the same full-width
+ * Natural bar as desktop (user, Dec 24).
  */
 const HERO_ROUTE = '/'
 /** Share of the viewport height scrolled before the header appears on home. */
@@ -61,16 +62,21 @@ export function SiteHeader() {
       <header
         data-scrolled={scrolled}
         className={cn(
-          'ease top-0 z-header border-b transition-[transform,border-color] duration-base',
+          'ease top-0 z-header border-b transition-[transform,border-color,background-color] duration-base',
           // On home the header is fixed (it must not take space above the
           // hero) and slides in; everywhere else it is sticky.
           onHero
-            ? 'pointer-events-none fixed inset-x-0 border-transparent desktop:pointer-events-auto desktop:bg-natural'
+            ? 'fixed inset-x-0 desktop:pointer-events-auto desktop:bg-natural'
             : 'sticky bg-natural',
           // `invisible` as well as off screen, so the hidden header's links
           // are out of the tab order and the accessibility tree too.
           onHero && !pastHero && 'desktop:invisible desktop:-translate-y-full',
-          scrolled ? (onHero ? 'desktop:border-line' : 'border-line') : 'border-transparent',
+          onHero && (pastHero ? 'bg-natural' : 'pointer-events-none'),
+          scrolled
+            ? onHero && !pastHero
+              ? 'border-transparent desktop:border-line'
+              : 'border-line'
+            : 'border-transparent',
         )}
       >
         <HeaderBar phoneHero={onHero ? { tools: hasScrolled, backed: pastHero } : undefined} />
